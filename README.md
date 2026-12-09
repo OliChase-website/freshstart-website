@@ -18,7 +18,7 @@ npm run build    # checks every page's SEO fields, then builds to dist/
 | Site URL (domain) | `astro.config.mjs` (`SITE_URL`) and `public/robots.txt` |
 | A service page: title tag, meta description, H1, hero line, price, FAQs, related pages | Frontmatter at the top of `src/content/services/<page>.md` |
 | A service page's body copy and price tables | The Markdown below the frontmatter in the same file |
-| Publish or hide a service | `draft: true` hides it (pressure washing, car care, upholstery, property hub, garbage and junk removal are hidden until the equipment or permits are in place) |
+| Publish or hide a service | `draft: true` hides it (upholstery, interior car detailing, garbage and junk removal are hidden until the equipment or permits are in place) |
 | Area pages (/areas/fairview/ etc.) | `src/content/areas/*.md` (`draft: true` until there are 2+ real jobs there; add them under `jobs:`) |
 | Images | Drop files into `src/assets/images/` named as in `src/data/images.json` (see below) |
 | Blog guides | `src/content/blog/*.md` (`draft: true` until ready) |

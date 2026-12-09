@@ -5,14 +5,14 @@ parent: "house-cleaning"
 order: 2
 menuLabel: "Deep cleaning"
 title: "Deep Cleaning Service in Fairview & Novaliches | FreshStart"
-description: "Top-to-bottom deep cleaning for houses, condos and apartments in North QC: grout, cabinets, appliances, behind furniture. From ₱2,890, transport included."
+description: "Top-to-bottom deep cleaning for homes and condos in North QC: grout, cabinets, appliances, behind furniture. ₱60/sqm, from ₱3,490, transport included."
 h1: "Deep cleaning service in Fairview, Lagro and Novaliches"
 hero: "A full reset of your home: grout, cabinets, fixtures and the corners regular cleaning misses."
-priceFrom: "From ₱2,890"
+priceFrom: "From ₱3,490"
 gbp: "Deep cleaning (House cleaning service)"
 serviceType: "Deep cleaning"
-offerPrice: 2890
-faqs: [{"q": "How long does it take?", "a": "2.5 to 4.5 hours depending on size, with 2 or 3 cleaners."}, {"q": "Can you remove all stains?", "a": "Most. Old stains on grout, tiles or fabric may lighten rather than disappear; we tell you before we start."}, {"q": "How often should I deep clean?", "a": "Every 3 to 6 months, or once before starting a regular plan."}, {"q": "Do I need a deposit?", "a": "Yes: a 50% deposit by GCash or bank transfer locks the date for jobs ₱3,000 and up, and for first-time move-out or post-renovation jobs; smaller jobs pay in full on completion."}]
+offerPrice: 3490
+faqs: [{"q": "How long does it take?", "a": "About 8 sqm per cleaner-hour: a 40 sqm condo takes 2 cleaners about 2.5 hours, a 120 sqm house 3 cleaners about 5 hours."}, {"q": "Can you remove all stains?", "a": "Most. Old stains on grout, tiles or fabric may lighten rather than disappear; we tell you before we start."}, {"q": "How often should I deep clean?", "a": "Every 3 to 6 months, or once before starting a regular plan."}, {"q": "Do I need a deposit?", "a": "Yes: a 50% deposit by GCash or bank transfer locks the date for jobs ₱3,000 and up, and for first-time move-out or post-renovation jobs; smaller jobs pay in full on completion."}]
 related: ["house-cleaning/regular-cleaning-plans", "house-cleaning/move-in-move-out-cleaning"]
 draft: false
 ---
@@ -33,13 +33,16 @@ Everything in a regular clean, plus:
 
 ## Prices
 
+**₱60 per sqm of indoor floor area (every floor counted), minimum ₱3,490.** Supplies and transport included.
+
 | Home size | Crew and time | Price |
 |---|---|---|
-| Studio, up to 30 sqm | 2 cleaners, 2.5 h | ₱2,890 |
-| 1 bedroom, 31–45 sqm | 2 cleaners, 3 h | ₱3,390 |
-| 2 bedrooms or townhouse, 46–80 sqm | 2 cleaners, 4 h | ₱4,390 |
-| House, 81–120 sqm | 3 cleaners, 3.5 h | ₱4,990 |
-| House, 121–200 sqm | 3 cleaners, 4.5 h | ₱6,490 |
+| Condo or studio, up to 58 sqm | 2 cleaners, 2–3.5 h | ₱3,490 |
+| 60 sqm | 2 cleaners, about 4 h | ₱3,590 |
+| 80 sqm townhouse | 3 cleaners, about 3.5 h | ₱4,790 |
+| 120 sqm house | 3 cleaners, about 5 h | ₱7,190 |
+| 150 sqm house | 4 cleaners, about 4.5 h | ₱8,990 |
+| 200 sqm house | 4 cleaners, about 6 h | ₱11,990 |
 
 ## How we do it
 

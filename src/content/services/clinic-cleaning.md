@@ -30,3 +30,5 @@ draft: false
 ## Prices
 
 Business membership, per month: up to 60 sqm ₱8,990 (Tidy, 2× a week), ₱14,490 (Fresh, 3×), ₱23,690 (Spotless, 5×); 61–150 sqm ₱12,990, ₱20,590, ₱33,590. Sanitation add-on +₱2,000 a month. [Compare the plans](/membership/#business).
+
+**Pay per visit:** ₱30 per sqm a visit, minimum ₱990 (a 60 sqm clinic ₱1,790). **One-time deep clean:** ₱60 per sqm, minimum ₱3,990.
