@@ -10,6 +10,9 @@
 //   GCASH_NAME, GCASH_NUMBER                      shown to customers after they book
 //   BANK_NAME, BANK_ACCOUNT_NAME, BANK_ACCOUNT_NUMBER
 //   SEMAPHORE_API_KEY     optional: SMS alerts to ALERT_MOBILE through Semaphore
+//   SHEET_WEBHOOK_URL, SHEET_TOKEN   Google Sheet log (Apps Script web app in sheets/apps-script.gs)
+//   RESEND_WEBHOOK_SECRET, FORWARD_TO  forward mail received at info@ to a phone inbox (e.g. Gmail);
+//                         RESEND_API_KEY then needs Full access so the Worker can read received mail
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
 import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend } from '../src/lib/pricing.js';
 
@@ -134,6 +137,7 @@ function validate(body) {
 // ---------- API ----------
 async function api(req, env, ctx, url) {
   const path = url.pathname.replace(/\/+$/, '');
+  if (path === '/api/inbound' && req.method === 'POST') return inbound(req, env, ctx);
   if (path === '/api/bookings' && req.method === 'POST') {
     const body = await req.json().catch(() => null);
     if (!body) return json({ error: 'Invalid request.' }, 400);
@@ -154,7 +158,7 @@ async function api(req, env, ctx, url) {
     const ref = refOf(id);
     await D.prepare('UPDATE bookings SET ref = ? WHERE id = ?').bind(ref, id).run();
     const b = await getBooking(env, ref);
-    ctx.waitUntil(Promise.all([emailCustomerNew(env, b), alertAdmin(env, b, q.quoteOnly ? 'New quote request' : 'New booking')]));
+    ctx.waitUntil(Promise.all([emailCustomerNew(env, b), alertAdmin(env, b, q.quoteOnly ? 'New quote request' : 'New booking'), syncSheet(env, b, q.quoteOnly ? 'Quote requested' : 'Booked', 0)]));
     return json({ ref, token: t, status, link: `/booking/?ref=${encodeURIComponent(ref)}&t=${t}` });
   }
   const m = path.match(/^\/api\/bookings\/(FS-\d{4}-\d{4,})(\/payment)?$/);
@@ -177,7 +181,7 @@ async function api(req, env, ctx, url) {
       await env.DB.prepare('UPDATE bookings SET status = ?, pay_method = ?, pay_reference = ?, pay_submitted_at = ?, updated_at = ?, admin_note = ? WHERE ref = ?')
         .bind('payment_submitted', method, reference, now(), now(), `Customer says they sent ${peso(amount)} via ${method}${payer ? ` from ${payer}` : ''}.`, ref).run();
       const nb = await getBooking(env, ref);
-      ctx.waitUntil(alertAdmin(env, nb, `Payment sent: check ${method} for ${peso(amount)}, ref ${reference}`));
+      ctx.waitUntil(Promise.all([alertAdmin(env, nb, `Payment sent: check ${method} for ${peso(amount)}, ref ${reference}`), syncSheet(env, nb, `Customer says paid via ${method}, ref ${reference}`, amount)]));
       return json(publicView(env, nb));
     }
   }
@@ -278,11 +282,12 @@ function authed(req, env) {
   try { [user, pass] = atob(h.slice(6)).split(/:(.*)/s); } catch { return false; }
   return user === 'admin' && safeEqual(pass, env.ADMIN_PASSWORD);
 }
-const adminPage = (title, inner) => new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>
+const adminPage = (title, inner) => new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0E4F4A"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FS Bookings"><link rel="icon" href="/favicon.svg"><title>${esc(title)}</title><style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#F3F6F4;color:#16302D}header{background:#0E4F4A;color:#fff;padding:14px 20px;font-weight:700}header a{color:#BFEADB;margin-left:16px;font-weight:600}main{max-width:1100px;margin:0 auto;padding:16px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}th,td{padding:9px 10px;border-top:1px solid #D6E2DD;text-align:left;vertical-align:top}th{background:#E3F1EC;font-size:12px}
 .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0}.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#E3F1EC}.s-payment_submitted{background:#FFD9C2}.s-awaiting_payment{background:#FFF1C2}.s-confirmed{background:#BFEADB}.s-cancelled{background:#eee}.s-quote_requested{background:#D9E6FF}
-button,.btn{background:#0E4F4A;color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}.btn2{background:#fff;color:#9C3F14;border:1px solid #9C3F14}input,textarea{font:inherit;padding:8px;border:1px solid #D6E2DD;border-radius:8px}a{color:#0E4F4A}dl{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;margin:0}dt{color:#4A5F5C}form.inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 12px 6px 0}
+button,.btn{background:#0E4F4A;color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}.btn2{background:#fff;color:#9C3F14;border:1px solid #9C3F14}input,textarea{font:inherit;padding:8px;border:1px solid #D6E2DD;border-radius:8px}a{color:#0E4F4A}dl{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;margin:0}.filters a{display:inline-block;margin:4px 12px 4px 0}
+@media(max-width:700px){main{padding:10px}table.list,table.list tbody,table.list tr,table.list td{display:block;width:100%;box-sizing:border-box}table.list tr:first-child{display:none}table.list tr{background:#fff;border-radius:12px;margin:0 0 10px;padding:8px 4px;box-shadow:0 0 0 1px #D6E2DD}table.list td{border:0;padding:3px 10px}table.list{background:none}dl{grid-template-columns:1fr}dt{font-weight:700;margin-top:6px}form.inline{display:flex}form.inline input,form.inline select{width:100%!important}button,.btn{width:100%;padding:14px}}dt{color:#4A5F5C}form.inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 12px 6px 0}
 </style></head><body><header>FreshStart bookings <a href="/admin">All bookings</a></header><main>${inner}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
 async function admin(req, env, ctx, url) {
@@ -294,7 +299,12 @@ async function admin(req, env, ctx, url) {
     const f = url.searchParams.get('status');
     const rows = (await (f ? D.prepare('SELECT * FROM bookings WHERE status = ? ORDER BY id DESC LIMIT 300').bind(f) : D.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 300')).all()).results;
     const filters = ['', ...Object.keys(statusLabel)].map((s) => `<a href="/admin${s ? `?status=${s}` : ''}" style="margin-right:12px">${s ? esc(statusLabel[s]) : 'All'}</a>`).join('');
-    return adminPage('Bookings', `<p>${filters}</p><table><tr><th>Booking</th><th>Status</th><th>Service</th><th>Job date</th><th>Customer</th><th>Area</th><th>Total</th><th>Due now</th><th>Paid</th><th>Payment ref</th></tr>${rows.map((b) => `<tr><td><a href="/admin/booking/${esc(b.ref)}"><b>${esc(b.ref)}</b></a><br><small>${esc(b.created_at.slice(0, 16).replace('T', ' '))} UTC</small></td><td><span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></td><td>${esc(b.service_label)}</td><td>${esc(fmtDate(b.job_date))}<br>${esc(fmtTime(b.job_time))}</td><td>${esc(b.customer_name)}<br><small>${esc(b.mobile)}</small></td><td>${esc(b.barangay)}</td><td>${esc(peso(b.total))}</td><td>${esc(peso(b.due_now))}</td><td>${esc(peso(b.paid_amount))}</td><td>${esc(b.pay_method || '')} ${esc(b.pay_reference || '')}</td></tr>`).join('') || '<tr><td colspan="10">No bookings yet.</td></tr>'}</table>`);
+    return adminPage('Bookings', `<p class="filters">${filters}</p><form method="post" action="/admin/sync" style="margin:0 0 12px"><button class="btn2" style="color:#0E4F4A;border-color:#0E4F4A">Send all bookings to the Google Sheet</button></form><table class="list"><tr><th>Booking</th><th>Status</th><th>Service</th><th>Job date</th><th>Customer</th><th>Area</th><th>Total</th><th>Due now</th><th>Paid</th><th>Payment ref</th></tr>${rows.map((b) => `<tr><td><a href="/admin/booking/${esc(b.ref)}"><b>${esc(b.ref)}</b></a><br><small>${esc(manila(b.created_at))}</small></td><td><span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></td><td>${esc(b.service_label)}</td><td>${esc(fmtDate(b.job_date))}<br>${esc(fmtTime(b.job_time))}</td><td>${esc(b.customer_name)}<br><small>${esc(b.mobile)}</small></td><td>${esc(b.barangay)}</td><td>${esc(peso(b.total))}</td><td>${esc(peso(b.due_now))}</td><td>${esc(peso(b.paid_amount))}</td><td>${esc(b.pay_method || '')} ${esc(b.pay_reference || '')}</td></tr>`).join('') || '<tr><td colspan="10">No bookings yet.</td></tr>'}</table>`);
+  }
+  if (path === '/admin/sync' && req.method === 'POST') {
+    const all = (await D.prepare('SELECT * FROM bookings ORDER BY id').all()).results.map((b) => { b.d = JSON.parse(b.details); b.q = JSON.parse(b.quote); return b; });
+    const ok = await postSheet(env, { rows: all.map(sheetRow) });
+    return adminPage('Google Sheet', `<div class="card">${ok ? `Sent ${all.length} booking(s) to the Google Sheet.` : 'The Google Sheet is not connected yet, or it did not answer. Check SHEET_WEBHOOK_URL and SHEET_TOKEN.'}</div><p><a href="/admin">Back to bookings</a></p>`);
   }
   const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note))?$/);
   if (!m) return new Response('Not found', { status: 404 });
@@ -305,7 +315,7 @@ async function admin(req, env, ctx, url) {
     if (req.method !== 'POST') return new Response('Use the buttons on the booking page.', { status: 405 });
     const origin = req.headers.get('Origin');
     if (origin && origin !== url.origin) return new Response('Bad origin', { status: 403 });
-    const form = await req.formData();
+    const form = /form/.test(req.headers.get('content-type') || '') ? await req.formData() : new FormData();
     const amount = Math.round(Number(form.get('amount')) || 0);
     if (m[3] === 'confirm') {
       if (amount < 1) return new Response('Enter the amount you received.', { status: 400 });
@@ -313,14 +323,15 @@ async function admin(req, env, ctx, url) {
       await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, pay_confirmed_at = ?, updated_at = ?, pay_method = COALESCE(?, pay_method), pay_reference = COALESCE(?, pay_reference) WHERE ref = ?')
         .bind(paid >= b.total ? 'completed' : 'confirmed', paid, now(), now(), clean(form.get('method'), 30) || null, clean(form.get('reference'), 60) || null, ref).run();
       b = await getBooking(env, ref);
-      ctx.waitUntil(emailCustomerConfirmed(env, b, amount));
+      ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, amount), syncSheet(env, b, 'Payment verified, booking confirmed', amount)]));
     } else if (m[3] === 'complete') {
       const received = amount || Math.max(0, b.total - b.paid_amount);
       await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, updated_at = ? WHERE ref = ?').bind('completed', b.paid_amount + received, now(), ref).run();
       b = await getBooking(env, ref);
-      ctx.waitUntil(emailCustomerConfirmed(env, b, received));
+      ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, received), syncSheet(env, b, 'Balance received, paid in full', received)]));
     } else if (m[3] === 'cancel') {
       await D.prepare('UPDATE bookings SET status = ?, updated_at = ?, admin_note = COALESCE(admin_note, \'\') || ? WHERE ref = ?').bind('cancelled', now(), ` Cancelled ${now().slice(0, 10)}.`, ref).run();
+      ctx.waitUntil(getBooking(env, ref).then((nb) => syncSheet(env, nb, 'Cancelled', 0)));
     } else if (m[3] === 'note') {
       await D.prepare('UPDATE bookings SET admin_note = ?, updated_at = ? WHERE ref = ?').bind(clean(form.get('note'), 1000), now(), ref).run();
     }
@@ -340,4 +351,58 @@ async function admin(req, env, ctx, url) {
 <div class="card"><h3 style="margin-top:0">Price</h3>${linesTable(b)}${(b.q.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}</div>
 <div class="card"><form method="post" action="/admin/booking/${esc(ref)}/note"><b>Internal note</b><br><textarea name="note" rows="3" style="width:100%">${esc(b.admin_note || '')}</textarea><br><button>Save note</button></form></div>
 <p><small>Created ${esc(b.created_at)} · Customer link: <a href="/booking/?ref=${esc(ref)}&t=${esc(b.token)}">booking page</a></small></p>`);
+}
+
+// ---------- Google Sheet log ----------
+const manila = (iso) => iso ? new Date(new Date(iso).getTime() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') : '';
+function sheetRow(b) {
+  const d = b.d || {};
+  return [b.ref, statusLabel[b.status] || b.status, manila(b.created_at), b.service_label, b.job_date || '', fmtTime(b.job_time), b.customer_name, b.mobile, b.email,
+    b.barangay, [d.street, d.subdivision].filter(Boolean).join(', '), b.total, b.due_now, b.paid_amount, Math.max(0, b.total - b.paid_amount),
+    b.pay_method || '', b.pay_reference || '', manila(b.pay_confirmed_at), (b.q?.lines || []).map((l) => `${l.label}: ${peso(l.amount)}`).join('; '), b.admin_note || '', manila(b.updated_at)];
+}
+async function postSheet(env, payload) {
+  if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return false;
+  try {
+    const res = await fetch(env.SHEET_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: env.SHEET_TOKEN, ...payload }), redirect: 'follow' });
+    const txt = await res.text();
+    if (!res.ok || !txt.includes('"ok":true')) { console.error('Sheet sync failed', res.status, txt.slice(0, 300)); return false; }
+    return true;
+  } catch (e) { console.error('Sheet sync error', e); return false; }
+}
+function syncSheet(env, b, event, amount) {
+  if (!b) return Promise.resolve();
+  return postSheet(env, { rows: [sheetRow(b)], log: [manila(now()), b.ref, event, amount || 0, b.customer_name, b.service_label, b.total, b.paid_amount] });
+}
+
+// ---------- forward mail received at info@ to a phone inbox ----------
+function b64ToBytes(s) { const bin = atob(s); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; }
+async function verifySvix(req, body, secret) {
+  const id = req.headers.get('svix-id'), ts = req.headers.get('svix-timestamp'), sig = req.headers.get('svix-signature');
+  if (!id || !ts || !sig || !secret) return false;
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', b64ToBytes(secret.replace(/^whsec_/, '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}.${ts}.${body}`)));
+  const expected = btoa(String.fromCharCode(...mac));
+  return sig.split(' ').some((s) => safeEqual(s.split(',')[1], expected));
+}
+async function inbound(req, env, ctx) {
+  const body = await req.text();
+  if (!(await verifySvix(req, body, env.RESEND_WEBHOOK_SECRET))) return json({ error: 'bad signature' }, 401);
+  const ev = JSON.parse(body);
+  if (ev.type !== 'email.received' || !env.FORWARD_TO) return json({ ok: true });
+  ctx.waitUntil((async () => {
+    const res = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(ev.data.email_id)}`, { headers: { Authorization: `Bearer ${env.RESEND_API_KEY}` } });
+    if (!res.ok) { console.error('Could not read received email', res.status, await res.text()); return; }
+    const m = await res.json();
+    const from = Array.isArray(m.from) ? m.from[0] : m.from;
+    const to = (Array.isArray(m.to) ? m.to : [m.to]).join(', ');
+    const head = `<div style="font:13px Arial,sans-serif;color:#4A5F5C;border-bottom:1px solid #D6E2DD;padding:0 0 8px;margin:0 0 12px">Received at ${esc(to)} from ${esc(from)}. Reply to answer the sender.${m.attachments?.length ? ` ${m.attachments.length} attachment(s): open the Resend inbox to see them.` : ''}</div>`;
+    const out = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.FROM_EMAIL || 'FreshStart Cleaning Co. <info@freshstartcleaningqc.com>', to: env.FORWARD_TO.split(',').map((s) => s.trim()).filter(Boolean), reply_to: from, subject: `[info@] ${m.subject || '(no subject)'}`, html: head + (m.html || `<pre style="white-space:pre-wrap">${esc(m.text || '')}</pre>`), text: m.text || undefined }),
+    });
+    if (!out.ok) console.error('Forward failed', out.status, await out.text());
+  })());
+  return json({ ok: true });
 }

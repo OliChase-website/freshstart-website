@@ -78,6 +78,8 @@ Customers book at /book/: they answer the questionnaire, see the price as they g
 - Plain settings in wrangler.jsonc vars: FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
 - Emails are sent with Resend from info@freshstartcleaningqc.com (domain verified in Resend; DNS records in Cloudflare).
 - The email is a payment acknowledgment, not a BIR invoice, until BIR-registered invoicing is set up.
+- Google Sheet log: every booking change is sent to the FreshStart Bookings Log sheet (tabs Bookings and Transaction log) through the Apps Script web app in sheets/apps-script.gs. Secrets: SHEET_WEBHOOK_URL, SHEET_TOKEN. /admin has a button to resend every booking.
+- Phone: mail received at info@ (Resend inbox) is forwarded to FORWARD_TO by the Resend webhook at /api/inbound (secret RESEND_WEBHOOK_SECRET; RESEND_API_KEY must have Full access). /admin works on a phone; add it to the home screen.
 - Local test: put test values in .dev.vars (git-ignored), run `npm run build` then `npx wrangler dev --local`.
 
 ## Deploy (Cloudflare Workers, free)
