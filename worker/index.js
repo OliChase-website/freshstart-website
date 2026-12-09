@@ -355,11 +355,13 @@ async function admin(req, env, ctx, url) {
 
 // ---------- Google Sheet log ----------
 const manila = (iso) => iso ? new Date(new Date(iso).getTime() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') : '';
+// A leading apostrophe keeps numbers like 0917... and payment references as text in Sheets.
+const asText = (v) => (v ? `'${v}` : '');
 function sheetRow(b) {
   const d = b.d || {};
-  return [b.ref, statusLabel[b.status] || b.status, manila(b.created_at), b.service_label, b.job_date || '', fmtTime(b.job_time), b.customer_name, b.mobile, b.email,
+  return [b.ref, statusLabel[b.status] || b.status, manila(b.created_at), b.service_label, b.job_date || '', fmtTime(b.job_time), b.customer_name, asText(b.mobile), b.email,
     b.barangay, [d.street, d.subdivision].filter(Boolean).join(', '), b.total, b.due_now, b.paid_amount, Math.max(0, b.total - b.paid_amount),
-    b.pay_method || '', b.pay_reference || '', manila(b.pay_confirmed_at), (b.q?.lines || []).map((l) => `${l.label}: ${peso(l.amount)}`).join('; '), b.admin_note || '', manila(b.updated_at)];
+    b.pay_method || '', asText(b.pay_reference), manila(b.pay_confirmed_at), (b.q?.lines || []).map((l) => `${l.label}: ${peso(l.amount)}`).join('; '), b.admin_note || '', manila(b.updated_at)];
 }
 async function postSheet(env, payload) {
   if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return false;
