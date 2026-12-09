@@ -1,8 +1,9 @@
 // FreshStart bookings log: receives every booking change from freshstartcleaningqc.com.
-// Setup: in the Google Sheet, Extensions → Apps Script, paste this file, then
-// Project Settings → Script properties → add TOKEN (the same value as SHEET_TOKEN in Cloudflare).
-// Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone → Deploy.
-// Copy the web app URL into Cloudflare as the SHEET_WEBHOOK_URL secret.
+// Setup: in the Google Sheet, Extensions → Apps Script, paste this file and save.
+// 1. Choose the function "setup" and click Run (allow access when asked). The log shows a token:
+//    copy it into Cloudflare as the SHEET_TOKEN secret.
+// 2. Deploy → New deployment → type Web app → Execute as: Me, Who has access: Anyone → Deploy.
+//    Copy the web app URL into Cloudflare as the SHEET_WEBHOOK_URL secret.
 const HEAD = ['Booking no.', 'Status', 'Booked (Manila)', 'Service', 'Job date', 'Start time', 'Customer', 'Mobile', 'Email', 'Area', 'Address', 'Total (₱)', 'Due now (₱)', 'Paid (₱)', 'Balance (₱)', 'Paid by', 'Payment ref', 'Payment verified', 'Price breakdown', 'Notes', 'Last updated'];
 const LOG_HEAD = ['When (Manila)', 'Booking no.', 'What happened', 'Amount (₱)', 'Customer', 'Service', 'Booking total (₱)', 'Paid so far (₱)'];
 
@@ -33,6 +34,14 @@ function doPost(e) {
     if (body.log) sheet_('Transaction log', LOG_HEAD).appendRow(body.log);
   } finally { lock.releaseLock(); }
   return out_({ ok: true });
+}
+
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  let token = props.getProperty('TOKEN');
+  if (!token) { token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('TOKEN', token); }
+  sheet_('Bookings', HEAD); sheet_('Transaction log', LOG_HEAD);
+  Logger.log('SHEET_TOKEN for Cloudflare: ' + token);
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
