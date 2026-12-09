@@ -5,7 +5,7 @@ title: "Cleaning Services in Greater Lagro, Quezon City | FreshStart"
 description: "House cleaning, deep cleaning and regular plans for Greater Lagro homes in Quezon City. Fixed prices with transport included and photo reports."
 h1: "Cleaning services in Greater Lagro, Quezon City"
 hero: "Regular and deep cleaning for Greater Lagro houses, by a local team that brings everything and sends photo proof of every job."
-services: ["house-cleaning/regular-cleaning-plans", "house-cleaning/deep-cleaning", "property-management/vacant-unit-care", "pressure-washing/driveway-garage-washing"]
+services: ["house-cleaning/regular-cleaning-plans", "house-cleaning/deep-cleaning", "property-care/vacant-unit-care", "pressure-washing/driveway-garage-washing"]
 faqs: [{"q": "Is transport included in Lagro?", "a": "Yes. Transport is included in Greater Lagro and the other five areas we serve."}, {"q": "Can you look after a house while we are abroad?", "a": "Yes. Vacant unit care is two visits a month to air out the house, run the water, check for leaks and pests, and send you photos."}, {"q": "How many cleaners come to a house?", "a": "Two for most houses, three for deep cleans of larger houses."}, {"q": "Can I book the same team every time?", "a": "Yes. Regular plans keep the same trained team on your house."}]
 draft: true
 jobs: []

@@ -35,7 +35,9 @@ Our business plans are memberships: **Tidy** (2 visits a week), **Fresh** (3 a w
 
 Above 300 sqm, or 6 visits a week, we build a [Custom plan](/membership/#custom) at ₱500 per cleaner-hour.
 
-**One-time:** office deep clean ₱65 per sqm, minimum ₱4,990 · clinic sanitation add-on +₱2,000 a month.
+**One-time cleaning (per sqm of floor area):** standard ₱35 per sqm, minimum ₱1,990 · deep clean ₱60 per sqm, minimum ₱3,990.
+
+**Pay per visit instead of a membership:** ₱25 per sqm a visit, minimum ₱990 (clinics ₱30 per sqm). Example: a 60 sqm office ₱1,490 a visit. Clinic sanitation add-on +₱2,000 a month.
 
 ## How it works
 

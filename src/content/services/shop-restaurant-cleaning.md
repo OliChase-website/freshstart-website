@@ -29,3 +29,5 @@ Floors scrubbed and mopped (hair, grease and sticky spills treated), counters an
 ## Price
 
 **Business Tidy, up to 60 sqm, 2× a week: ₱8,990 a month.** Fresh (3× a week) ₱14,490; Spotless (5× a week) ₱23,690. Larger shops: [see the business membership plans](/membership/#business).
+
+**Pay per visit:** ₱25 per sqm a visit, minimum ₱990. **One-time:** standard ₱35 per sqm (minimum ₱1,990), deep ₱60 per sqm (minimum ₱3,990).

@@ -163,9 +163,9 @@
       "scene": "Small carinderia or cafe after closing: chairs up on tables, stainless counter. Two Filipino cleaners in teal polos mop the floor and degrease the counter. No signage text visible.",
       "status": "now"
     },
-    "property-management/landlord-turnover-cleaning": {
+    "property-care/landlord-turnover-cleaning": {
       "file": "rental-turnover-cleaning-landlord-quezon-city",
-      "page": "/property-management/landlord-turnover-cleaning/",
+      "page": "/property-care/landlord-turnover-cleaning/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -173,9 +173,9 @@
       "scene": "Empty, freshly cleaned apartment unit. A Filipino team lead in a teal polo takes a photo of the clean bathroom with a phone for the photo report; a cleaner coils a vacuum cord behind.",
       "status": "now"
     },
-    "property-management/vacant-unit-care": {
+    "property-care/vacant-unit-care": {
       "file": "vacant-house-care-fairview-lagro",
-      "page": "/property-management/vacant-unit-care/",
+      "page": "/property-care/vacant-unit-care/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -183,9 +183,9 @@
       "scene": "A closed-up single house in Greater Lagro: a Filipino FreshStart staff member in a teal polo opens windows, another checks a faucet; sheets over some furniture. Calm, caretaking feel.",
       "status": "now"
     },
-    "property-management/airbnb-turnover-cleaning": {
+    "property-care/airbnb-turnover-cleaning": {
       "file": "airbnb-turnover-cleaning-fairview-condo",
-      "page": "/property-management/airbnb-turnover-cleaning/",
+      "page": "/property-care/airbnb-turnover-cleaning/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,

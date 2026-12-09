@@ -5,7 +5,7 @@ title: "Cleaning Services in Kaligayahan, Quezon City | FreshStart"
 description: "Apartment move-out cleaning, Starter Clean and small shop cleaning in Kaligayahan, Quezon City. Fixed prices with transport included. From ₱999."
 h1: "Cleaning services in Kaligayahan, Quezon City"
 hero: "Affordable, fixed-price cleaning for Kaligayahan apartments, townhouses and small businesses, with transport included."
-services: ["house-cleaning", "house-cleaning/move-in-move-out-cleaning", "property-management/landlord-turnover-cleaning", "commercial-cleaning/shop-restaurant-cleaning"]
+services: ["house-cleaning", "house-cleaning/move-in-move-out-cleaning", "property-care/landlord-turnover-cleaning", "commercial-cleaning/shop-restaurant-cleaning"]
 faqs: [{"q": "What is the cheapest way to try FreshStart?", "a": "The Starter Clean, ₱999: kitchen, one bathroom and all floors of a studio, 1BR or the ground floor of a house, in two hours."}, {"q": "Do you clean apartments after a tenant leaves?", "a": "Yes, within 48 hours of move-out, with dated photos for the deposit and the next listing."}, {"q": "Is transport included in Kaligayahan?", "a": "Yes. There is no transport fee in any of our six service areas."}, {"q": "Do you clean small shops after closing?", "a": "Yes, on a fixed monthly plan for shops, salons and food businesses."}]
 draft: true
 jobs: []

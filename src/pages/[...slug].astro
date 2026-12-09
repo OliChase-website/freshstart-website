@@ -20,7 +20,7 @@ const d = entry.data;
 const { Content } = await render(entry);
 const site = Astro.site!;
 // Breadcrumb parent: the real primary page when it is live, else the interim parent (e.g. the
-// property pages sit under House cleaning until the Property management page goes live).
+// property pages sit under House cleaning until the Property Care page goes live).
 const parent =
   (d.parent ? all.find((s) => s.data.url === d.parent) : undefined) ??
   (d.breadcrumbParent ? all.find((s) => s.data.url === d.breadcrumbParent) : undefined);

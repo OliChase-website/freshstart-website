@@ -1,26 +1,34 @@
 ---
-url: "property-management/vacant-unit-care"
+url: "property-care/vacant-unit-care"
 level: "secondary"
-parent: "property-management"
+parent: "property-care"
 breadcrumbParent: "house-cleaning"
 order: 2
-menuLabel: "Vacant unit care"
+menuLabel: "Vacant House Care"
 title: "Vacant House & Unit Care in Fairview & Lagro | FreshStart"
-description: "Two check-and-clean visits a month for empty homes and rentals in North QC: air out, run water, check leaks and pests, photo report. ₱1,990 a month."
+description: "Check-and-clean visits for empty homes in North QC: air out, check leaks, locks, power and pests, photo and video report. From ₱1,990 a month."
 h1: "Vacant house and unit care in Fairview, Lagro and Novaliches"
-hero: "Two visits a month to keep an empty home fresh, checked and ready, with photos sent to you."
-priceFrom: "₱1,990 a month"
+hero: "Regular visits to keep an empty home fresh, checked and ready, with photos and video sent to you."
+priceFrom: "From ₱1,990 a month"
 gbp: "Vacant unit care"
 serviceType: "Vacant property care"
 offerPrice: 1990
-faqs: [{"q": "What if you find a leak?", "a": "We send photos the same day, shut off water if needed, and arrange a plumber with your approval."}, {"q": "Can you prepare the house before I arrive from abroad?", "a": "Yes. Book a deep clean before your arrival date."}]
-related: ["property-management/landlord-turnover-cleaning", "house-cleaning/deep-cleaning"]
+faqs: [{"q": "What if you find a leak?", "a": "We send photos the same day, shut off water if needed, and arrange a plumber with your approval. Repairs are coordinated at cost plus a disclosed 10% handling fee, or you pay the supplier directly."}, {"q": "Can you prepare the house before I arrive from abroad?", "a": "Yes. Book a deep clean before your arrival date."}, {"q": "Can you pay the house bills while I'm away?", "a": "Yes, from your funds: ₱300 per bill or real property tax payment, with a photo of the receipt."}]
+related: ["property-care/vacant-lot-care", "property-care/landlord-turnover-cleaning"]
 draft: false
 ---
-## What's included every visit (about 1.5 hours)
+## What's included every visit
 
-Open windows and air out; run taps and flush toilets; check for leaks, water stains, cracks, pests, mould and power problems; dust and mop; check the mailbox or gate area; water plants on request; dated photo report of every room.
+Open windows and air out; check for leaks, locks, power and water, and pests; run taps and flush toilets; a quick dust and sweep; check the mailbox or gate area; a timestamped photo and video report sent to you.
 
 ## Prices
 
-**₱1,990 a month** for 2 visits. Weekly visits: ₱3,790 a month. A deep clean before a showing or your return: deep clean price less 10%.
+| Plan | Visits | Price |
+|---|---|---|
+| Basic | 2 a month | ₱1,990 a month |
+| Weekly | 4 a month | ₱3,790 a month |
+| Plus | 4 a month + 1 standard clean (up to 80 sqm) + yard sweep | ₱5,990 a month |
+
+Homes over 150 sqm +25%. **Rented-unit inspection** (a tenant is living there): ₱790 a visit. **Bill or RPT payment errand** with your funds: ₱300 each. **Repairs:** coordinated at cost plus a disclosed 10% handling fee, or you pay the supplier directly.
+
+Need tenants found or rent collected? We work with a licensed real estate broker partner for that (RA 9646).

@@ -12,7 +12,7 @@ priceFrom: "From ₱8,990 a month"
 gbp: "Office cleaning (Commercial cleaning service)"
 serviceType: "Office cleaning"
 offerPrice: 8990
-faqs: [{"q": "Is our data safe?", "a": "Cleaners sign confidentiality agreements and never touch documents or screens."}, {"q": "Can we change the schedule?", "a": "Yes, with 7 days' notice."}, {"q": "Can you do a one-time deep clean before an audit or move?", "a": "Yes, from ₱4,990."}]
+faqs: [{"q": "Is our data safe?", "a": "Cleaners sign confidentiality agreements and never touch documents or screens."}, {"q": "Can we change the schedule?", "a": "Yes, with 7 days' notice."}, {"q": "Can you do a one-time deep clean before an audit or move?", "a": "Yes: ₱60 per sqm, minimum ₱3,990. A one-time standard clean is ₱35 per sqm, minimum ₱1,990."}]
 related: ["commercial-cleaning/clinic-cleaning", "commercial-cleaning/shop-restaurant-cleaning"]
 draft: false
 ---
@@ -35,5 +35,7 @@ Monthly business membership prices, supplies included. [Compare the plans](/memb
 | Tidy: 2× a week | ₱8,990 | ₱12,990 | ₱26,190 |
 | Fresh: 3× a week | ₱14,490 | ₱20,590 | ₱41,190 |
 | Spotless: 5× a week | ₱23,690 | ₱33,590 | ₱67,090 |
+
+**Pay per visit:** ₱25 per sqm a visit, minimum ₱990 (a 60 sqm office ₱1,490). **One-time:** standard ₱35 per sqm (minimum ₱1,990), deep ₱60 per sqm (minimum ₱3,990).
 
 6 visits a week or above 300 sqm: [Custom plan](/membership/#custom).

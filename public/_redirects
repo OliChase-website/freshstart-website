@@ -1,0 +1,2 @@
+/property-management/ /property-care/ 301
+/property-management/* /property-care/:splat 301

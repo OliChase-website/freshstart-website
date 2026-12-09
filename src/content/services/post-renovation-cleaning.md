@@ -5,10 +5,10 @@ parent: "house-cleaning"
 order: 4
 menuLabel: "Post-renovation cleaning"
 title: "Post-Renovation Cleaning in Fairview, QC | FreshStart"
-description: "Construction dust, paint splatter, cement and debris removed after renovation or repairs in North Quezon City. From ₱75 per sqm, quoted from photos."
+description: "Construction dust, paint splatter, cement and debris removed after renovation in North Quezon City. ₱80 per sqm, minimum ₱5,990, quoted from photos."
 h1: "Post-renovation cleaning in Fairview, Lagro and Novaliches"
 hero: "Construction dust, paint and cement splatter removed in stages so your home is ready to live in."
-priceFrom: "From ₱75 per sqm"
+priceFrom: "₱80 per sqm, from ₱5,990"
 gbp: "Post-renovation cleaning (House cleaning service)"
 serviceType: "Post-construction cleaning"
 offerPrice: 5990
@@ -28,7 +28,9 @@ draft: false
 
 ## Price
 
-**₱75 per sqm, minimum ₱5,990.** Quoted from 5 to 10 photos on Messenger, or a free site visit in our service areas.
+**₱80 per sqm of indoor floor area (every floor counted), minimum ₱5,990.** Example: an 80 sqm townhouse ₱6,390; a 120 sqm house ₱9,590. Hauling construction debris away is quoted separately.
+
+Quoted from 5 to 10 photos on Messenger, or a free site visit in our service areas.
 
 ## What to prepare
 
