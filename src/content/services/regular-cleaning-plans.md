@@ -11,7 +11,7 @@ hero: "The same team on the same day every week or two, with a checklist and a p
 priceFrom: "From ₱1,990 a month"
 gbp: "Regular cleaning plans (House cleaning service)"
 serviceType: "Regular house cleaning"
-offerPrice: 2590
+offerPrice: 1990
 faqs: [{"q": "Is it the same cleaner every time?", "a": "Yes. Your plan is assigned to one team. If someone is sick, the team lead sends a trained replacement and tells you first."}, {"q": "Can I skip a visit?", "a": "Move or skip a visit free with 24 hours' notice. On the weekly (Fresh) plan, 1 missed visit a month rolls over to the next month."}, {"q": "Is there a contract?", "a": "No lock-in. Plans run month to month; tell us 7 days before your next billing date to stop."}, {"q": "Can I change what is cleaned?", "a": "Yes. Swap tasks within the visit time, or add time at ₱450 per cleaner-hour."}]
 related: ["house-cleaning/deep-cleaning", "house-cleaning/move-in-move-out-cleaning"]
 draft: false
