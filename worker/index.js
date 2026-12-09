@@ -1,0 +1,343 @@
+// FreshStart booking API and admin, running on the same Cloudflare Worker that serves the site.
+// /api/*   booking form, payment reference, booking status (public)
+// /admin*  booking list and payment verification (password protected)
+// Everything else falls through to the static site in dist/.
+//
+// Settings (Cloudflare → Workers → freshstart-website → Settings → Variables and Secrets).
+// Add these as type "Secret" so a deploy never wipes them:
+//   ADMIN_PASSWORD        password for /admin (username: admin)
+//   RESEND_API_KEY        Resend API key for emails
+//   GCASH_NAME, GCASH_NUMBER                      shown to customers after they book
+//   BANK_NAME, BANK_ACCOUNT_NAME, BANK_ACCOUNT_NUMBER
+//   SEMAPHORE_API_KEY     optional: SMS alerts to ALERT_MOBILE through Semaphore
+// Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
+import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend } from '../src/lib/pricing.js';
+
+const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ref TEXT UNIQUE,
+  token TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  status TEXT NOT NULL,
+  service TEXT NOT NULL,
+  service_label TEXT NOT NULL,
+  job_date TEXT,
+  job_time TEXT,
+  customer_name TEXT NOT NULL,
+  mobile TEXT NOT NULL,
+  email TEXT NOT NULL,
+  barangay TEXT,
+  total INTEGER NOT NULL DEFAULT 0,
+  due_now INTEGER NOT NULL DEFAULT 0,
+  pay_type TEXT,
+  paid_amount INTEGER NOT NULL DEFAULT 0,
+  pay_method TEXT,
+  pay_reference TEXT,
+  pay_submitted_at TEXT,
+  pay_confirmed_at TEXT,
+  details TEXT NOT NULL,
+  quote TEXT NOT NULL,
+  admin_note TEXT
+)`;
+let schemaReady = false;
+async function db(env) {
+  if (!schemaReady) { await env.DB.prepare(SCHEMA).run(); schemaReady = true; }
+  return env.DB;
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    try {
+      if (url.pathname.startsWith('/api/')) return await api(req, env, ctx, url);
+      if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return await admin(req, env, ctx, url);
+    } catch (e) {
+      console.error(e);
+      if (url.pathname.startsWith('/api/')) return json({ error: 'Something went wrong on our side. Please message us on Messenger or Viber.' }, 500);
+      return new Response('Server error', { status: 500 });
+    }
+    return env.ASSETS.fetch(req);
+  },
+};
+
+// ---------- helpers ----------
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = (v, max = 200) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+const now = () => new Date().toISOString();
+const manilaToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+const refOf = (id) => `FS-${manilaToday().slice(0, 4)}-${String(id).padStart(4, '0')}`;
+function token() { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+function safeEqual(a, b) {
+  a = String(a || ''); b = String(b || '');
+  if (!a || !b || a.length !== b.length) return false;
+  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0;
+}
+const site = (env) => env.SITE_URL || 'https://freshstartcleaningqc.com';
+const statusLabel = {
+  awaiting_payment: 'Waiting for payment',
+  payment_submitted: 'Payment sent, being checked',
+  confirmed: 'Confirmed',
+  completed: 'Completed and paid in full',
+  quote_requested: 'Quote requested',
+  cancelled: 'Cancelled',
+};
+function paymentDetails(env) {
+  return {
+    gcashName: env.GCASH_NAME || '', gcashNumber: env.GCASH_NUMBER || '',
+    bankName: env.BANK_NAME || '', bankAccountName: env.BANK_ACCOUNT_NAME || '', bankAccountNumber: env.BANK_ACCOUNT_NUMBER || '',
+  };
+}
+
+// ---------- validation ----------
+const TIMES = ['07:00', '08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+function validate(body) {
+  const e = [];
+  const d = {};
+  d.service = clean(body.service, 40);
+  if (!SERVICES[d.service]) e.push('Choose a service.');
+  for (const k of ['name', 'mobile', 'email', 'street', 'subdivision', 'barangayOther', 'landmark', 'onsiteName', 'onsiteMobile', 'access', 'accessOther', 'buildingRules', 'parking', 'pets', 'focus', 'avoid', 'instructions', 'propertyType', 'floors', 'bedrooms', 'bathrooms', 'condition', 'unit', 'tier', 'term', 'plan', 'carType', 'someoneHome', 'utilities', 'heardFrom', 'company']) {
+    d[k] = clean(body[k], ['instructions', 'focus', 'avoid', 'buildingRules', 'access', 'accessOther'].includes(k) ? 1000 : 200);
+  }
+  for (const k of ['sqm', 'rooms', 'stains', 'band']) d[k] = body[k] === undefined || body[k] === '' ? '' : Number(body[k]);
+  for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic']) d[k] = !!body[k];
+  d.addons = body.addons && typeof body.addons === 'object' ? Object.fromEntries(Object.entries(body.addons).slice(0, 10).map(([k, v]) => [clean(k, 20), typeof v === 'boolean' ? v : Number(v) || 0])) : {};
+  d.cars = Array.isArray(body.cars) ? body.cars.slice(0, 6).map((c) => ({ type: clean(c?.type, 10), wax: !!c?.wax, engine: !!c?.engine })) : [];
+  d.barangay = clean(body.barangay, 60);
+  if (![...AREAS, OTHER_QC].includes(d.barangay)) e.push('Choose your area.');
+  d.date = clean(body.date, 10);
+  d.time = clean(body.time, 5);
+  const s = SERVICES[d.service];
+  const needsDate = s && !s.monthly && s.kind !== 'quote';
+  if (d.date || needsDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) e.push('Choose a date.');
+    else {
+      const today = manilaToday();
+      const max = new Date(Date.now() + 8 * 3600e3 + 120 * 864e5).toISOString().slice(0, 10);
+      if (d.date <= today) e.push('Choose a date from tomorrow onwards. For same-day jobs, please call or message us.');
+      if (d.date > max) e.push('Choose a date within the next 4 months.');
+    }
+    if (!TIMES.includes(d.time)) e.push('Choose a start time.');
+  }
+  if (!d.name) e.push('Enter the contact person’s name.');
+  if (!/^(\+?63|0)9\d{9}$/.test(d.mobile.replace(/[\s-]/g, ''))) e.push('Enter a Philippine mobile number, for example 0917 123 4567.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.push('Enter a valid email address for your confirmation.');
+  if (!d.street) e.push('Enter the house or unit number and street.');
+  if (d.barangay === OTHER_QC && !d.barangayOther) e.push('Enter your barangay.');
+  if (!body.consent) e.push('Please agree to the booking terms and privacy notice.');
+  // Ask people not to send codes; reject obvious PINs in the access fields.
+  if (/\b(pin|code|passcode|password)\b\D{0,12}\d{3,}/i.test(`${d.access} ${d.accessOther} ${d.instructions}`)) e.push('Please remove gate codes or PINs. We ask for those on the job day only.');
+  return { d, errors: e };
+}
+
+// ---------- API ----------
+async function api(req, env, ctx, url) {
+  const path = url.pathname.replace(/\/+$/, '');
+  if (path === '/api/bookings' && req.method === 'POST') {
+    const body = await req.json().catch(() => null);
+    if (!body) return json({ error: 'Invalid request.' }, 400);
+    if (body.website) return json({ error: 'Invalid request.' }, 400); // honeypot
+    const { d, errors } = validate(body);
+    if (errors.length) return json({ error: errors[0], errors }, 400);
+    const q = quote(d);
+    if (q.errors.length) return json({ error: q.errors[0], errors: q.errors }, 400);
+    const status = q.quoteOnly ? 'quote_requested' : 'awaiting_payment';
+    const t = token();
+    const D = await db(env);
+    const r = await D.prepare(`INSERT INTO bookings (token, created_at, updated_at, status, service, service_label, job_date, job_time, customer_name, mobile, email, barangay, total, due_now, pay_type, details, quote)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+      t, now(), now(), status, d.service, SERVICES[d.service].label, d.date || null, d.time || null, d.name, d.mobile, d.email,
+      d.barangay === OTHER_QC ? `${d.barangayOther} (${OTHER_QC})` : d.barangay, q.total, q.dueNow, q.payType, JSON.stringify(d), JSON.stringify(q),
+    ).run();
+    const id = r.meta.last_row_id;
+    const ref = refOf(id);
+    await D.prepare('UPDATE bookings SET ref = ? WHERE id = ?').bind(ref, id).run();
+    const b = await getBooking(env, ref);
+    ctx.waitUntil(Promise.all([emailCustomerNew(env, b), alertAdmin(env, b, q.quoteOnly ? 'New quote request' : 'New booking')]));
+    return json({ ref, token: t, status, link: `/booking/?ref=${encodeURIComponent(ref)}&t=${t}` });
+  }
+  const m = path.match(/^\/api\/bookings\/(FS-\d{4}-\d{4,})(\/payment)?$/);
+  if (m) {
+    const ref = m[1];
+    const b = await getBooking(env, ref);
+    const t = req.method === 'GET' ? url.searchParams.get('t') : (await req.clone().json().catch(() => ({}))).t;
+    if (!b || !safeEqual(t, b.token)) return json({ error: 'Booking not found. Check the link in your email.' }, 404);
+    if (!m[2] && req.method === 'GET') return json(publicView(env, b));
+    if (m[2] && req.method === 'POST') {
+      if (!['awaiting_payment', 'payment_submitted'].includes(b.status)) return json({ error: 'This booking is not waiting for a payment.' }, 400);
+      const body = await req.json().catch(() => ({}));
+      const method = ['GCash', 'Bank transfer'].includes(body.method) ? body.method : null;
+      const reference = clean(body.reference, 60);
+      const amount = Math.round(Number(body.amount) || 0);
+      if (!method) return json({ error: 'Choose how you paid.' }, 400);
+      if (reference.length < 4) return json({ error: 'Enter the reference number from your GCash or bank receipt.' }, 400);
+      if (amount < 1) return json({ error: 'Enter the amount you sent.' }, 400);
+      const payer = clean(body.payerName, 100);
+      await env.DB.prepare('UPDATE bookings SET status = ?, pay_method = ?, pay_reference = ?, pay_submitted_at = ?, updated_at = ?, admin_note = ? WHERE ref = ?')
+        .bind('payment_submitted', method, reference, now(), now(), `Customer says they sent ${peso(amount)} via ${method}${payer ? ` from ${payer}` : ''}.`, ref).run();
+      const nb = await getBooking(env, ref);
+      ctx.waitUntil(alertAdmin(env, nb, `Payment sent: check ${method} for ${peso(amount)}, ref ${reference}`));
+      return json(publicView(env, nb));
+    }
+  }
+  return json({ error: 'Not found.' }, 404);
+}
+
+async function getBooking(env, ref) {
+  const D = await db(env);
+  const b = await D.prepare('SELECT * FROM bookings WHERE ref = ?').bind(ref).first();
+  if (b) { b.d = JSON.parse(b.details); b.q = JSON.parse(b.quote); }
+  return b;
+}
+function publicView(env, b) {
+  const v = {
+    ref: b.ref, status: b.status, statusLabel: statusLabel[b.status], service: b.service_label, date: b.job_date, time: b.job_time,
+    name: b.customer_name, barangay: b.barangay, total: b.total, dueNow: b.due_now, payType: b.pay_type, payLabel: PAY_LABEL[b.pay_type] || '',
+    paid: b.paid_amount, balance: Math.max(0, b.total - b.paid_amount), lines: b.q.lines, notes: b.q.notes, payMethod: b.pay_method, payReference: b.pay_reference,
+  };
+  if (b.status === 'awaiting_payment' || b.status === 'payment_submitted') v.payment = paymentDetails(env);
+  return v;
+}
+
+// ---------- email and alerts ----------
+async function sendEmail(env, { to, subject, html, replyTo }) {
+  if (!env.RESEND_API_KEY) { console.log('RESEND_API_KEY not set; email skipped:', subject); return; }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.FROM_EMAIL || 'FreshStart Cleaning Co. <info@freshstartcleaningqc.com>', to: [to], subject, html, reply_to: replyTo || env.ALERT_EMAIL }),
+  });
+  if (!res.ok) console.error('Resend error', res.status, await res.text());
+}
+async function sendSms(env, message) {
+  if (!env.SEMAPHORE_API_KEY || !env.ALERT_MOBILE) return;
+  const form = new URLSearchParams({ apikey: env.SEMAPHORE_API_KEY, number: env.ALERT_MOBILE, message: message.slice(0, 450) });
+  if (env.SEMAPHORE_SENDER) form.set('sendername', env.SEMAPHORE_SENDER);
+  const res = await fetch('https://api.semaphore.co/api/v4/messages', { method: 'POST', body: form });
+  if (!res.ok) console.error('Semaphore error', res.status, await res.text());
+}
+const fmtDate = (d) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-PH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'To be agreed';
+const fmtTime = (t) => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+
+function linesTable(b) {
+  const rows = b.q.lines.map((l) => `<tr><td style="padding:6px 0;border-top:1px solid #E6EEEA">${esc(l.label)}</td><td style="padding:6px 0;border-top:1px solid #E6EEEA;text-align:right;white-space:nowrap">${esc(peso(l.amount))}</td></tr>`).join('');
+  return `<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}<tr><td style="padding:8px 0;border-top:2px solid #0E4F4A"><b>Total</b></td><td style="padding:8px 0;border-top:2px solid #0E4F4A;text-align:right"><b>${esc(peso(b.total))}</b></td></tr></table>`;
+}
+function shell(title, inner) {
+  return `<!doctype html><html><body style="margin:0;background:#FAF6EF;font-family:Arial,Helvetica,sans-serif;color:#16302D"><div style="max-width:600px;margin:0 auto;padding:24px"><div style="background:#0E4F4A;color:#fff;border-radius:16px 16px 0 0;padding:20px 24px"><div style="font-size:20px;font-weight:bold">FreshStart Cleaning Co.</div><div style="font-size:14px;color:#BFEADB">${esc(title)}</div></div><div style="background:#fff;border-radius:0 0 16px 16px;padding:24px">${inner}<p style="font-size:13px;color:#4A5F5C;margin-top:24px">FreshStart Cleaning Co. · North Quezon City · Call or Viber 0927 937 3886 · <a href="https://freshstartcleaningqc.com" style="color:#0E4F4A">freshstartcleaningqc.com</a></p></div></div></body></html>`;
+}
+function jobSummary(b) {
+  const d = b.d;
+  return `<p style="margin:0 0 4px"><b>Booking number:</b> ${esc(b.ref)}</p>
+<p style="margin:0 0 4px"><b>Service:</b> ${esc(b.service_label)}</p>
+<p style="margin:0 0 4px"><b>Date and time:</b> ${esc(fmtDate(b.job_date))}${b.job_time ? `, ${esc(fmtTime(b.job_time))}` : ''}</p>
+<p style="margin:0 0 4px"><b>Address:</b> ${esc([d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}</p>
+<p style="margin:0 0 16px"><b>Contact:</b> ${esc(b.customer_name)}, ${esc(b.mobile)}</p>`;
+}
+async function emailCustomerNew(env, b) {
+  const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
+  if (b.status === 'quote_requested') {
+    return sendEmail(env, { to: b.email, subject: `We got your quote request ${b.ref}`, html: shell('Quote request received', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for your request. We'll reply with a fixed price, usually within the hour on weekdays between 7 AM and 9 PM. Sending 3 to 5 photos of the area on Messenger or Viber (0927 937 3886) helps us quote faster.</p>${jobSummary(b)}<p><a href="${link}" style="color:#0E4F4A">View your request</a></p>`) });
+  }
+  const p = paymentDetails(env);
+  const payBlock = `<div style="background:#E3F1EC;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 8px"><b>Pay ${esc(peso(b.due_now))} now</b> (${esc(PAY_LABEL[b.pay_type] || '')}) to:</p>${p.gcashNumber ? `<p style="margin:0 0 4px">GCash: <b>${esc(p.gcashNumber)}</b> (${esc(p.gcashName)})</p>` : ''}${p.bankAccountNumber ? `<p style="margin:0">${esc(p.bankName)}: <b>${esc(p.bankAccountNumber)}</b> (${esc(p.bankAccountName)})</p>` : ''}</div><p>Then enter your GCash or bank reference number on <a href="${link}" style="color:#0E4F4A">your booking page</a>. We check every payment and send your confirmation as soon as it's verified.</p>`;
+  return sendEmail(env, { to: b.email, subject: `Booking ${b.ref}: please pay ${peso(b.due_now)} to confirm`, html: shell('Booking received: payment needed', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for booking with FreshStart. Your date is held for 24 hours while we wait for your payment.</p>${jobSummary(b)}${linesTable(b)}${payBlock}<p style="font-size:13px;color:#4A5F5C">Cancel or move your booking free up to 24 hours before. Later cancellations cost ₱300.</p>`) });
+}
+async function emailCustomerConfirmed(env, b, receivedNow) {
+  const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
+  const balance = Math.max(0, b.total - b.paid_amount);
+  const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : 'Paid in full'}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment, not an official BIR invoice. Need an official invoice? Reply to this email.</p></div>`;
+  const done = b.status === 'completed';
+  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. Our crew will message you the day before.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
+}
+async function alertAdmin(env, b, headline) {
+  const d = b.d;
+  const rows = [
+    ['Booking', b.ref], ['Status', statusLabel[b.status]], ['Service', b.service_label], ['Date', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`],
+    ['Total', peso(b.total)], ['Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote'})`], ['Payment ref', b.pay_reference ? `${b.pay_method}: ${b.pay_reference}` : '—'],
+    ['Contact', `${b.customer_name}, ${b.mobile}, ${b.email}`], ['Address', [d.street, d.subdivision, b.barangay, d.landmark && `near ${d.landmark}`].filter(Boolean).join(', ')],
+    ['Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`, d.condition].filter(Boolean).join(', ')],
+    ['Someone home', d.someoneHome], ['On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', ')], ['Access', [d.access, d.accessOther].filter(Boolean).join('. ')],
+    ['Building rules', d.buildingRules], ['Parking', d.parking], ['Water/power', d.utilities], ['Pets', d.pets], ['Focus on', d.focus], ['Do not touch', d.avoid], ['Instructions', d.instructions], ['Company', d.company], ['Heard from', d.heardFrom], ['Notes', b.admin_note],
+  ].filter((r) => r[1]);
+  const html = shell(headline, `<table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:5px 8px 5px 0;vertical-align:top;color:#4A5F5C;white-space:nowrap">${esc(k)}</td><td style="padding:5px 0">${esc(v)}</td></tr>`).join('')}</table><h3 style="font-size:15px">Price</h3>${linesTable(b)}<p><a href="${site(env)}/admin/booking/${b.ref}" style="color:#0E4F4A;font-weight:bold">Open in admin</a></p>`);
+  const jobs = [];
+  if (env.ALERT_EMAIL) jobs.push(sendEmail(env, { to: env.ALERT_EMAIL, subject: `${headline}: ${b.ref} ${b.service_label}`, html, replyTo: b.email }));
+  jobs.push(sendSms(env, `FreshStart ${headline}: ${b.ref} ${b.service_label}, ${fmtDate(b.job_date)} ${fmtTime(b.job_time)}, ${b.customer_name} ${b.mobile}. Due now ${peso(b.due_now)}. ${site(env)}/admin/booking/${b.ref}`));
+  await Promise.all(jobs);
+}
+
+// ---------- admin ----------
+function unauthorized() { return new Response('Login required', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="FreshStart admin", charset="UTF-8"' } }); }
+function authed(req, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  const h = req.headers.get('Authorization') || '';
+  if (!h.startsWith('Basic ')) return false;
+  let user = '', pass = '';
+  try { [user, pass] = atob(h.slice(6)).split(/:(.*)/s); } catch { return false; }
+  return user === 'admin' && safeEqual(pass, env.ADMIN_PASSWORD);
+}
+const adminPage = (title, inner) => new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#F3F6F4;color:#16302D}header{background:#0E4F4A;color:#fff;padding:14px 20px;font-weight:700}header a{color:#BFEADB;margin-left:16px;font-weight:600}main{max-width:1100px;margin:0 auto;padding:16px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}th,td{padding:9px 10px;border-top:1px solid #D6E2DD;text-align:left;vertical-align:top}th{background:#E3F1EC;font-size:12px}
+.card{background:#fff;border-radius:12px;padding:16px;margin:12px 0}.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#E3F1EC}.s-payment_submitted{background:#FFD9C2}.s-awaiting_payment{background:#FFF1C2}.s-confirmed{background:#BFEADB}.s-cancelled{background:#eee}.s-quote_requested{background:#D9E6FF}
+button,.btn{background:#0E4F4A;color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}.btn2{background:#fff;color:#9C3F14;border:1px solid #9C3F14}input,textarea{font:inherit;padding:8px;border:1px solid #D6E2DD;border-radius:8px}a{color:#0E4F4A}dl{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;margin:0}dt{color:#4A5F5C}form.inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 12px 6px 0}
+</style></head><body><header>FreshStart bookings <a href="/admin">All bookings</a></header><main>${inner}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+
+async function admin(req, env, ctx, url) {
+  if (!env.ADMIN_PASSWORD) return new Response('Set the ADMIN_PASSWORD secret in Cloudflare first.', { status: 503 });
+  if (!authed(req, env)) return unauthorized();
+  const D = await db(env);
+  const path = url.pathname.replace(/\/+$/, '') || '/admin';
+  if (path === '/admin') {
+    const f = url.searchParams.get('status');
+    const rows = (await (f ? D.prepare('SELECT * FROM bookings WHERE status = ? ORDER BY id DESC LIMIT 300').bind(f) : D.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 300')).all()).results;
+    const filters = ['', ...Object.keys(statusLabel)].map((s) => `<a href="/admin${s ? `?status=${s}` : ''}" style="margin-right:12px">${s ? esc(statusLabel[s]) : 'All'}</a>`).join('');
+    return adminPage('Bookings', `<p>${filters}</p><table><tr><th>Booking</th><th>Status</th><th>Service</th><th>Job date</th><th>Customer</th><th>Area</th><th>Total</th><th>Due now</th><th>Paid</th><th>Payment ref</th></tr>${rows.map((b) => `<tr><td><a href="/admin/booking/${esc(b.ref)}"><b>${esc(b.ref)}</b></a><br><small>${esc(b.created_at.slice(0, 16).replace('T', ' '))} UTC</small></td><td><span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></td><td>${esc(b.service_label)}</td><td>${esc(fmtDate(b.job_date))}<br>${esc(fmtTime(b.job_time))}</td><td>${esc(b.customer_name)}<br><small>${esc(b.mobile)}</small></td><td>${esc(b.barangay)}</td><td>${esc(peso(b.total))}</td><td>${esc(peso(b.due_now))}</td><td>${esc(peso(b.paid_amount))}</td><td>${esc(b.pay_method || '')} ${esc(b.pay_reference || '')}</td></tr>`).join('') || '<tr><td colspan="10">No bookings yet.</td></tr>'}</table>`);
+  }
+  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note))?$/);
+  if (!m) return new Response('Not found', { status: 404 });
+  const ref = m[1];
+  let b = await getBooking(env, ref);
+  if (!b) return new Response('Not found', { status: 404 });
+  if (m[3]) {
+    if (req.method !== 'POST') return new Response('Use the buttons on the booking page.', { status: 405 });
+    const origin = req.headers.get('Origin');
+    if (origin && origin !== url.origin) return new Response('Bad origin', { status: 403 });
+    const form = await req.formData();
+    const amount = Math.round(Number(form.get('amount')) || 0);
+    if (m[3] === 'confirm') {
+      if (amount < 1) return new Response('Enter the amount you received.', { status: 400 });
+      const paid = b.paid_amount + amount;
+      await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, pay_confirmed_at = ?, updated_at = ?, pay_method = COALESCE(?, pay_method), pay_reference = COALESCE(?, pay_reference) WHERE ref = ?')
+        .bind(paid >= b.total ? 'completed' : 'confirmed', paid, now(), now(), clean(form.get('method'), 30) || null, clean(form.get('reference'), 60) || null, ref).run();
+      b = await getBooking(env, ref);
+      ctx.waitUntil(emailCustomerConfirmed(env, b, amount));
+    } else if (m[3] === 'complete') {
+      const received = amount || Math.max(0, b.total - b.paid_amount);
+      await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, updated_at = ? WHERE ref = ?').bind('completed', b.paid_amount + received, now(), ref).run();
+      b = await getBooking(env, ref);
+      ctx.waitUntil(emailCustomerConfirmed(env, b, received));
+    } else if (m[3] === 'cancel') {
+      await D.prepare('UPDATE bookings SET status = ?, updated_at = ?, admin_note = COALESCE(admin_note, \'\') || ? WHERE ref = ?').bind('cancelled', now(), ` Cancelled ${now().slice(0, 10)}.`, ref).run();
+    } else if (m[3] === 'note') {
+      await D.prepare('UPDATE bookings SET admin_note = ?, updated_at = ? WHERE ref = ?').bind(clean(form.get('note'), 1000), now(), ref).run();
+    }
+    return Response.redirect(`${url.origin}/admin/booking/${ref}`, 303);
+  }
+  const d = b.d;
+  const field = (k, v) => v ? `<dt>${esc(k)}</dt><dd style="margin:0">${esc(v)}</dd>` : '';
+  const balance = Math.max(0, b.total - b.paid_amount);
+  const actions = [];
+  if (['awaiting_payment', 'payment_submitted'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/confirm"><b>Payment checked in GCash/bank app?</b> Amount received ₱<input name="amount" type="number" min="1" value="${b.due_now}" style="width:110px"><input name="reference" placeholder="Reference no." value="${esc(b.pay_reference || '')}" style="width:150px"><select name="method"><option ${b.pay_method === 'GCash' ? 'selected' : ''}>GCash</option><option ${b.pay_method === 'Bank transfer' ? 'selected' : ''}>Bank transfer</option></select><button>Mark as paid and confirm</button></form>`);
+  if (b.status === 'confirmed' && balance) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/complete">Balance received ₱<input name="amount" type="number" min="1" value="${balance}" style="width:110px"><button>Mark balance paid</button></form>`);
+  if (!['cancelled', 'completed'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/cancel" onsubmit="return confirm('Cancel ${esc(ref)}?')"><button class="btn2">Cancel booking</button></form>`);
+  return adminPage(ref, `<h1 style="margin:8px 0">${esc(ref)} <span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></h1>
+<div class="card">${actions.join('') || 'No actions.'}<p style="font-size:13px;color:#4A5F5C;margin:8px 0 0">Always check the payment in the GCash or bank app before marking it paid, never from a screenshot alone. Confirming emails the customer their confirmation and payment acknowledgment.</p></div>
+<div class="card"><dl>${field('Service', b.service_label)}${field('Date and time', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`)}${field('Total', peso(b.total))}${field('Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote request'})`)}${field('Paid', peso(b.paid_amount))}${field('Balance', peso(balance))}${field('Payment', [b.pay_method, b.pay_reference].filter(Boolean).join(' · '))}${field('Notes', b.admin_note)}</dl></div>
+<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}</dl></div>
+<div class="card"><h3 style="margin-top:0">Price</h3>${linesTable(b)}${(b.q.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}</div>
+<div class="card"><form method="post" action="/admin/booking/${esc(ref)}/note"><b>Internal note</b><br><textarea name="note" rows="3" style="width:100%">${esc(b.admin_note || '')}</textarea><br><button>Save note</button></form></div>
+<p><small>Created ${esc(b.created_at)} · Customer link: <a href="/booking/?ref=${esc(ref)}&t=${esc(b.token)}">booking page</a></small></p>`);
+}

@@ -66,6 +66,20 @@ Area pages and before-and-after photos must be real FreshStart job photos (no cl
 
 The FreshStart Price Book is the source of truth. When a price changes, update the service page(s), the Google Business Profile service, the Facebook price card and the workbook on the same day, and change `pricesUpdated` in `business.json`.
 
+## Online booking and payment
+
+Customers book at /book/: they answer the questionnaire, see the price as they go (src/lib/pricing.js, the same calculator the server uses), and get a booking number (FS-2026-0001) plus GCash and bank details. Jobs under ₱3,000 pay in full, ₱3,000 and up pay a 50% down payment, monthly plans pay the first month (or 6/12 months ahead). They enter their GCash or bank reference on /booking/, you check it in the GCash or bank app and click **Mark as paid** at /admin, and the customer is emailed the confirmation and payment acknowledgment.
+
+- Code: worker/index.js (API, emails, alerts, admin), src/pages/book.astro (form), src/pages/booking.astro (customer booking page).
+- Prices: change them in src/lib/pricing.js (and membership.json for memberships). Keep the service pages and the price book in step.
+- Bookings are stored in the Cloudflare D1 database freshstart-bookings (binding DB). The table is created automatically.
+- Admin: https://freshstartcleaningqc.com/admin (username admin, password = ADMIN_PASSWORD secret).
+- Secrets (Cloudflare → Workers & Pages → freshstart-website → Settings → Variables and Secrets, type Secret): ADMIN_PASSWORD, RESEND_API_KEY, GCASH_NAME, GCASH_NUMBER, BANK_NAME, BANK_ACCOUNT_NAME, BANK_ACCOUNT_NUMBER, optional SEMAPHORE_API_KEY (SMS alerts). Never put these in the repository: it is public.
+- Plain settings in wrangler.jsonc vars: FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
+- Emails are sent with Resend from info@freshstartcleaningqc.com (domain verified in Resend; DNS records in Cloudflare).
+- The email is a payment acknowledgment, not a BIR invoice, until BIR-registered invoicing is set up.
+- Local test: put test values in .dev.vars (git-ignored), run `npm run build` then `npx wrangler dev --local`.
+
 ## Deploy (Cloudflare Workers, free)
 
 The Cloudflare Worker `freshstart-website` is connected to this repository and rebuilds the site on every push to `main`, usually live within a minute or two. A build that fails (for example an SEO field over its length limit) is not published, so the live site never breaks.

@@ -10,14 +10,16 @@ interface Props {
   callLabel?: boolean;   // show the number on the Call button
   dark?: boolean;        // darker secondary buttons for use on the green hero
   compact?: boolean;     // short labels for the sticky mobile bar
+  online?: boolean;      // lead with the "Book online" button (/book/); off on the booking page itself
 }
-const { message, quote = false, callLabel = false, dark = false, compact = false } = Astro.props;
+const { message, quote = false, callLabel = false, dark = false, compact = false, online = true } = Astro.props;
 const m = messengerLink(message);
 const secondaryStyle = dark ? 'background:#0A3834' : undefined;
 ---
+{online && <a class="btn btn-primary" href="/book/" data-track="click_book">{compact ? 'Book online' : 'Book and pay online'}</a>}
 {m
-  ? <a class="btn btn-primary" href={m} data-track="click_messenger">{compact ? 'Messenger' : 'Book on Messenger'}</a>
-  : <a class="btn btn-primary" href="/book/" data-track="click_book">Book a clean</a>}
+  ? <a class={online ? 'btn btn-secondary' : 'btn btn-primary'} href={m} style={online ? secondaryStyle : undefined} data-track="click_messenger">{compact ? 'Messenger' : online ? 'Messenger' : 'Book on Messenger'}</a>
+  : !online && <a class="btn btn-primary" href="/book/" data-track="click_book">Book a clean</a>}
 {contact.viber && <a class="btn btn-secondary" href={contact.viber} style={secondaryStyle} data-track="click_viber">{compact ? 'Viber' : 'Viber us'}</a>}
 {contact.phone && <a class="btn btn-secondary" href={`tel:${contact.phone}`} style={secondaryStyle} data-track="click_call">{callLabel && contact.phoneDisplay ? `Call ${contact.phoneDisplay}` : 'Call'}</a>}
 {quote && m && <a class="btn btn-secondary" href="/book/" style={secondaryStyle} data-track="click_quote">Get a quote</a>}

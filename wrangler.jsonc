@@ -1,14 +1,31 @@
-// Cloudflare Workers static-assets config. Cloudflare builds the site with
-// `npm run build`, then `npx wrangler deploy` publishes the dist/ folder.
+// Cloudflare Workers config. Cloudflare builds the site with `npm run build`, then
+// `npx wrangler deploy` publishes dist/ plus the booking Worker in worker/index.js.
+// The Worker answers /api/* and /admin*; every other path is served from dist/.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "freshstart-website",
+  "main": "worker/index.js",
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
+  // Bookings database (Cloudflare D1). The table is created automatically on first use.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "freshstart-bookings", "database_id": "a27c8354-bb55-4b92-90c1-4a5597b91d89" }
+  ],
+  // Plain settings. Payment details, passwords and API keys are Secrets set in the
+  // Cloudflare dashboard (see worker/index.js), never in this public file.
+  "vars": {
+    "SITE_URL": "https://freshstartcleaningqc.com",
+    "FROM_EMAIL": "FreshStart Cleaning Co. <info@freshstartcleaningqc.com>",
+    "ALERT_EMAIL": "info@freshstartcleaningqc.com",
+    "ALERT_MOBILE": "09279373886"
+  },
+  "observability": { "enabled": true },
   // Branch builds (pull requests) run `npx wrangler preview`, which needs this block (it can be empty)
   // and gives each branch its own preview URL. Production still deploys with `npx wrangler deploy`.
   "previews": {}

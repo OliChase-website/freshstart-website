@@ -1,0 +1,238 @@
+// FreshStart online booking: one price calculator shared by the booking form (browser)
+// and the booking API (Cloudflare Worker), so the price a customer sees is the price
+// the server charges. Source: FreshStart Price Book v3 (Dec 2026) and membership.json.
+// Change a price here and both the form and the server use it.
+import membership from '../data/membership.json';
+
+export const AREAS = ['Fairview', 'North Fairview', 'Greater Lagro', 'Kaligayahan', 'Pasong Putik', 'Novaliches'];
+export const OTHER_QC = 'Elsewhere in Quezon City';
+export const TRANSPORT_OUTSIDE = 200;
+export const DEPOSIT_FROM = 3000;
+export const WEEKEND_SURCHARGE = 0.3;
+
+// Round down to the nearest ₱x90 (Price Book quoting rule).
+export function r90(x) {
+  x = Math.floor(x);
+  if (x < 90) return x;
+  return x - ((((x - 90) % 100) + 100) % 100);
+}
+export const peso = (n) => '₱' + Math.round(n).toLocaleString('en-PH');
+
+export const HOME_ADDONS = [
+  { id: 'fridge', label: 'Inside fridge', price: 390 },
+  { id: 'oven', label: 'Inside oven', price: 490 },
+  { id: 'windows', label: 'Inside windows (per room)', price: 290, perUnit: true, max: 10 },
+  { id: 'laundry', label: 'Laundry folding (per load)', price: 290, perUnit: true, max: 5 },
+  { id: 'extraHour', label: 'Extra cleaner-hour', price: 450, perUnit: true, max: 8 },
+];
+export const CAR = {
+  sedan: { label: 'Sedan', wash: 450, engine: 600, plan: 1490 },
+  suv: { label: 'SUV / MPV', wash: 550, engine: 700, plan: 1790 },
+  van: { label: 'Pickup / van', wash: 650, engine: 800, plan: 2090 },
+};
+export const CAR_WAX = 250;
+export const CAR_CALLOUT = 300;
+export const AIRBNB = { studio: ['Studio', 990], '1br': ['1 bedroom', 1290], '2br': ['2 bedrooms', 1690], '3br': ['3 bedrooms or house', 2190] };
+export const VHC = { basic: ['Basic, 2 visits a month', 1990], weekly: ['Weekly, 4 visits a month', 3790], plus: ['Plus: weekly visits + 1 standard clean (up to 80 sqm) + yard sweep', 5990] };
+
+// Service catalogue. kind decides which questions the form asks and how the price is built.
+export const SERVICES = {
+  standard: { group: 'Home cleaning', label: 'Standard home clean', kind: 'sqm', rate: 35, min: 1490, addons: true, car: true },
+  deep: { group: 'Home cleaning', label: 'Deep clean', kind: 'sqm', rate: 60, min: 3490, addons: true, car: true },
+  moveout: { group: 'Home cleaning', label: 'Move-in / move-out clean (empty home)', kind: 'sqm', rate: 50, min: 2990, addons: true, car: true },
+  afterparty: { group: 'Home cleaning', label: 'After-party clean-up', kind: 'sqm', rate: 45, min: 2490, car: true, note: 'Garbage bagging included; hauling it away is quoted separately.' },
+  postreno: { group: 'Home cleaning', label: 'Post-renovation clean', kind: 'quote', rate: 80, min: 5990, note: 'Quoted from photos: ₱80 per sqm, minimum ₱5,990. Debris hauling is quoted separately.' },
+  membership_home: { group: 'Memberships (monthly)', label: 'Home membership', kind: 'membership', plan: 'home', monthly: true },
+  membership_business: { group: 'Memberships (monthly)', label: 'Business membership', kind: 'membership', plan: 'business', monthly: true },
+  airbnb: { group: 'Rentals', label: 'Airbnb turnover', kind: 'airbnb' },
+  room: { group: 'Rentals', label: 'Boarding house room turnover', kind: 'rooms', price: 690 },
+  office_std: { group: 'Business cleaning', label: 'Office, shop or clinic: one-time standard clean', kind: 'sqm', rate: 35, min: 1990 },
+  office_deep: { group: 'Business cleaning', label: 'Office, shop or clinic: one-time deep clean', kind: 'sqm', rate: 60, min: 3990 },
+  office_visit: { group: 'Business cleaning', label: 'Business cleaning: single visit', kind: 'sqm', rate: 25, clinicRate: 30, min: 990 },
+  driveway: { group: 'Pressure washing', label: 'Driveway, garage, carport or patio washing', kind: 'pw', setup: 1190, rate: 50, min: 1990, stains: true, outdoor: true },
+  wall: { group: 'Pressure washing', label: 'Wall, fence or gate washing', kind: 'pw', setup: 1190, rate: 80, min: 0, outdoor: true },
+  carwash: { group: 'Car care at home', label: 'Car wash and vacuum at home', kind: 'cars', outdoor: true },
+  carplan: { group: 'Car care at home', label: 'Monthly car plan (4 washes)', kind: 'carplan', monthly: true, outdoor: true },
+  vhc: { group: 'Property Care', label: 'Vacant House Care (monthly)', kind: 'vhc', monthly: true },
+  inspection: { group: 'Property Care', label: 'Rented-unit inspection', kind: 'fixed', price: 790 },
+  lotcut: { group: 'Property Care', label: 'Vacant lot grass cutting (one visit)', kind: 'lotcut', outdoor: true },
+  lotclear: { group: 'Property Care', label: 'Overgrown lot: first clearing', kind: 'sqm', rate: 25, min: 2990, outdoor: true, note: 'Hauling the cut debris away is quoted per trip.' },
+  lotplan: { group: 'Property Care', label: 'Lot Care Plan (monthly)', kind: 'lotplan', monthly: true, outdoor: true },
+  other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
+};
+
+export function membershipPlan(id) {
+  return membership.plans.find((p) => p.id === id);
+}
+export const PAY_AHEAD = membership.payAhead;
+
+const int = (v, lo = 0, hi = 100000) => {
+  const n = Math.floor(Number(v));
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(hi, Math.max(lo, n));
+};
+
+// True if the YYYY-MM-DD date is a Saturday or Sunday.
+export function isWeekend(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return false;
+  const d = new Date(date + 'T00:00:00Z').getUTCDay();
+  return d === 0 || d === 6;
+}
+
+// Build the price for a booking request. Returns line items, total, what is due now,
+// and whether it can be paid online or needs a quote first.
+export function quote(b = {}) {
+  const s = SERVICES[b.service];
+  const out = { lines: [], total: 0, dueNow: 0, payType: 'full', quoteOnly: false, monthly: false, notes: [], errors: [] };
+  if (!s) { out.errors.push('Choose a service.'); return out; }
+  out.monthly = !!s.monthly;
+  const add = (label, amount) => { if (amount) out.lines.push({ label, amount: Math.round(amount) }); };
+  const sqm = int(b.sqm, 0, 100000);
+  let base = 0;
+
+  switch (s.kind) {
+    case 'sqm': {
+      if (!sqm) { out.errors.push('Enter the floor area in sqm.'); break; }
+      const rate = b.isClinic && s.clinicRate ? s.clinicRate : s.rate;
+      const raw = rate * sqm;
+      base = raw <= s.min ? s.min : r90(raw);
+      add(`${s.label}: ${sqm} sqm × ${peso(rate)}${raw <= s.min ? ` (minimum ${peso(s.min)})` : ''}`, base);
+      break;
+    }
+    case 'quote': {
+      out.quoteOnly = true;
+      if (s.rate && sqm) {
+        const raw = s.rate * sqm;
+        out.notes.push(`Estimate: ${peso(raw <= s.min ? s.min : r90(raw))} for ${sqm} sqm, confirmed after we see photos.`);
+      }
+      break;
+    }
+    case 'airbnb': {
+      const u = AIRBNB[b.unit];
+      if (!u) { out.errors.push('Choose the unit size.'); break; }
+      base = u[1]; add(`Airbnb turnover: ${u[0]}`, base);
+      if (b.linen) { add('Linen exchange', 320); base += 320; }
+      if (b.backToBack) { add('Back-to-back check-out and check-in', 200); base += 200; }
+      break;
+    }
+    case 'rooms': {
+      const n = int(b.rooms, 0, 50);
+      if (!n) { out.errors.push('Enter the number of rooms.'); break; }
+      base = n * s.price; add(`${s.label}: ${n} × ${peso(s.price)}`, base);
+      break;
+    }
+    case 'pw': {
+      if (!sqm) { out.errors.push('Enter the area to wash in sqm.'); break; }
+      const raw = s.setup + s.rate * sqm;
+      base = s.min && raw <= s.min ? s.min : r90(raw);
+      add(`${s.label}: ${peso(s.setup)} set-up + ${sqm} sqm × ${peso(s.rate)}`, base);
+      if (b.moss) { const m = 15 * sqm; add(`Moss or algae treatment: ${sqm} sqm × ₱15`, m); base += m; }
+      if (s.stains) { const n = int(b.stains, 0, 20); if (n) { add(`Oil stain treatment × ${n}`, n * 300); base += n * 300; } }
+      break;
+    }
+    case 'cars': {
+      const cars = carList(b.cars);
+      if (!cars.length) { out.errors.push('Add at least one car.'); break; }
+      for (const c of cars) { base += carLines(c, add); }
+      if (cars.length === 1) { add('Call-out for a single car', CAR_CALLOUT); base += CAR_CALLOUT; }
+      break;
+    }
+    case 'carplan': {
+      const c = CAR[b.carType];
+      if (!c) { out.errors.push('Choose the vehicle type.'); break; }
+      base = c.plan; add(`Monthly car plan, 4 washes: ${c.label}`, base);
+      break;
+    }
+    case 'vhc': {
+      const p = VHC[b.plan];
+      if (!p) { out.errors.push('Choose a Vacant House Care plan.'); break; }
+      base = p[1]; add(`Vacant House Care ${p[0]}`, base);
+      if (sqm > 150) { const extra = r90(p[1] * 1.25) - p[1]; add('Home over 150 sqm (+25%)', extra); base += extra; }
+      break;
+    }
+    case 'fixed': base = s.price; add(s.label, base); break;
+    case 'lotcut': {
+      if (!sqm) { out.errors.push('Enter the lot size in sqm.'); break; }
+      const raw = 1490 + 12 * Math.max(0, sqm - 100);
+      base = sqm <= 100 ? 1490 : r90(raw);
+      add(`Lot grass cutting: ${sqm} sqm${sqm > 100 ? ` (₱1,490 + ${sqm - 100} sqm × ₱12)` : ''}`, base);
+      break;
+    }
+    case 'lotplan': {
+      if (!sqm) { out.errors.push('Enter the lot size in sqm.'); break; }
+      if (sqm > 500) { out.quoteOnly = true; out.notes.push('Lots over 500 sqm are quoted after we see photos.'); break; }
+      const small = sqm <= 200;
+      base = small ? 2990 : 4990; add(`Lot Care Plan, ${small ? 'up to 200' : '201–500'} sqm`, base);
+      if (b.rainyCut) { const e = small ? 1490 : 2490; add('Second rainy-season cut (June to October)', e); base += e; }
+      break;
+    }
+    case 'membership': {
+      const plan = membershipPlan(s.plan);
+      const tier = plan && plan.tiers.find((t) => t.name === b.tier);
+      const band = int(b.band, -1, 10);
+      if (!tier) { out.errors.push('Choose Tidy, Fresh or Spotless.'); break; }
+      if (band < 0 || !tier.prices[band]) { out.errors.push(`Choose the ${plan.sizeLabel.toLowerCase()}.`); break; }
+      const monthly = tier.prices[band][0];
+      const term = PAY_AHEAD.find((p) => p.key === b.term) || PAY_AHEAD[0];
+      add(`${s.label} ${tier.name}: ${plan.bands[band]} (${tier.visits})`, monthly);
+      base = monthly;
+      if (term.months > 1) {
+        const full = monthly * term.months;
+        out.lines = [{ label: `${s.label} ${tier.name}: ${plan.bands[band]}, ${term.months} months paid ahead`, amount: full }];
+        const disc = full - r90(full * (1 - term.discount));
+        out.lines.push({ label: `Pay-ahead discount (${Math.round(term.discount * 100)}%)`, amount: -disc });
+        base = full - disc;
+      }
+      break;
+    }
+  }
+
+  // Car wash added to a cleaning visit (no call-out fee).
+  if (s.car && !out.quoteOnly) {
+    for (const c of carList(b.cars)) base += carLines(c, add);
+  }
+  // Home add-ons.
+  if (s.addons && b.addons && typeof b.addons === 'object') {
+    for (const a of HOME_ADDONS) {
+      const n = a.perUnit ? int(b.addons[a.id], 0, a.max) : (b.addons[a.id] ? 1 : 0);
+      if (n) { add(a.perUnit ? `${a.label} × ${n}` : a.label, a.price * n); base += a.price * n; }
+    }
+  }
+
+  if (out.errors.length || out.quoteOnly) return out;
+
+  // Weekend surcharge (one-time visits only; memberships and plans are weekday schedules).
+  if (!s.monthly && isWeekend(b.date)) {
+    const w = r90(base * (1 + WEEKEND_SURCHARGE)) - base;
+    add('Weekend surcharge (+30%)', w); base += w;
+  }
+  // Transport outside the six launch areas.
+  if (b.barangay === OTHER_QC) {
+    if (s.monthly) { out.quoteOnly = true; out.notes.push('Monthly plans outside our six areas are quoted per visit for transport. Send the request and we will reply with the total.'); return out; }
+    add('Transport outside our six areas', TRANSPORT_OUTSIDE); base += TRANSPORT_OUTSIDE;
+  }
+
+  out.total = Math.round(base);
+  if (s.monthly) { out.payType = 'monthly'; out.dueNow = out.total; }
+  else if (out.total >= DEPOSIT_FROM) { out.payType = 'deposit'; out.dueNow = Math.ceil(out.total / 2); }
+  else { out.payType = 'full'; out.dueNow = out.total; }
+  return out;
+}
+
+function carList(cars) {
+  if (!Array.isArray(cars)) return [];
+  return cars.filter((c) => c && CAR[c.type]).slice(0, 6);
+}
+function carLines(c, add) {
+  const t = CAR[c.type];
+  let sum = t.wash; add(`Car wash and vacuum: ${t.label}`, t.wash);
+  if (c.wax) { add(`Wax: ${t.label}`, CAR_WAX); sum += CAR_WAX; }
+  if (c.engine) { add(`Engine wash: ${t.label}`, t.engine); sum += t.engine; }
+  return sum;
+}
+
+export const PAY_LABEL = {
+  full: 'Pay in full now',
+  deposit: '50% down payment now, balance on the day',
+  monthly: 'Pay the plan now',
+};

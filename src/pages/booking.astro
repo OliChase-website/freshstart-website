@@ -1,0 +1,121 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Your Booking | FreshStart Cleaning Co." description="Your FreshStart booking: status, payment details and confirmation." noindex>
+  <div class="wrap content bkv">
+    <div data-loading><p>Loading your booking…</p></div>
+    <div data-error hidden><h1>Booking not found</h1><p>Please open the link from your booking email, or message us on Viber at 0927 937 3886.</p></div>
+    <div data-view hidden>
+      <p class="muted">Booking number</p>
+      <h1 data-ref></h1>
+      <p><span class="pill" data-status></span></p>
+      <div class="card" data-next></div>
+
+      <div class="card" data-pay hidden>
+        <h2>Pay <span data-due></span></h2>
+        <p data-paylabel class="muted"></p>
+        <div class="paybox" data-gcash hidden><p class="muted">GCash</p><p class="big" data-gcash-number></p><p data-gcash-name></p></div>
+        <div class="paybox" data-bank hidden><p class="muted" data-bank-name></p><p class="big" data-bank-number></p><p data-bank-account-name></p></div>
+        <p class="muted small">Please pay the exact amount and keep your receipt. Your date is held for 24 hours.</p>
+        <form data-payform>
+          <h3>Sent your payment? Tell us here</h3>
+          <label>Paid by <select name="method" required><option value="">Choose</option><option>GCash</option><option>Bank transfer</option></select></label>
+          <label>Reference number <input name="reference" required maxlength="60" placeholder="From your GCash or bank receipt"></label>
+          <label>Amount sent (₱) <input name="amount" type="number" min="1" required></label>
+          <label>Name on the GCash or bank account (if not yours) <input name="payerName" maxlength="100"></label>
+          <p class="err" data-payerr hidden></p>
+          <button class="btn btn-primary">Submit payment details</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Booking details</h2>
+        <dl>
+          <dt>Service</dt><dd data-service></dd>
+          <dt>Date and time</dt><dd data-when></dd>
+          <dt>Contact</dt><dd data-name></dd>
+          <dt>Area</dt><dd data-area></dd>
+        </dl>
+        <table data-lines></table>
+        <p data-paid class="muted"></p>
+      </div>
+      <p class="muted">Questions or changes? Call or Viber <a href="tel:+639279373886">0927 937 3886</a> or <a href="https://m.me/freshstartcleaningcor">message us on Messenger</a>.</p>
+    </div>
+  </div>
+</Base>
+<style>
+.bkv{max-width:720px}
+.bkv .card{background:#fff;border-radius:var(--r-md);padding:20px;margin:16px 0;box-shadow:0 0 0 1px var(--line)}
+.bkv h1{margin:0}
+.bkv .pill{display:inline-block;background:var(--lagoon-soft);border-radius:99px;padding:4px 14px;font-weight:700}
+.bkv .paybox{background:var(--lagoon-soft);border-radius:var(--r-sm);padding:12px 16px;margin:10px 0}
+.bkv .paybox p{margin:0}
+.bkv .big{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:.02em}
+.bkv label{display:block;font-weight:600;margin:0 0 12px}
+.bkv input,.bkv select{display:block;width:100%;margin-top:4px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);min-height:44px}
+.bkv dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px}
+.bkv dd{margin:0}
+.bkv table{font-size:15px;margin-top:12px}
+.bkv td:last-child{text-align:right;white-space:nowrap}
+.bkv .err{color:#B3261E;font-weight:600}
+.bkv .small{font-size:14px}
+[hidden]{display:none!important}
+</style>
+<script>
+const p = new URLSearchParams(location.search);
+const ref = p.get('ref'), t = p.get('t');
+const $ = (s) => document.querySelector(s);
+const peso = (n) => '₱' + Math.round(n).toLocaleString('en-PH');
+const fmtDate = (d) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'To be agreed';
+const fmtTime = (x) => { if (!x) return ''; const [h, m] = x.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const set = (s, v) => { $(s).textContent = v ?? ''; };
+
+function render(b) {
+  $('[data-loading]').hidden = true; $('[data-view]').hidden = false;
+  set('[data-ref]', b.ref); set('[data-status]', b.statusLabel);
+  set('[data-service]', b.service); set('[data-when]', `${fmtDate(b.date)}${b.time ? `, ${fmtTime(b.time)}` : ''}`);
+  set('[data-name]', b.name); set('[data-area]', b.barangay);
+  $('[data-lines]').innerHTML = (b.lines || []).map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}</td><td>${peso(l.amount)}</td></tr>`).join('') + (b.total ? `<tr><td><b>Total</b></td><td><b>${peso(b.total)}</b></td></tr>` : '');
+  set('[data-paid]', b.paid ? `Paid: ${peso(b.paid)}${b.balance ? ` · Balance due on the day: ${peso(b.balance)}` : ' · Paid in full'}` : '');
+  const next = {
+    awaiting_payment: 'Thanks! Your date is held for 24 hours. Pay using the details below, then enter your reference number. We email your confirmation once we have checked the payment.',
+    payment_submitted: `Thanks, we got your payment details (${b.payMethod || ''} ref ${b.payReference || ''}). We're checking it now and will email your confirmation, usually within the hour during business hours.`,
+    confirmed: 'Your booking is confirmed. We emailed your confirmation and payment acknowledgment. Our crew will message you the day before.',
+    completed: 'All done and paid in full. Thank you for choosing FreshStart!',
+    quote_requested: 'Thanks! We will reply with a fixed price, usually within the hour on weekdays. Sending 3 to 5 photos on Messenger or Viber helps us quote faster.',
+    cancelled: 'This booking has been cancelled. Message us if you would like to book again.',
+  }[b.status];
+  set('[data-next]', next);
+  const showPay = b.status === 'awaiting_payment' || b.status === 'payment_submitted';
+  $('[data-pay]').hidden = !showPay;
+  if (showPay && b.payment) {
+    set('[data-due]', peso(b.dueNow)); set('[data-paylabel]', b.payLabel);
+    $('[data-gcash]').hidden = !b.payment.gcashNumber; set('[data-gcash-number]', b.payment.gcashNumber); set('[data-gcash-name]', b.payment.gcashName);
+    $('[data-bank]').hidden = !b.payment.bankAccountNumber; set('[data-bank-name]', b.payment.bankName); set('[data-bank-number]', b.payment.bankAccountNumber); set('[data-bank-account-name]', b.payment.bankAccountName);
+    $('[data-payform] [name=amount]').value = b.dueNow;
+    $('[data-payform]').hidden = b.status === 'payment_submitted';
+  }
+}
+
+async function load() {
+  if (!ref || !t) throw new Error();
+  const res = await fetch(`/api/bookings/${encodeURIComponent(ref)}?t=${encodeURIComponent(t)}`);
+  if (!res.ok) throw new Error();
+  render(await res.json());
+}
+load().catch(() => { $('[data-loading]').hidden = true; $('[data-error]').hidden = false; });
+
+$('[data-payform]').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, err = $('[data-payerr]');
+  err.hidden = true;
+  const body = Object.fromEntries(new FormData(f)); body.t = t;
+  const btn = f.querySelector('button'); btn.disabled = true;
+  try {
+    const res = await fetch(`/api/bookings/${encodeURIComponent(ref)}/payment`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
+    render(out); window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+});
+</script>
