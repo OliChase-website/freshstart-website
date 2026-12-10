@@ -13,7 +13,7 @@ serviceType: "Commercial cleaning service"
 offerPrice: 8990
 book: "membership_business"
 gallery: ["office-cleaning-quezon-city-office", "office-cleaning-quezon-city-clinic", "office-cleaning-quezon-city-shop"]
-faqs: [{"q": "Can you clean before we open or after we close?", "a": "Yes, between 7–9 AM or 6–9 PM, Monday to Friday. Weekend visits are by appointment at +30%."}, {"q": "Who supplies tissue, soap and trash bags?", "a": "You do, or we supply them at cost plus 15%."}, {"q": "Is there a long contract?", "a": "Business plans have a 3-month minimum, then run month to month with 30 days' notice."}, {"q": "Do you issue official invoices?", "a": "Yes, one BIR-registered invoice every month, and we accept Form 2307."}, {"q": "Is our data safe?", "a": "Cleaners sign confidentiality agreements and never touch documents or screens."}]
+faqs: [{"q": "Can you clean before we open or after we close?", "a": "Yes, between 7–9 AM or 6–9 PM, Monday to Friday. Weekend visits are by appointment at +30%."}, {"q": "Who supplies tissue, soap and trash bags?", "a": "You do, or we supply them at cost plus 15%."}, {"q": "Is there a long contract?", "a": "Business plans have a 3-month minimum, then run month to month with 30 days' notice."}, {"q": "Do you send invoices?", "a": "Yes, one invoice by email every month."}, {"q": "Is our data safe?", "a": "Cleaners sign confidentiality agreements and never touch documents or screens."}]
 related: ["deep-cleaning-quezon-city", "pressure-washing-quezon-city", "junk-removal-quezon-city"]
 draft: false
 ---

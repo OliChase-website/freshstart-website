@@ -6,7 +6,7 @@ description: "Office, clinic, boarding-house and after-party cleaning in Novalic
 h1: "Cleaning services in Novaliches, Quezon City"
 hero: "Business, rental and home cleaning across Novaliches, by a local team with fixed prices and transport included."
 services: ["office-cleaning-quezon-city", "rental-turnover-cleaning-quezon-city", "after-party-cleaning-quezon-city", "house-cleaning-quezon-city"]
-faqs: [{"q": "Do you clean offices and clinics in Novaliches Bayan?", "a": "Yes, on scheduled visits before or after business hours, with a checklist and photo log every visit."}, {"q": "Do you clean boarding houses between tenants?", "a": "Yes. Turnover cleaning covers rooms, shared bathrooms and kitchens, with photos for the owner."}, {"q": "Can you clean up the morning after a party?", "a": "Yes. After-party clean-up covers garbage, dishes, the kitchen, CR, floors and putting furniture back."}, {"q": "Do you issue official invoices for businesses?", "a": "Yes, BIR-registered invoices every month, and we accept Form 2307."}]
+faqs: [{"q": "Do you clean offices and clinics in Novaliches Bayan?", "a": "Yes, on scheduled visits before or after business hours, with a checklist and photo log every visit."}, {"q": "Do you clean boarding houses between tenants?", "a": "Yes. Turnover cleaning covers rooms, shared bathrooms and kitchens, with photos for the owner."}, {"q": "Can you clean up the morning after a party?", "a": "Yes. After-party clean-up covers garbage, dishes, the kitchen, CR, floors and putting furniture back."}, {"q": "Do you send invoices for businesses?", "a": "Yes, one invoice by email every month."}]
 draft: true
 jobs: []
 ---

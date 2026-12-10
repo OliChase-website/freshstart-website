@@ -59,7 +59,7 @@
           "summary": "Before opening (7–9 AM) or after closing (6–9 PM), Monday to Friday.",
           "term": "3 months minimum, then 30 days' notice",
           "prices": [[8990, "1 × 2 h"], [12990, "1 × 3 h"], [26190, "2 × 3 h"]],
-          "perks": ["Bins, restrooms, pantry, desks, touchpoints, floors and entrance glass every visit", "Fixed days, same cleaner when available", "Free re-clean within 48 hours", "Photo log after every visit", "One monthly BIR-registered invoice"]
+          "perks": ["Bins, restrooms, pantry, desks, touchpoints, floors and entrance glass every visit", "Fixed days, same cleaner when available", "Free re-clean within 48 hours", "Photo log after every visit", "One monthly invoice by email"]
         },
         {
           "name": "Fresh",
@@ -146,7 +146,7 @@
   ],
   "faqs": [
     { "q": "Do I get a free deep clean?", "a": "Yes, on Home Tidy or Fresh when you commit to 3 months (or pay 6 or 12 months ahead). We do one free deep clean per home, for the same home size as your plan, in your first month. Home Spotless already includes a deep clean in month 1." },
-    { "q": "How do I pay for a membership?", "a": "By GCash or bank transfer. Pay monthly by the 25th, or in two halves on the 15th and 30th (each half paid before the visits it covers). Your first payment is made before the first visit. Every payment gets a BIR-registered invoice; our cleaners never collect cash." },
+    { "q": "How do I pay for a membership?", "a": "By GCash or bank transfer. Pay monthly by the 25th, or in two halves on the 15th and 30th (each half paid before the visits it covers). Your first payment is made before the first visit. Every payment gets an invoice by email; our cleaners never collect cash." },
     { "q": "Can I pay ahead for a discount?", "a": "Yes. Pay 6 months ahead and save 5%, or 12 months ahead and save 10%. Yearly payers keep their price for the whole term." },
     { "q": "Is there a discount if my neighbors join?", "a": "Yes, the Kapitbahay rate: 8% off Home Tidy and 5% off Home Fresh when 2 or more homes on the same street or subdivision share a cleaning day. It replaces the pay-ahead discount." },
     { "q": "Can I skip or move a visit?", "a": "Yes, free with 24 hours' notice. Later than that, or if we can't get in on arrival, there is a ₱300 fee and the visit counts as used." },
