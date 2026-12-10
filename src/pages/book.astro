@@ -1,28 +1,82 @@
 ---
 import Base from '../layouts/Base.astro';
-import CtaButtons from '../components/CtaButtons.astro';
-import { SERVICES, AREAS, OTHER_QC, HOME_ADDONS, CAR, AIRBNB, VHC, PAY_AHEAD, membershipPlan } from '../lib/pricing.js';
+import { SERVICES, AREAS, OTHER_QC, HOME_ADDONS, CAR, AIRBNB, VHC, PAY_AHEAD, MEMBER_OFFER, membershipPlan } from '../lib/pricing.js';
+// One-time services for the "Just once" picker (memberships live under "Regular plan").
 const groups = {};
-for (const [id, s] of Object.entries(SERVICES)) (groups[s.group] ??= []).push([id, s.label]);
+for (const [id, s] of Object.entries(SERVICES)) if (s.kind !== 'membership') (groups[s.group] ??= []).push([id, s.label]);
 const home = membershipPlan('home');
 const business = membershipPlan('business');
-const times = [['07:00', '7:00 AM'], ['08:00', '8:00 AM'], ['09:00', '9:00 AM'], ['10:00', '10:00 AM'], ['11:00', '11:00 AM'], ['13:00', '1:00 PM'], ['14:00', '2:00 PM'], ['15:00', '3:00 PM'], ['16:00', '4:00 PM'], ['17:00', '5:00 PM'], ['18:00', '6:00 PM']];
+const times = [['07:00', '7 AM'], ['08:00', '8 AM'], ['09:00', '9 AM'], ['10:00', '10 AM'], ['11:00', '11 AM'], ['13:00', '1 PM'], ['14:00', '2 PM'], ['15:00', '3 PM'], ['16:00', '4 PM'], ['17:00', '5 PM'], ['18:00', '6 PM']];
+const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 ---
-<Base title="Book and Pay Online: Cleaning in Fairview & Novaliches | FreshStart" description="Book a FreshStart cleaning, pressure wash, car wash or Property Care visit online. See your price as you go, pay by GCash or bank transfer, get a booking number.">
-  <section class="hero">
-    <div class="wrap">
-      <h1>Book and pay online</h1>
-      <p class="phero-lede">Answer a few questions, see your price straight away, then pay by GCash or bank transfer. Jobs under ₱3,000 are paid in full; from ₱3,000 a 50% down payment holds your date. Monthly plans pay the first month.</p>
-      <p class="cta-row"><CtaButtons callLabel dark online={false} /></p>
+<Base title="Book Cleaning Online in Quezon City | FreshStart" description="Book a FreshStart cleaning plan or one-time clean online in 3 short steps. See your price as you go and pay by GCash or bank transfer." flow>
+  <div class="bk-app">
+    <div class="bk-head wrap">
+      <h1>Book online</h1>
+      <ol class="bk-progress" aria-label="Booking steps">
+        <li data-prog="1" aria-current="step"><span>1</span> What</li>
+        <li data-prog="2"><span>2</span> When</li>
+        <li data-prog="3"><span>3</span> Where</li>
+      </ol>
     </div>
-  </section>
-  <div class="wrap content bk">
-    <form id="bk" novalidate>
-      <div class="bk-main">
-        <fieldset>
-          <legend>1. What do you need?</legend>
+
+    <form id="bk" class="wrap bk" novalidate>
+      <!-- STEP 1 -->
+      <section data-step="1" aria-labelledby="s1h">
+        <h2 id="s1h" tabindex="-1">What do you need?</h2>
+        <div class="seg" role="radiogroup" aria-label="Booking type">
+          <label><input type="radio" name="mode" value="plan" checked><span>Regular plan</span></label>
+          <label><input type="radio" name="mode" value="once"><span>Just once</span></label>
+        </div>
+
+        <div data-mode="plan">
+          <div class="seg seg-sm" role="radiogroup" aria-label="Plan for">
+            <label><input type="radio" name="planFor" value="membership_home" checked><span>Home</span></label>
+            <label><input type="radio" name="planFor" value="membership_business"><span>Business</span></label>
+          </div>
+
+          <p class="q">Plan</p>
+          <div class="tiers-pick" role="radiogroup" aria-label="Plan">
+            {['Tidy', 'Fresh', 'Spotless'].map((t) => (
+              <label class="opt">
+                <input type="radio" name="tier" value={t} checked={t === 'Fresh'}>
+                <span class="opt-body">
+                  <span class="opt-title">{t}{t === 'Fresh' && <em class="badge">Popular</em>}</span>
+                  <span class="opt-sub" data-visits={t}>{home.tiers.find((x) => x.name === t)!.visits}</span>
+                </span>
+                <span class="opt-price" data-tier-price={t}></span>
+              </label>
+            ))}
+          </div>
+
+          <p class="q" data-band-q>Home size</p>
+          <div class="list-pick" role="radiogroup" aria-label="Home size" data-bands="home">
+            {home.bands.map((b, i) => <label class="opt opt-row"><input type="radio" name="bandHome" value={i} checked={i === 0}><span class="opt-body"><span class="opt-title">{b}</span></span><span class="opt-price" data-band-price={i}></span></label>)}
+          </div>
+          <div class="list-pick" role="radiogroup" aria-label="Floor area" data-bands="business" hidden>
+            {business.bands.map((b, i) => <label class="opt opt-row"><input type="radio" name="bandBusiness" value={i} checked={i === 0}><span class="opt-body"><span class="opt-title">{b}</span></span><span class="opt-price" data-band-price={i}></span></label>)}
+          </div>
+          <p class="hint">{home.aboveBands} <a href="/weekly-cleaning-plans/">Compare plans</a></p>
+
+          <p class="q">Payment</p>
+          <div class="seg seg-sm seg-3" role="radiogroup" aria-label="Payment term">
+            {PAY_AHEAD.map((p) => <label><input type="radio" name="term" value={p.key} checked={p.months === 1}><span>{p.label}{p.note && <small>{p.note}</small>}</span></label>)}
+          </div>
+
+          <div class="offer" data-offer>
+            <label class="check">
+              <input type="checkbox" name="commit3" checked>
+              <span><b>Commit to 3 months – get a free deep clean</b><small data-offer-worth></small></span>
+            </label>
+            <p class="fine" data-offer-auto hidden>Included with your pay-ahead term.</p>
+            <p class="fine">{MEMBER_OFFER.finePrint}</p>
+          </div>
+          <p class="offer offer-note" data-spotless hidden><b>Deep clean included in month 1.</b></p>
+        </div>
+
+        <div data-mode="once" hidden>
           <label>Service
-            <select name="service" required>
+            <select name="onceService">
               <option value="">Choose a service</option>
               {Object.entries(groups).map(([g, items]) => <optgroup label={g}>{items.map(([id, label]) => <option value={id}>{label}</option>)}</optgroup>)}
             </select>
@@ -30,290 +84,392 @@ const times = [['07:00', '7:00 AM'], ['08:00', '8:00 AM'], ['09:00', '9:00 AM'],
           <p class="hint" data-note></p>
 
           <div data-show="sqm">
-            <label><span data-sqm-label>Floor area in sqm</span> <input name="sqm" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 60"></label>
-            <p class="hint" data-sqm-hint>Count every floor: a 2-storey townhouse with 40 sqm per floor is 80 sqm. Not sure? A studio is about 25 sqm, a 2-bedroom condo about 55 sqm.</p>
+            <label><span data-sqm-label>Floor area in sq m</span> <input name="sqm" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 60"></label>
+            <p class="hint" data-sqm-hint>Count every floor. A studio is about 25 sq m, a 2-bedroom condo about 55 sq m.</p>
           </div>
-          <label data-show="clinic" class="check"><input type="checkbox" name="isClinic"> This is a clinic (₱30 per sqm a visit)</label>
+          <label data-show="clinic" class="check"><input type="checkbox" name="isClinic"> This is a clinic (₱30 per sq m a visit)</label>
 
-          <div data-show="home" class="grid2">
-            <label>Property type
-              <select name="propertyType"><option value="">Choose</option><option>House</option><option>Townhouse</option><option>Condo unit</option><option>Apartment</option><option>Office</option><option>Shop or restaurant</option><option>Clinic</option><option>Other</option></select>
-            </label>
-            <label>Floors <select name="floors"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4 or more</option></select></label>
-            <label>Bedrooms <input name="bedrooms" type="number" min="0" max="20" inputmode="numeric"></label>
-            <label>Bathrooms <input name="bathrooms" type="number" min="0" max="20" inputmode="numeric"></label>
-            <label>Condition
-              <select name="condition"><option value="">Choose</option><option>Regularly cleaned</option><option>Needs a good clean</option><option>Heavy dust, grease or mould</option></select>
-            </label>
-          </div>
-
-          <div data-show="addons">
-            <p class="sub">Add-ons (optional)</p>
-            <div class="grid2">
-              {HOME_ADDONS.map((a) => a.perUnit
-                ? <label>{a.label} (₱{a.price}) <input type="number" min="0" max={a.max} value="0" data-addon={a.id}></label>
-                : <label class="check"><input type="checkbox" data-addon={a.id}> {a.label} (₱{a.price})</label>)}
-            </div>
-          </div>
-
-          <div data-show="airbnb" class="grid2">
-            <label>Unit size <select name="unit"><option value="">Choose</option>{Object.entries(AIRBNB).map(([k, v]) => <option value={k}>{v[0]} (₱{v[1].toLocaleString('en-PH')})</option>)}</select></label>
+          <div data-show="airbnb">
+            <label>Unit size <select name="unit"><option value="">Choose</option>{Object.entries(AIRBNB).map(([k, v]) => <option value={k}>{v[0]} ({peso(v[1])})</option>)}</select></label>
             <label class="check"><input type="checkbox" name="linen"> Linen exchange (+₱320)</label>
             <label class="check"><input type="checkbox" name="backToBack"> Back-to-back check-out and check-in (+₱200)</label>
           </div>
           <label data-show="rooms">Number of rooms <input name="rooms" type="number" min="1" max="50" inputmode="numeric"></label>
 
           <div data-show="pw">
-            <label class="check"><input type="checkbox" name="moss"> Moss or algae treatment (+₱15 per sqm)</label>
-            <label data-show="stains">Oil stains to treat (₱300 each) <input name="stains" type="number" min="0" max="20" value="0"></label>
+            <label class="check"><input type="checkbox" name="moss"> Moss or algae treatment (+₱15 per sq m)</label>
+            <label data-show="stains">Oil stains to treat (₱300 each) <input name="stains" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
           </div>
 
+          <label data-show="carplan">Vehicle <select name="carType"><option value="">Choose</option>{Object.entries(CAR).map(([k, v]) => <option value={k}>{v.label} ({peso(v.plan)} a month)</option>)}</select></label>
+          <label data-show="vhc">Plan <select name="plan"><option value="">Choose</option>{Object.entries(VHC).map(([k, v]) => <option value={k}>{v[0]} ({peso(v[1])} a month)</option>)}</select></label>
+          <label data-show="lotplan" class="check"><input type="checkbox" name="rainyCut"> Second cut each month in the rainy season (June to October)</label>
+          <label data-show="describe">What do you need? (optional) <textarea name="instructions" rows="3" maxlength="1000" placeholder="e.g. 3-seater sofa and 2 chairs"></textarea></label>
+
           <div data-show="cars">
-            <p class="sub" data-cars-title>Cars</p>
+            <p class="q" data-cars-title>Cars</p>
             <div data-car-list></div>
             <button type="button" class="btn-small" data-add-car>+ Add a car</button>
             <p class="hint" data-cars-hint></p>
           </div>
-          <label data-show="carplan">Vehicle <select name="carType"><option value="">Choose</option>{Object.entries(CAR).map(([k, v]) => <option value={k}>{v.label} (₱{v.plan.toLocaleString('en-PH')} a month)</option>)}</select></label>
 
-          <div data-show="vhc">
-            <label>Plan <select name="plan"><option value="">Choose</option>{Object.entries(VHC).map(([k, v]) => <option value={k}>{v[0]} (₱{v[1].toLocaleString('en-PH')} a month)</option>)}</select></label>
-          </div>
-          <label data-show="lotplan" class="check"><input type="checkbox" name="rainyCut"> Add a second cut each month in the rainy season (June to October)</label>
+          <details data-show="addons" class="addons">
+            <summary>Add-ons (optional)</summary>
+            {HOME_ADDONS.map((a) => a.perUnit
+              ? <label class="addon-row"><span>{a.label} <small>₱{a.price}</small></span> <input type="number" min="0" max={a.max} value="0" inputmode="numeric" data-addon={a.id}></label>
+              : <label class="check"><input type="checkbox" data-addon={a.id}> {a.label} (₱{a.price})</label>)}
+          </details>
+        </div>
+      </section>
 
-          <div data-show="membership" class="grid2">
-            <label>Plan <select name="tier"><option value="">Choose</option><option>Tidy</option><option>Fresh</option><option>Spotless</option></select></label>
-            <label><span data-band-label>Size</span>
-              <select name="band" data-bands-home hidden><option value="">Choose</option>{home.bands.map((b, i) => <option value={i}>{b}</option>)}</select>
-              <select name="band" data-bands-business hidden><option value="">Choose</option>{business.bands.map((b, i) => <option value={i}>{b}</option>)}</select>
-            </label>
-            <label>Payment term <select name="term">{PAY_AHEAD.map((p) => <option value={p.key}>{p.label}{p.note ? ` (${p.note})` : ''}</option>)}</select></label>
-            <label>Company or business name (optional) <input name="company" maxlength="200"></label>
-          </div>
-          <p class="hint" data-show="membership">Your first visit is the date you choose below. We confirm your fixed weekly day with you after payment. <a href="/membership/">Compare the plans</a>.</p>
-        </fieldset>
+      <!-- STEP 2 -->
+      <section data-step="2" aria-labelledby="s2h" hidden>
+        <h2 id="s2h" tabindex="-1">When?</h2>
+        <label><span data-date-label>Date</span> <input name="date" type="date"></label>
+        <p class="q" data-time-label>Start time</p>
+        <div class="chips-pick" role="radiogroup" aria-label="Start time">
+          {times.map(([v, l]) => <label><input type="radio" name="time" value={v}><span>{l}</span></label>)}
+        </div>
+        <p class="hint" data-when-hint>Monday to Friday, 7 AM to 9 PM. Weekends by appointment (+30%). For same-day jobs, call or message us.</p>
+      </section>
 
-        <fieldset data-show="when">
-          <legend>2. When?</legend>
-          <div class="grid2">
-            <label><span data-date-label>Date</span> <input name="date" type="date"></label>
-            <label>Start time <select name="time"><option value="">Choose</option>{times.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
-          </div>
-          <p class="hint">Monday to Friday, 7 AM to 9 PM. Saturday and Sunday are by appointment at +30%; we confirm the slot with you. Regular holidays are +100% and we'll tell you before you pay. For same-day jobs, please call or message us.</p>
-        </fieldset>
-
-        <fieldset>
-          <legend>3. Where?</legend>
-          <label>House or unit number and street <input name="street" required maxlength="200" autocomplete="address-line1" placeholder="e.g. Lot 12 Block 4, Mabuhay St."></label>
-          <div class="grid2">
-            <label>Subdivision, village or building <input name="subdivision" maxlength="200" autocomplete="address-line2"></label>
-            <label>Area
-              <select name="barangay" required><option value="">Choose</option>{AREAS.map((a) => <option>{a}</option>)}<option>{OTHER_QC}</option></select>
-            </label>
-            <label data-show="otherqc">Barangay <input name="barangayOther" maxlength="100"></label>
-            <label>Nearest landmark <input name="landmark" maxlength="200"></label>
-          </div>
-          <p class="hint">We serve Quezon City. Transport is included in our six areas; elsewhere in QC adds ₱200.</p>
-        </fieldset>
-
-        <fieldset>
-          <legend>4. Contact person</legend>
-          <div class="grid2">
-            <label>Full name <input name="name" required maxlength="200" autocomplete="name"></label>
-            <label>Mobile number <input name="mobile" required type="tel" maxlength="20" autocomplete="tel" placeholder="0917 123 4567"></label>
-            <label>Email (for your confirmation) <input name="email" required type="email" maxlength="200" autocomplete="email"></label>
-            <label>Will someone be there?
-              <select name="someoneHome"><option value="">Choose</option><option>Yes, the contact person</option><option>Yes, someone else (details below)</option><option>No, the property will be empty</option></select>
-            </label>
-            <label>On-site contact name (if different) <input name="onsiteName" maxlength="200"></label>
-            <label>On-site contact mobile <input name="onsiteMobile" type="tel" maxlength="20"></label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>5. Getting in and instructions</legend>
-          <label>How will our crew get in?
-            <select name="access"><option value="">Choose</option><option>Someone will open the door</option><option>Guard or reception will let us in (we'll show your booking number)</option><option>Key with a neighbour, caretaker or property manager</option><option>Key or lockbox (we'll get the code on the job day)</option><option>Other</option></select>
-          </label>
-          <label>Access details <textarea name="accessOther" rows="2" maxlength="1000" placeholder="e.g. Tell the guard at Gate 2 you're for Unit 5B. Ask Mang Ben next door for the key."></textarea></label>
-          <p class="hint warn">Please don't type gate codes, lockbox PINs or alarm codes here. We ask for them on the job day by Viber or call.</p>
-          <div class="grid2">
-            <label>Building or subdivision rules <input name="buildingRules" maxlength="1000" placeholder="e.g. Work permit needed from admin, gate pass, ID at the guard house"></label>
-            <label>Parking <select name="parking"><option value="">Choose</option><option>Free parking at or near the property</option><option>Street parking only</option><option>No parking nearby</option></select></label>
-            <label data-show="utilities">Water and power for our equipment
-              <select name="utilities"><option value="">Choose</option><option>Outdoor tap and outlet available</option><option>Indoor only (we'll run a hose)</option><option>Not sure</option></select>
-            </label>
-            <label>Pets <input name="pets" maxlength="200" placeholder="e.g. 2 friendly dogs, will be in the cage"></label>
-          </div>
-          <label>Rooms or areas to focus on <textarea name="focus" rows="2" maxlength="1000"></textarea></label>
-          <label>Anything we should not touch or move? <textarea name="avoid" rows="2" maxlength="1000"></textarea></label>
-          <label>Other instructions <textarea name="instructions" rows="3" maxlength="1000" placeholder="Allergies, products to use or avoid, where to leave the garbage..."></textarea></label>
-          <label>How did you hear about us? <select name="heardFrom"><option value="">Choose</option><option>Facebook</option><option>Google</option><option>Friend or neighbour</option><option>Flyer</option><option>Other</option></select></label>
-        </fieldset>
-
+      <!-- STEP 3 -->
+      <section data-step="3" aria-labelledby="s3h" hidden>
+        <h2 id="s3h" tabindex="-1">Where and who?</h2>
+        <label>House or unit no. and street <input name="street" required maxlength="200" autocomplete="address-line1" placeholder="e.g. Lot 12 Block 4, Mabuhay St."></label>
+        <label>Subdivision or building <input name="subdivision" maxlength="200" autocomplete="address-line2"></label>
+        <label>Area
+          <select name="barangay" required><option value="">Choose</option>{AREAS.map((a) => <option>{a}</option>)}<option>{OTHER_QC}</option></select>
+        </label>
+        <label data-show="otherqc">Barangay <input name="barangayOther" maxlength="100"></label>
+        <label>Full name <input name="name" required maxlength="200" autocomplete="name"></label>
+        <label>Mobile <input name="mobile" required type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="0917 123 4567"></label>
+        <label>Email <input name="email" required type="email" maxlength="200" autocomplete="email" inputmode="email"></label>
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-        <label class="check consent"><input type="checkbox" name="consent" required> I agree to the booking terms: payment by GCash or bank transfer, free cancellation up to 24 hours before (₱300 after), and the use of my details to schedule and invoice this job as described in the <a href="/privacy/" target="_blank">privacy notice</a>.</label>
-      </div>
+        <label class="check consent"><input type="checkbox" name="consent" required> <span>I agree to the booking terms (GCash or bank transfer; free cancellation up to 24 hours before, ₱300 after) and the <a href="/privacy/" target="_blank">privacy notice</a>.</span></label>
+        <p class="hint">Access details and instructions are optional. You can add them after booking.</p>
+      </section>
 
-      <aside class="bk-sum" aria-live="polite">
-        <h2>Your price</h2>
+      <div class="sum" aria-live="polite">
+        <p class="sum-title">Your price</p>
         <div data-sum-empty class="muted">Choose a service to see your price.</div>
         <table data-sum-lines hidden></table>
-        <p data-sum-due class="due" hidden></p>
         <ul data-sum-notes class="muted"></ul>
-        <p class="err" data-err hidden></p>
-        <button type="submit" class="btn btn-primary" data-submit>Book now</button>
-        <p class="muted small">Next you'll get a booking number and our GCash and bank details. Your date is held for 24 hours while we wait for payment.</p>
-      </aside>
+      </div>
+
+      <div class="bk-bar">
+        <div class="bk-bar-in">
+          <button type="button" class="bk-back" data-back hidden aria-label="Back">‹</button>
+          <div class="bk-price"><b data-bar-price>—</b><small data-bar-sub>Choose a service</small></div>
+          <button type="submit" class="btn btn-primary bk-next" data-submit>Next</button>
+        </div>
+        <p class="err" data-err role="alert" hidden></p>
+      </div>
     </form>
   </div>
 </Base>
 
-<style>
-.wrap.content.bk > form{max-width:none}
-.bk form{display:grid;gap:24px;min-width:0}
-.bk-main,.bk-sum{min-width:0}
-.bk fieldset>*:not(legend){clear:both}
-.bk fieldset{min-width:0}
-@media(min-width:900px){.bk form{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.bk-sum{position:sticky;top:16px}}
-.bk fieldset{border:0;background:#fff;border-radius:var(--r-md);padding:20px;margin:0 0 16px;box-shadow:0 0 0 1px var(--line)}
-.bk legend{font-family:var(--display);font-weight:700;font-size:1.25rem;padding:0;float:left;width:100%;margin-bottom:12px}
-.bk label{display:block;font-weight:600;font-size:15px;margin:0 0 12px}
-.bk input:not([type=checkbox]),.bk select,.bk textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;min-height:44px}
-.bk .check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
-.bk .check input{margin-top:5px;width:18px;height:18px;flex:none}
-.bk .grid2{display:grid;gap:0 16px}
-@media(min-width:600px){.bk .grid2{grid-template-columns:1fr 1fr}}
-.bk .hint{font-size:14px;color:var(--ink-muted);margin:-4px 0 12px}
-.bk .hint.warn{color:var(--apricot-ink)}
-.bk .sub{font-weight:700;margin:8px 0}
+<style is:global>
+.bk-app{--bar-h:76px}
+.bk-head{padding-top:16px}
+.bk-head h1{font-size:1.6rem;margin:0 0 10px}
+.bk-progress{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 4px}
+.bk-progress li{flex:1;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink-muted);border-top:4px solid var(--line);padding-top:6px}
+.bk-progress li span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:12px}
+.bk-progress li.done,.bk-progress li[aria-current]{border-color:var(--lagoon);color:var(--lagoon)}
+.bk-progress li.done span,.bk-progress li[aria-current] span{background:var(--lagoon);color:#fff}
+.bk{max-width:640px;padding-bottom:calc(var(--bar-h) + 40px + env(safe-area-inset-bottom))}
+.bk section{animation:bkIn .22s ease-out}
+@keyframes bkIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.bk h2{font-size:1.35rem;margin:18px 0 12px;outline:0}
+.bk label{display:block;font-weight:600;font-size:16px;margin:0 0 14px}
+.bk input:not([type=checkbox]):not([type=radio]),.bk select,.bk textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:17px;font-weight:400;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:52px;color:var(--ink)}
+.bk input:focus,.bk select:focus,.bk textarea:focus{outline:2px solid var(--lagoon);outline-offset:0;border-color:var(--lagoon)}
+.bk .q{font-weight:700;margin:18px 0 8px}
+.bk .hint{font-size:14px;color:var(--ink-muted);margin:-4px 0 14px}
+.bk .check{display:flex;gap:12px;align-items:flex-start;font-weight:500;min-height:44px}
+.bk .check input{margin-top:3px;width:22px;height:22px;flex:none;accent-color:var(--lagoon)}
 .bk .hp{position:absolute;left:-9999px;width:1px;height:1px}
-.bk .consent{background:var(--lagoon-soft);padding:14px;border-radius:var(--r-md)}
-.bk-sum{background:#fff;border-radius:var(--r-md);padding:20px;box-shadow:0 0 0 1px var(--line)}
-.bk-sum h2{margin:0 0 12px;font-size:1.3rem}
-.bk-sum table{font-size:14px;box-shadow:none}
-.bk-sum td{padding:6px 0}
-.bk-sum td:last-child{text-align:right;white-space:nowrap;font-weight:700}
-.bk-sum .due{background:var(--lagoon);color:#fff;border-radius:var(--r-sm);padding:12px;font-weight:700}
-.bk-sum .btn{width:100%;margin-top:8px;border:0;cursor:pointer;font-size:16px}
-.bk-sum .small{font-size:13px;margin-top:10px}
-.bk .err{color:#B3261E;font-weight:600}
-.btn-small{background:var(--lagoon-soft);border:0;border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer;margin-bottom:12px}
-.car-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.car-row select{width:auto!important;display:inline-block!important}
+.bk .consent{background:var(--lagoon-soft);padding:14px;border-radius:14px;font-size:15px}
+/* Segmented switches */
+.seg{display:flex;background:var(--lagoon-soft);border-radius:var(--pill);padding:4px;margin:0 0 14px}
+.seg label{flex:1;margin:0!important}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-radius:var(--pill);font-weight:700;font-size:16px;color:var(--lagoon);cursor:pointer;text-align:center;line-height:1.1;transition:background .15s,color .15s}
+.seg span small{font-size:12px;font-weight:600;color:var(--apricot-ink)}
+.seg input:checked + span{background:var(--lagoon);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg input:checked + span small{color:var(--mint)}
+.seg input:focus-visible + span{outline:3px solid var(--apricot)}
+.seg-sm span{min-height:44px;font-size:15px}
+/* Option cards */
+.tiers-pick,.list-pick{display:grid;gap:8px}
+.opt{display:flex!important;align-items:center;gap:12px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:12px 14px;margin:0!important;min-height:56px;cursor:pointer}
+.opt input{width:22px;height:22px;flex:none;accent-color:var(--lagoon);margin:0}
+.opt:has(input:checked){box-shadow:0 0 0 2px var(--lagoon);background:#FBFEFD}
+.opt-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt-title{font-weight:700;font-size:16px}
+.opt-row .opt-title{font-weight:600;font-size:15px}
+.opt-sub{font-weight:500;font-size:14px;color:var(--ink-muted)}
+.opt-price{font-family:var(--display);font-weight:700;white-space:nowrap;color:var(--apricot-ink);font-size:15px}
+.badge{font-style:normal;background:var(--apricot);color:var(--ink);font-size:12px;font-weight:700;border-radius:var(--pill);padding:2px 8px;margin-left:8px;vertical-align:2px}
+/* Offer */
+.offer{background:#FFF4EC;box-shadow:0 0 0 2px var(--apricot);border-radius:14px;padding:12px 14px;margin:16px 0 8px}
+.offer .check{margin:0!important}
+.offer .check small{display:block;font-weight:500;color:var(--apricot-ink);font-size:14px}
+.offer .fine{font-size:13px;color:var(--ink-muted);margin:6px 0 0}
+.offer-note{font-size:15px}
+/* Chips (time) */
+.chips-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-bottom:14px}
+.chips-pick label{margin:0!important}
+.chips-pick input{position:absolute;opacity:0;pointer-events:none}
+.chips-pick span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line);font-weight:700;cursor:pointer}
+.chips-pick input:checked + span{background:var(--lagoon);color:#fff;box-shadow:none}
+.chips-pick input:focus-visible + span{outline:3px solid var(--apricot)}
+.addons{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:4px 14px;margin:6px 0 14px}
+.addons summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
+.addon-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+.addon-row input{width:90px!important;margin:0!important}
+.btn-small{background:var(--lagoon-soft);border:0;border-radius:99px;padding:10px 18px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:12px;color:var(--lagoon)}
+.car-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 0 0 1px var(--line)}
+.car-row select{width:auto!important;display:inline-block!important;margin:0!important}
+.car-row .check{margin:0!important}
+/* Summary */
+.sum{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin:20px 0 0}
+.sum-title{font-weight:700;margin:0 0 6px}
+.sum table{font-size:14px;box-shadow:none;border-radius:0}
+.sum td{padding:6px 0;border-color:var(--line)}
+.sum td:last-child{text-align:right;white-space:nowrap;font-weight:700;padding-left:10px}
+.sum td small{display:block;color:var(--apricot-ink);font-weight:600}
+.sum s{color:var(--ink-muted);font-weight:400;margin-right:6px}
+.sum ul{padding-left:18px;margin:8px 0 0;font-size:14px}
+/* Sticky bottom bar */
+.bk-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);box-shadow:0 -1px 0 var(--line),0 -6px 20px rgba(14,79,74,.08);padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom))}
+.bk-bar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:56px}
+.bk-back{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--lagoon-soft);color:var(--lagoon);font-size:28px;line-height:1;cursor:pointer}
+.bk-price{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.bk-price b{font-family:var(--display);font-size:1.3rem}
+.bk-price small{font-size:13px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-next{flex:none;min-width:132px;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:17px;min-height:52px}
+.bk-next:disabled{opacity:.6}
+.bk-bar .err{max-width:640px;margin:6px auto 0;color:#B3261E;font-weight:600;font-size:14px}
+@media (max-width:767px){.is-flow .site-footer{display:none}}
 [hidden]{display:none!important}
 </style>
 
 <script>
-import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend } from '../lib/pricing.js';
-const f = document.getElementById('bk');
-const $ = (s) => f.querySelector(s);
-const $$ = (s) => [...f.querySelectorAll(s)];
+import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth } from '../lib/pricing.js';
+const f = document.getElementById('bk') as HTMLFormElement;
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => f.querySelector(s) as T;
+const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...f.querySelectorAll(s)] as T[];
 const carList = $('[data-car-list]');
+const radio = (name: string) => (f.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement | null)?.value || '';
+const setRadio = (name: string, value: string) => { const el = f.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`) as HTMLInputElement | null; if (el) el.checked = true; return !!el; };
+const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 // Earliest bookable date: tomorrow (Manila time).
-const tomorrow = new Date(Date.now() + 8 * 3600e3 + 864e5).toISOString().slice(0, 10);
-const maxDate = new Date(Date.now() + 8 * 3600e3 + 120 * 864e5).toISOString().slice(0, 10);
-$('[name=date]').min = tomorrow; $('[name=date]').max = maxDate;
+const dateEl = $<HTMLInputElement>('[name=date]');
+dateEl.min = new Date(Date.now() + 8 * 3600e3 + 864e5).toISOString().slice(0, 10);
+dateEl.max = new Date(Date.now() + 8 * 3600e3 + 120 * 864e5).toISOString().slice(0, 10);
 
-const svcParam = new URLSearchParams(location.search).get('service');
-if (svcParam && SERVICES[svcParam]) $('[name=service]').value = svcParam;
+// Deep links: ?service=<id>&tier=Tidy|Fresh|Spotless&band=<index>&source=facebook
+const qp = new URLSearchParams(location.search);
+const source = (qp.get('source') || sessionStorage.getItem('fs-source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+if (source) sessionStorage.setItem('fs-source', source);
+const svcParam = qp.get('service') || '';
+if (SERVICES[svcParam]?.kind === 'membership') {
+  setRadio('mode', 'plan'); setRadio('planFor', svcParam);
+} else if (SERVICES[svcParam]) {
+  setRadio('mode', 'once'); $<HTMLSelectElement>('[name=onceService]').value = svcParam;
+}
+if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
+if (qp.get('band') !== null && qp.get('band') !== '') { setRadio('bandHome', qp.get('band')!); setRadio('bandBusiness', qp.get('band')!); }
 
 function addCar(type = 'sedan') {
   const row = document.createElement('div');
   row.className = 'car-row';
-  row.innerHTML = `<select data-car-type>${Object.entries(CAR).map(([k, v]) => `<option value="${k}"${k === type ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
-  <label class="check" style="margin:0"><input type="checkbox" data-car-wax> Wax (+₱250)</label>
-  <label class="check" style="margin:0"><input type="checkbox" data-car-engine> Engine wash</label>
+  row.innerHTML = `<select data-car-type aria-label="Vehicle type">${Object.entries(CAR).map(([k, v]) => `<option value="${k}"${k === type ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
+  <label class="check"><input type="checkbox" data-car-wax> Wax (+₱250)</label>
+  <label class="check"><input type="checkbox" data-car-engine> Engine wash</label>
   <button type="button" class="btn-small" style="margin:0" data-remove-car>Remove</button>`;
   carList.append(row);
   update();
 }
 $('[data-add-car]').addEventListener('click', () => addCar());
-carList.addEventListener('click', (e) => { if (e.target.matches('[data-remove-car]')) { e.target.closest('.car-row').remove(); update(); } });
+carList.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t.matches('[data-remove-car]')) { t.closest('.car-row')!.remove(); update(); } });
 
+const mode = () => radio('mode') || 'plan';
+const serviceId = () => mode() === 'plan' ? (radio('planFor') || 'membership_home') : $<HTMLSelectElement>('[name=onceService]').value;
+
+// The request body, in the same shape the booking API has always accepted.
 function data() {
   const fd = new FormData(f);
-  const d = Object.fromEntries([...fd.entries()].filter(([k]) => k !== 'band'));
+  const d: Record<string, any> = {};
+  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandHome', 'bandBusiness', 'commit3'].includes(k)) d[k] = v;
   for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'consent']) d[k] = !!fd.get(k);
+  d.service = serviceId();
   const s = SERVICES[d.service];
-  const bandSel = s?.plan === 'business' ? $('[data-bands-business]') : $('[data-bands-home]');
-  d.band = bandSel.value;
+  if (s?.kind === 'membership') {
+    d.band = radio(s.plan === 'business' ? 'bandBusiness' : 'bandHome');
+    d.commit3 = s.plan === 'home' && ['Tidy', 'Fresh'].includes(d.tier) && ($<HTMLInputElement>('[name=commit3]').checked || (PAY_AHEAD.find((p) => p.key === d.term)?.months || 1) >= MEMBER_OFFER.minMonths);
+  } else {
+    delete d.tier; delete d.term; d.band = '';
+  }
   d.addons = {};
-  for (const el of $$('[data-addon]')) d.addons[el.dataset.addon] = el.type === 'checkbox' ? el.checked : Number(el.value) || 0;
-  d.cars = [...carList.querySelectorAll('.car-row')].map((r) => ({ type: r.querySelector('[data-car-type]').value, wax: r.querySelector('[data-car-wax]').checked, engine: r.querySelector('[data-car-engine]').checked }));
+  if (s?.addons) for (const el of $$<HTMLInputElement>('[data-addon]')) d.addons[el.dataset.addon!] = el.type === 'checkbox' ? el.checked : Number(el.value) || 0;
+  d.cars = (s?.kind === 'cars' || s?.car) ? [...carList.querySelectorAll('.car-row')].map((r) => ({ type: (r.querySelector('[data-car-type]') as HTMLSelectElement).value, wax: (r.querySelector('[data-car-wax]') as HTMLInputElement).checked, engine: (r.querySelector('[data-car-engine]') as HTMLInputElement).checked })) : [];
+  if (source) d.source = source;
   return d;
 }
 
-function show(key, on) { for (const el of $$(`[data-show="${key}"]`)) el.hidden = !on; }
+function show(key: string, on: boolean) { for (const el of $$(`[data-show="${key}"]`)) el.hidden = !on; }
 
+let step = 1;
 function update() {
   const d = data();
   const s = SERVICES[d.service];
   const k = s?.kind;
-  $('[data-note]').textContent = s?.note || '';
-  const sqmKinds = ['sqm', 'pw', 'lotcut', 'lotplan', 'vhc', 'quote'];
-  show('sqm', !!s && sqmKinds.includes(k) && d.service !== 'other');
+  for (const el of $$('[data-mode]')) el.hidden = el.dataset.mode !== mode();
+
+  // Regular plan
+  if (k === 'membership') {
+    const plan = membershipPlan(s.plan);
+    $$('[data-bands]').forEach((el) => { el.hidden = el.dataset.bands !== s.plan; });
+    $('[data-band-q]').textContent = plan.sizeLabel;
+    const band = Number(d.band) || 0;
+    for (const t of plan.tiers) {
+      const v = f.querySelector(`[data-visits="${t.name}"]`); if (v) v.textContent = t.visits;
+      const p = f.querySelector(`[data-tier-price="${t.name}"]`); if (p) p.textContent = t.prices[band] ? `${peso(t.prices[band][0])}/mo` : '';
+    }
+    const tier = plan.tiers.find((t: any) => t.name === d.tier) || plan.tiers[1];
+    for (const el of $$(`[data-bands="${s.plan}"] [data-band-price]`)) { const pr = tier.prices[Number(el.dataset.bandPrice)]; el.textContent = pr ? `${peso(pr[0])}/mo` : ''; }
+    const offerTier = s.plan === 'home' && MEMBER_OFFER.tiers.includes(d.tier);
+    const ahead = (PAY_AHEAD.find((p) => p.key === d.term)?.months || 1) >= MEMBER_OFFER.minMonths;
+    $('[data-offer]').hidden = !offerTier;
+    const c = $<HTMLInputElement>('[name=commit3]');
+    if (ahead) c.checked = true;
+    c.disabled = ahead;
+    $('[data-offer-auto]').hidden = !ahead;
+    $('[data-offer-worth]').textContent = offerTier ? `Normally ${worthText(deepCleanWorth(plan.bands[band])).replace(/^worth /, '')} for this home size` : '';
+    $('[data-spotless]').hidden = !(s.plan === 'home' && d.tier === 'Spotless');
+  }
+
+  // Just once
+  $('[data-note]').textContent = s && k !== 'membership' ? s.note || '' : '';
   const lot = ['lotcut', 'lotplan', 'lotclear'].includes(d.service);
-  $('[data-sqm-label]').textContent = k === 'pw' ? 'Area to wash in sqm' : lot ? 'Lot size in sqm' : k === 'vhc' ? 'Floor area in sqm (homes over 150 sqm +25%)' : 'Floor area in sqm';
+  show('sqm', !!s && ['sqm', 'pw', 'lotcut', 'lotplan', 'vhc'].includes(k) || d.service === 'postreno');
+  $('[data-sqm-label]').textContent = k === 'pw' ? 'Area to wash in sq m' : lot ? 'Lot size in sq m' : k === 'vhc' ? 'Floor area in sq m (over 150 sq m +25%)' : d.service === 'postreno' ? 'Floor area in sq m (for an estimate)' : 'Floor area in sq m';
   $('[data-sqm-hint]').hidden = k === 'pw' || lot;
   show('clinic', d.service === 'office_visit');
-  show('home', !!s && ['sqm', 'quote', 'airbnb', 'rooms', 'fixed', 'vhc', 'membership'].includes(k) && !lot);
   show('addons', !!s?.addons);
   show('airbnb', k === 'airbnb');
   show('rooms', k === 'rooms');
   show('pw', k === 'pw');
   show('stains', !!s?.stains);
   show('cars', k === 'cars' || !!s?.car);
-  $('[data-cars-title]').textContent = k === 'cars' ? 'Cars to wash' : 'Add a car wash to this visit (optional)';
-  $('[data-cars-hint]').textContent = k === 'cars' ? 'A single car on its own has a ₱300 call-out fee. Two or more cars at one address: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
+  show('describe', k === 'quote');
+  $('[data-cars-title]').textContent = k === 'cars' ? 'Cars to wash' : 'Add a car wash (optional)';
+  $('[data-cars-hint]').textContent = k === 'cars' ? 'One car on its own has a ₱300 call-out fee. Two or more: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
   if (k === 'cars' && !carList.children.length) addCar();
   show('carplan', k === 'carplan');
   show('vhc', k === 'vhc');
   show('lotplan', k === 'lotplan');
-  show('membership', k === 'membership');
-  $('[data-bands-home]').hidden = s?.plan !== 'home';
-  $('[data-bands-business]').hidden = s?.plan !== 'business';
-  $('[data-band-label]').textContent = s?.plan === 'business' ? 'Business size' : 'Home size';
-  show('when', !!s && k !== 'quote' || !s);
-  $('[data-date-label]').textContent = s?.monthly ? 'First visit date' : 'Date';
-  show('otherqc', d.barangay === OTHER_QC);
-  show('utilities', !!s?.outdoor || !!(d.cars && d.cars.length));
 
+  // Step 2 and 3 labels
+  $('[data-date-label]').textContent = s?.monthly ? 'First visit date' : k === 'quote' ? 'Preferred date (optional)' : 'Date';
+  $('[data-time-label]').textContent = k === 'quote' ? 'Preferred start time (optional)' : 'Start time';
+  show('otherqc', d.barangay === OTHER_QC);
+
+  // Price
   const q = quote(d);
   const lines = $('[data-sum-lines]');
   const notes = $('[data-sum-notes]');
   notes.innerHTML = '';
-  for (const n of q.notes) { const li = document.createElement('li'); li.textContent = n; notes.append(li); }
-  if (d.date && isWeekend(d.date) && s && !s.monthly) { const li = document.createElement('li'); li.textContent = 'Weekend dates are by appointment; we will confirm the slot.'; notes.append(li); }
+  const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; notes.append(li); };
+  q.notes.forEach(note);
+  if (d.date && isWeekend(d.date) && s && !s.monthly) note('Weekend dates are by appointment; we confirm the slot.');
+  if (!d.barangay && q.total) note('Transport included in our six areas; elsewhere in QC +₱200.');
   $('[data-sum-empty]').hidden = !!q.lines.length || q.quoteOnly;
+  $('[data-sum-empty]').textContent = q.errors[0] && s ? q.errors[0] : 'Choose a service to see your price.';
   lines.hidden = !q.lines.length;
-  lines.innerHTML = q.lines.map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}</td><td>${peso(l.amount)}</td></tr>`).join('') + (q.total ? `<tr><td><b>Total</b></td><td>${peso(q.total)}</td></tr>` : '');
-  const due = $('[data-sum-due]');
-  if (q.quoteOnly) { due.hidden = false; due.textContent = 'We quote this one from photos. Send the request and we reply with a fixed price.'; $('[data-submit]').textContent = 'Send quote request'; }
-  else if (q.total) { due.hidden = false; due.textContent = `${PAY_LABEL[q.payType]}: ${peso(q.dueNow)}`; $('[data-submit]').textContent = `Book and pay ${peso(q.dueNow)}`; }
-  else { due.hidden = true; $('[data-submit]').textContent = 'Book now'; }
+  lines.innerHTML = q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.worth && l.worth[0] === l.worth[1] ? `<s>${esc(peso(l.worth[1]))}</s>` : ''}${peso(l.amount)}</td></tr>`).join('') + (q.total ? `<tr><td><b>Total</b></td><td>${peso(q.total)}</td></tr>` : '');
+
+  const price = $('[data-bar-price]'), sub = $('[data-bar-sub]');
+  if (q.quoteOnly) { price.textContent = 'Free quote'; sub.textContent = 'We reply with a fixed price'; }
+  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${PAY_AHEAD.find((p) => p.key === d.term)?.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.memberOffer ? '+ free deep clean' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
+  else { price.textContent = '—'; sub.textContent = s ? (q.errors[0] || '') : 'Choose a service'; }
+  const btn = $<HTMLButtonElement>('[data-submit]');
+  if (!btn.disabled) btn.textContent = step < 3 ? 'Next' : q.quoteOnly ? 'Send request' : 'Book now';
+  return { d, q, s };
 }
-f.addEventListener('input', update);
-f.addEventListener('change', update);
+
+function checkStep(n: number): string {
+  const { d, q, s } = update();
+  if (n === 1) {
+    if (!s) return 'Choose a service.';
+    if (q.errors.length) return q.errors[0];
+  }
+  if (n === 2 && s?.kind !== 'quote') {
+    if (!d.date) return 'Choose a date.';
+    if (d.date < dateEl.min) return 'Choose a date from tomorrow. For same-day jobs, call or message us.';
+    if (d.date > dateEl.max) return 'Choose a date within the next 4 months.';
+    if (!d.time) return 'Choose a start time.';
+  }
+  if (n === 2 && d.date && !d.time) return 'Choose a start time, or clear the date.';
+  if (n === 3) {
+    if (!d.street) return 'Enter your house or unit number and street.';
+    if (!d.barangay) return 'Choose your area.';
+    if (d.barangay === OTHER_QC && !d.barangayOther) return 'Enter your barangay.';
+    if (!d.name) return 'Enter your full name.';
+    if (!/^(\+?63|0)9\d{9}$/.test(String(d.mobile).replace(/[\s-]/g, ''))) return 'Enter a Philippine mobile number, e.g. 0917 123 4567.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return 'Enter a valid email for your confirmation.';
+    if (!d.consent) return 'Please agree to the booking terms.';
+  }
+  return '';
+}
+
+function go(n: number, push = true) {
+  step = n;
+  for (const el of $$('[data-step]')) el.hidden = Number(el.dataset.step) !== n;
+  document.querySelectorAll('[data-prog]').forEach((li) => {
+    const i = Number((li as HTMLElement).dataset.prog);
+    li.classList.toggle('done', i < n);
+    if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  $('[data-back]').hidden = n === 1;
+  $('[data-err]').hidden = true;
+  if (push) history.pushState({ step: n }, '', location.href);
+  window.scrollTo({ top: 0 });
+  (f.querySelector(`#s${n}h`) as HTMLElement)?.focus({ preventScroll: true });
+  update();
+}
+history.replaceState({ step: 1 }, '', location.href);
+window.addEventListener('popstate', (e) => { if (e.state?.step) go(e.state.step, false); });
+$('[data-back]').addEventListener('click', () => history.back());
+
+f.addEventListener('input', () => update());
+f.addEventListener('change', () => update());
 update();
 
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const err = $('[data-err]');
+  const msg = checkStep(step);
+  if (msg) { err.textContent = msg; err.hidden = false; return; }
   err.hidden = true;
-  const btn = $('[data-submit]');
+  if (step < 3) { go(step + 1); return; }
+  const btn = $<HTMLButtonElement>('[data-submit]');
   btn.disabled = true;
-  const label = btn.textContent;
   btn.textContent = 'Sending…';
   try {
-    const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data()) });
+    const body = data();
+    const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again or message us.');
-    try { window.gtag?.('event', 'booking_submitted', { service: data().service }); } catch {}
-    location.href = out.link;
-  } catch (ex) {
-    err.textContent = ex.message; err.hidden = false; btn.disabled = false; btn.textContent = label;
+    try { (window as any).gtag?.('event', 'booking_submitted', { service: body.service, member_offer: !!body.commit3, source: body.source || '' }); } catch {}
+    sessionStorage.removeItem('fs-source');
+    location.href = `${out.link}&new=1`;
+  } catch (ex: any) {
+    err.textContent = ex.message; err.hidden = false; btn.disabled = false; update();
   }
 });
 </script>
