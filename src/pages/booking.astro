@@ -84,6 +84,13 @@ import Base from '../layouts/Base.astro';
         </form>
       </section>
 
+      <section class="card upsell" data-upsell hidden>
+        <h2>Make it regular</h2>
+        <p>Keep it this clean every week or two. Home plans from <span data-upsell-from>₱1,990</span>/mo, the same crew on a fixed day. Commit to 3 months and your first deep clean is free.</p>
+        <p class="upsell-btns"><a class="btn btn-primary" data-upsell-start href="/book/?service=membership_home&tier=Fresh&source=upsell-booking">Start a plan</a> <a class="btn btn-ghost" href="/weekly-cleaning-plans/?source=upsell-booking">See plans</a></p>
+        <p class="muted small">Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.</p>
+      </section>
+
       <div class="card">
         <h2>Booking details</h2>
         <dl>
@@ -129,6 +136,10 @@ import Base from '../layouts/Base.astro';
 .bkv table{font-size:15px;margin-top:12px}
 .bkv td:last-child{text-align:right;white-space:nowrap}
 .bkv .err{color:#B3261E;font-weight:600}
+.bkv .upsell{box-shadow:0 0 0 2px var(--lagoon);background:var(--lagoon-soft)}
+.bkv .upsell-btns{display:flex;flex-wrap:wrap;gap:10px}
+.bkv .upsell-btns .btn{text-align:center;text-decoration:none}
+.bkv .btn-ghost{background:#fff;color:var(--lagoon);box-shadow:0 0 0 2px var(--lagoon)}
 .bkv .small{font-size:14px}
 [hidden]{display:none!important}
 </style>
@@ -150,6 +161,7 @@ function render(b) {
   $('[data-offer-dt]').hidden = $('[data-offer]').hidden = !b.memberOffer;
   if (b.memberOffer) set('[data-offer]', `${b.memberOffer.label}, done in your first month`);
   renderExtras(b);
+  renderUpsell(b);
   $('[data-lines]').innerHTML = (b.lines || []).map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}${l.worth ? `<small>Normally ${l.worth[0] === l.worth[1] ? peso(l.worth[1]) : `${peso(l.worth[0])}–${peso(l.worth[1])}`}</small>` : ''}</td><td>${peso(l.amount)}</td></tr>`).join('') + (b.total ? `<tr><td><b>Total</b></td><td><b>${peso(b.total)}</b></td></tr>` : '');
   set('[data-paid]', b.paid ? `Paid: ${peso(b.paid)}${b.balance ? ` · Balance due on the day: ${peso(b.balance)}` : ' · Paid in full'}` : '');
   const next = {
@@ -170,6 +182,15 @@ function render(b) {
     $('[data-payform] [name=amount]').value = b.dueNow;
     $('[data-payform]').hidden = b.status === 'payment_submitted';
   }
+}
+
+// "Make it regular" plan offer: one-time home bookings only (the API sends upsell only for those).
+function renderUpsell(b) {
+  const show = !!b.upsell && !['cancelled', 'quote_requested'].includes(b.status);
+  $('[data-upsell]').hidden = !show;
+  if (!show) return;
+  set('[data-upsell-from]', peso(b.upsell.from));
+  $('[data-upsell-start]').setAttribute('href', `/book/?service=membership_home&tier=Fresh&source=upsell-booking${b.upsell.band >= 0 ? `&band=${b.upsell.band}` : ''}`);
 }
 
 const xf = $('[data-extrasform]');

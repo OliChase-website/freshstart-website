@@ -74,6 +74,29 @@ export const MEMBER_OFFER = {
   finePrint: 'Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.',
 };
 export const SPOTLESS_DEEP_NOTE = 'Deep clean included in month 1.';
+
+// "Make it regular" plan offer shown to one-time home bookings (booking page and emails).
+// Applies to priced one-time services in the Home cleaning and Rentals groups only:
+// not memberships, business, outdoor, Property Care or quote-only services.
+export const PLAN_UPSELL_GROUPS = ['Home cleaning', 'Rentals'];
+export function planUpsellApplies(serviceId) {
+  const s = SERVICES[serviceId];
+  return !!s && PLAN_UPSELL_GROUPS.includes(s.group) && !s.monthly && s.kind !== 'quote';
+}
+// Lowest monthly Home plan price (₱1,990 today), read from membership.json.
+export const HOME_PLAN_FROM = Math.min(...membership.plans.find((p) => p.id === 'home').tiers.flatMap((t) => t.prices.map((x) => x[0])));
+// Index of the Home size band a floor area falls in, or -1 when there is no clear match.
+export function homeBandFor(sqm) {
+  const n = Math.floor(Number(sqm));
+  if (!Number.isFinite(n) || n < 1) return -1;
+  const bands = membership.plans.find((p) => p.id === 'home').bands;
+  return bands.findIndex((label) => {
+    const nums = String(label).replace(/,/g, '').match(/\d+(?=\s*(?:–|-|sqm))/g)?.map(Number) || [];
+    if (!nums.length) return false;
+    const lo = nums.length > 1 ? Math.min(...nums) : 1;
+    return n >= lo && n <= Math.max(...nums);
+  });
+}
 const deepPrice = (sqm) => { const d = SERVICES.deep; const raw = d.rate * sqm; return raw <= d.min ? d.min : r90(raw); };
 // What the free deep clean would normally cost for a home size band, at the one-time deep clean rate.
 // Returns [low, high] from the smallest and largest sqm in the band label.

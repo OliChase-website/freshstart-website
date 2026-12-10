@@ -14,7 +14,7 @@
 //   RESEND_WEBHOOK_SECRET, FORWARD_TO  forward mail received at info@ to a phone inbox (e.g. Gmail);
 //                         RESEND_API_KEY then needs Full access so the Worker can read received mail
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
-import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText } from '../src/lib/pricing.js';
+import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, planUpsellApplies, homeBandFor, HOME_PLAN_FROM } from '../src/lib/pricing.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -100,7 +100,7 @@ const LONG_FIELDS = ['instructions', 'focus', 'avoid', 'buildingRules', 'access'
 const PIN_RE = /\b(pin|code|passcode|password)\b\D{0,12}\d{3,}/i;
 // Where the booking came from (?source=facebook, messenger, pwa...): short lowercase tag only.
 const cleanSource = (v) => { const x = clean(v, 40).toLowerCase(); return /^[a-z0-9_-]+$/.test(x) ? x : ''; };
-const SOURCE_LABEL = { facebook: 'Facebook', messenger: 'Messenger', pwa: 'Home screen app', google: 'Google', viber: 'Viber' };
+const SOURCE_LABEL = { facebook: 'Facebook', messenger: 'Messenger', pwa: 'Home screen app', google: 'Google', viber: 'Viber', 'upsell-booking': 'Plan offer (booking page)', 'upsell-email': 'Plan offer (booking email)', 'upsell-after-job': 'Plan offer (thank-you email)' };
 const sourceText = (d) => (d?.source ? SOURCE_LABEL[d.source] || d.source : '');
 const offerText = (b) => (b.q?.memberOffer ? MEMBER_OFFER.label : '');
 const offerWorth = (b) => (b.q?.memberOffer?.worth ? ` (${worthText(b.q.memberOffer.worth)}, done in the first month)` : '');
@@ -238,6 +238,7 @@ function publicView(env, b) {
     memberOffer: b.q.memberOffer || null, serviceId: b.service, monthly: !!SERVICES[b.service]?.monthly,
     outdoor: !!SERVICES[b.service]?.outdoor || !!(b.d.cars && b.d.cars.length), business: SERVICES[b.service]?.plan === 'business' || /^office_/.test(b.service),
     extras: Object.fromEntries(EXTRA_FIELDS.map((k) => [k, b.d[k] || ''])), extrasAt: b.d.extrasAt || null,
+    upsell: planUpsellApplies(b.service) ? { from: HOME_PLAN_FROM, band: homeBandFor(b.d.sqm) } : null,
   };
   if (b.status === 'awaiting_payment' || b.status === 'payment_submitted') v.payment = paymentDetails(env);
   return v;
@@ -285,6 +286,33 @@ function extrasBlock(env, b) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}#details`;
   return `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 10px">Help our crew arrive ready: how to get in, parking, pets and anything to focus on.</p><a href="${link}" style="display:inline-block;background:#FF9A5C;color:#16302D;text-decoration:none;font-weight:bold;border-radius:99px;padding:12px 20px">Add access details and instructions (2 minutes)</a></div>`;
 }
+// "Make it regular" plan offer for one-time home bookings (planUpsellApplies). source tags the links.
+const UPSELL_FINE = MEMBER_OFFER.finePrint;
+const upsellOffer = () => `Home plans from ${peso(HOME_PLAN_FROM)}/mo, the same crew on a fixed day. Commit to 3 months and your first deep clean is free.`;
+const upsellLede = () => `Keep it this clean every week or two. ${upsellOffer()}`;
+function upsellLinks(env, b, source) {
+  const band = homeBandFor(b.d?.sqm);
+  return {
+    plans: `${site(env)}/weekly-cleaning-plans/?source=${source}`,
+    start: `${site(env)}/book/?service=membership_home&tier=Fresh&source=${source}${band >= 0 ? `&band=${band}` : ''}`,
+  };
+}
+function planUpsellBlock(env, b, source = 'upsell-email') {
+  if (!planUpsellApplies(b.service) || ['cancelled', 'quote_requested'].includes(b.status)) return '';
+  const l = upsellLinks(env, b, source);
+  return `<div style="background:#E3F1EC;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-weight:bold;font-size:16px">Make it regular</p><p style="margin:0 0 10px">${esc(upsellLede())}</p><a href="${esc(l.plans)}" style="color:#0E4F4A;font-weight:bold">See plans</a><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">${esc(UPSELL_FINE)}</p></div>`;
+}
+// Thank-you email with the plan offer, sent once after a one-time home job is done.
+async function emailCustomerThanks(env, b) {
+  if (!planUpsellApplies(b.service)) return;
+  const l = upsellLinks(env, b, 'upsell-after-job');
+  return sendEmail(env, { to: b.email, subject: 'Thanks for choosing FreshStart', html: shell('Thank you', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for choosing FreshStart. Want it to stay this clean? We can come back every week or two. ${esc(upsellOffer())}</p><p style="margin:20px 0"><a href="${esc(l.start)}" style="display:inline-block;background:#FF9A5C;color:#16302D;text-decoration:none;font-weight:bold;border-radius:99px;padding:12px 20px">Start a plan</a></p><p><a href="${esc(l.plans)}" style="color:#0E4F4A">See plans</a></p><p style="font-size:12px;color:#4A5F5C">${esc(UPSELL_FINE)}</p><p style="font-size:13px;color:#4A5F5C">Booking ${esc(b.ref)}, ${esc(b.service_label)}.</p>`) });
+}
+async function markThanksSent(env, ref) {
+  const nb = await getBooking(env, ref);
+  if (!nb) return;
+  await env.DB.prepare('UPDATE bookings SET details = ? WHERE ref = ?').bind(JSON.stringify({ ...nb.d, upsellSentAt: now() }), ref).run();
+}
 async function emailCustomerNew(env, b) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
   if (b.status === 'quote_requested') {
@@ -292,14 +320,14 @@ async function emailCustomerNew(env, b) {
   }
   const p = paymentDetails(env);
   const payBlock = `<div style="background:#E3F1EC;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 8px"><b>Pay ${esc(peso(b.due_now))} now</b> (${esc(PAY_LABEL[b.pay_type] || '')}) to:</p>${p.gcashNumber ? `<p style="margin:0 0 4px">GCash: <b>${esc(p.gcashNumber)}</b> (${esc(p.gcashName)})</p>` : ''}${p.bankAccountNumber ? `<p style="margin:0">${esc(p.bankName)}: <b>${esc(p.bankAccountNumber)}</b> (${esc(p.bankAccountName)})</p>` : ''}</div><p>Then enter your GCash or bank reference number on <a href="${link}" style="color:#0E4F4A">your booking page</a>. We check every payment and send your confirmation as soon as it's verified.</p>`;
-  return sendEmail(env, { to: b.email, subject: `Booking ${b.ref}: please pay ${peso(b.due_now)} to confirm`, html: shell('Booking received: payment needed', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for booking with FreshStart. Your date is held for 24 hours while we wait for your payment.</p>${jobSummary(b)}${linesTable(b)}${payBlock}${extrasBlock(env, b)}<p style="font-size:13px;color:#4A5F5C">Cancel or move your booking free up to 24 hours before. Later cancellations cost ₱300.</p>`) });
+  return sendEmail(env, { to: b.email, subject: `Booking ${b.ref}: please pay ${peso(b.due_now)} to confirm`, html: shell('Booking received: payment needed', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for booking with FreshStart. Your date is held for 24 hours while we wait for your payment.</p>${jobSummary(b)}${linesTable(b)}${payBlock}${extrasBlock(env, b)}${planUpsellBlock(env, b)}<p style="font-size:13px;color:#4A5F5C">Cancel or move your booking free up to 24 hours before. Later cancellations cost ₱300.</p>`) });
 }
-async function emailCustomerConfirmed(env, b, receivedNow) {
+async function emailCustomerConfirmed(env, b, receivedNow, { upsell = true } = {}) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
   const balance = Math.max(0, b.total - b.paid_amount);
   const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : 'Paid in full'}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment.</p></div>`;
   const done = b.status === 'completed';
-  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. Our crew will message you the day before.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : extrasBlock(env, b)}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
+  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. Our crew will message you the day before.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : extrasBlock(env, b)}${upsell ? planUpsellBlock(env, b) : ''}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
 }
 async function alertAdmin(env, b, headline, { sms = true } = {}) {
   const d = b.d;
@@ -353,7 +381,7 @@ async function admin(req, env, ctx, url) {
     const ok = await postSheet(env, { rows: all.map(sheetRow) });
     return adminPage('Google Sheet', `<div class="card">${ok ? `Sent ${all.length} booking(s) to the Google Sheet.` : 'The Google Sheet is not connected yet, or it did not answer. Check SHEET_WEBHOOK_URL and SHEET_TOKEN.'}</div><p><a href="/admin">Back to bookings</a></p>`);
   }
-  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note))?$/);
+  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note|thanks))?$/);
   if (!m) return new Response('Not found', { status: 404 });
   const ref = m[1];
   let b = await getBooking(env, ref);
@@ -375,7 +403,15 @@ async function admin(req, env, ctx, url) {
       const received = amount || Math.max(0, b.total - b.paid_amount);
       await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, updated_at = ? WHERE ref = ?').bind('completed', b.paid_amount + received, now(), ref).run();
       b = await getBooking(env, ref);
-      ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, received), syncSheet(env, b, 'Balance received, paid in full', received)]));
+      // Balance is paid on the job day, so the job is done: receipt, then the thank-you with the plan offer (one-time home jobs).
+      const thanks = planUpsellApplies(b.service) && !b.d.upsellSentAt;
+      ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, received, { upsell: !thanks }), syncSheet(env, b, 'Balance received, paid in full', received),
+        thanks ? emailCustomerThanks(env, b).then(() => markThanksSent(env, ref)) : null]));
+    } else if (m[3] === 'thanks') {
+      if (b.status !== 'completed' || !planUpsellApplies(b.service)) return new Response('Only for completed one-time home bookings.', { status: 400 });
+      await emailCustomerThanks(env, b);
+      await markThanksSent(env, ref);
+      ctx.waitUntil(getBooking(env, ref).then((nb) => syncSheet(env, nb, 'Job done: thank-you and plan offer emailed', 0)));
     } else if (m[3] === 'cancel') {
       await D.prepare('UPDATE bookings SET status = ?, updated_at = ?, admin_note = COALESCE(admin_note, \'\') || ? WHERE ref = ?').bind('cancelled', now(), ` Cancelled ${now().slice(0, 10)}.`, ref).run();
       ctx.waitUntil(getBooking(env, ref).then((nb) => syncSheet(env, nb, 'Cancelled', 0)));
@@ -390,6 +426,9 @@ async function admin(req, env, ctx, url) {
   const actions = [];
   if (['awaiting_payment', 'payment_submitted'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/confirm"><b>Payment checked in GCash/bank app?</b> Amount received ₱<input name="amount" type="number" min="1" value="${b.due_now}" style="width:110px"><input name="reference" placeholder="Reference no." value="${esc(b.pay_reference || '')}" style="width:150px"><select name="method"><option ${b.pay_method === 'GCash' ? 'selected' : ''}>GCash</option><option ${b.pay_method === 'Bank transfer' ? 'selected' : ''}>Bank transfer</option></select><button>Mark as paid and confirm</button></form>`);
   if (b.status === 'confirmed' && balance) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/complete">Balance received ₱<input name="amount" type="number" min="1" value="${balance}" style="width:110px"><button>Mark balance paid</button></form>`);
+  // Jobs paid in full up front are already "completed" before the visit: send the thank-you once the job is done.
+  if (b.status === 'completed' && planUpsellApplies(b.service) && !d.upsellSentAt) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/thanks"><b>Job done?</b><button>Send thank-you and plan offer</button></form>`);
+  if (b.status === 'completed' && d.upsellSentAt) actions.push(`<span style="font-size:13px;color:#4A5F5C">Thank-you and plan offer emailed ${esc(manila(d.upsellSentAt))}.</span>`);
   if (!['cancelled', 'completed'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/cancel" onsubmit="return confirm('Cancel ${esc(ref)}?')"><button class="btn2">Cancel booking</button></form>`);
   return adminPage(ref, `<h1 style="margin:8px 0">${esc(ref)} <span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></h1>
 <div class="card">${actions.join('') || 'No actions.'}<p style="font-size:13px;color:#4A5F5C;margin:8px 0 0">Always check the payment in the GCash or bank app before marking it paid, never from a screenshot alone. Confirming emails the customer their confirmation and payment acknowledgment.</p></div>
