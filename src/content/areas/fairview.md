@@ -5,7 +5,7 @@ title: "Cleaning Services in Fairview, Quezon City | FreshStart"
 description: "House, condo, rental and clinic cleaning in Fairview, Quezon City. Fixed prices with transport included, photo report on every job. From ₱999."
 h1: "Cleaning services in Fairview, Quezon City"
 hero: "Local, trained crews for houses, townhouses, rentals, clinics and shops in Fairview, with fixed prices and transport included."
-services: ["house-cleaning/deep-cleaning", "house-cleaning/move-in-move-out-cleaning", "property-care/landlord-turnover-cleaning", "commercial-cleaning/clinic-cleaning"]
+services: ["deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "rental-turnover-cleaning-quezon-city", "office-cleaning-quezon-city"]
 faqs: [{"q": "Do you charge for transport to Fairview?", "a": "No. Transport is included everywhere in Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches."}, {"q": "Can you clean a rental unit between tenants?", "a": "Yes. We clean within 48 hours of move-out and send dated photos you can use for the deposit and the listing."}, {"q": "Do you clean clinics and shops along Regalado and Quirino?", "a": "Yes, before opening or after closing, on a fixed monthly plan with a checklist and photo log every visit."}, {"q": "Can you come on a weekend?", "a": "Yes, Saturdays and Sundays by appointment, with a 30% weekend surcharge."}]
 draft: true
 # Publish (draft: false) once there are at least two real jobs here. Add each one under "jobs:"

@@ -1,12 +1,12 @@
 ---
-// FreshStart Membership: app-style pricing page. All plan data lives in src/data/membership.json.
+// /weekly-cleaning-plans/: THE membership page (Home, Business, Industrial, Custom). All plan data lives in
+// src/data/membership.json. Plan buttons deep-link into /book/ (?service=membership_home&tier=Fresh etc.).
 import Base from '../layouts/Base.astro';
-import CtaButtons from '../components/CtaButtons.astro';
+import BookCta from '../components/BookCta.astro';
 import SiteImage from '../components/SiteImage.astro';
 import Faqs from '../components/Faqs.astro';
 import biz from '../data/business.json';
 import m from '../data/membership.json';
-import { messengerLink } from '../lib/contact';
 
 const peso = (n: number) => '₱' + Math.round(n).toLocaleString('en-PH');
 const priced = m.plans.filter((p: any) => !p.survey);
@@ -15,10 +15,13 @@ const ahead = (price: number) =>
   Object.fromEntries(
     m.payAhead.map((o) => [o.key, { mo: peso(price * (1 - o.discount)), billed: peso(price * (1 - o.discount) * o.months) }]),
   );
-const ask = (plan: string, tier: string) =>
-  messengerLink(`Hi FreshStart! I'm interested in the ${plan} ${tier} membership. My ${plan === 'Home' ? 'home is' : 'space is'}: `) ?? '/book/';
+const bookFor = (planId: string, tier: string) =>
+  planId === 'home' || planId === 'business' ? `/book/?service=membership_${planId}&tier=${tier}` : '/book/?service=other';
+const homePlan = m.plans.find((p: any) => p.id === 'home')!;
+const tidyFrom = Math.min(...homePlan.tiers[0].prices.map((x: any) => x[0]));
+const msg = 'Hi FreshStart! I have a question about the weekly cleaning plans.';
 const site = Astro.site!;
-const url = new URL('/membership/', site).href;
+const url = new URL('/weekly-cleaning-plans/', site).href;
 
 const offers = priced.flatMap((p: any) =>
   p.tiers.map((t: any) => ({
@@ -42,7 +45,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'FreshStart Membership: recurring cleaning plans',
+    name: 'Weekly cleaning plans (FreshStart membership)',
     serviceType: 'Recurring cleaning service subscription',
     provider: { '@id': new URL('/#business', site).href },
     areaServed: biz.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${biz.city}` })),
@@ -58,30 +61,31 @@ const jsonLd = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).href },
-      { '@type': 'ListItem', position: 2, name: 'Membership', item: url },
+      { '@type': 'ListItem', position: 2, name: 'Weekly cleaning plans', item: url },
     ],
   },
 ];
 ---
 <Base
-  title="Cleaning Membership Plans in Quezon City | FreshStart"
-  description="Monthly cleaning memberships for homes and businesses in Fairview, Lagro and Novaliches, QC. Tidy, Fresh and Spotless plans from ₱1,990 a month."
+  title="Weekly Cleaning Plans in Quezon City | FreshStart"
+  description="Weekly and every-2-weeks house cleaning plans in Fairview, Lagro and Novaliches, QC. Same crew, fixed day, one monthly price. Home Tidy from ₱1,990/mo."
   jsonLd={jsonLd}
-  ogSlot="og-default"
-  ctaMessage="Hi FreshStart! I'd like to ask about a cleaning membership."
+  ogSlot="weekly-cleaning-plans"
+  ctaMessage={msg}
 >
   <section class="hero">
     <div class="wrap">
-      <p class="crumbs"><a href="/">Home</a> / Membership</p>
-      <h1>Cleaning membership plans in Quezon City</h1>
-      <p>Pick a plan, get a fixed cleaning day, and pay one monthly price. Three levels for homes, businesses and industrial sites, Tidy, Fresh and Spotless, plus a Custom plan you build yourself. Transport and cleaning supplies are included in {biz.areas.join(', ')}.</p>
-      <p class="pricetag">Homes from ₱1,990 a month <small>· businesses from ₱4,290</small></p>
+      <p class="crumbs"><a href="/">Home</a> › Weekly cleaning plans</p>
+      <h1>Weekly cleaning plans in Quezon City</h1>
+      <p>The same crew on a fixed day, every week or every two weeks, for one monthly price. Supplies and transport included in {biz.areas.join(', ')}.</p>
+      <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· Fresh is our most popular plan</small></p>
+      <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>
 
   <nav class="plan-nav" aria-label="Membership plans">
     <div class="wrap">
-      <a href="#home">Home</a><a href="#business">Business</a><a href="#industrial">Industrial</a><a href="#custom">Custom</a><a href="#compare">Compare perks</a>
+      <a href="#home">Home</a><a href="#offer">Free deep clean</a><a href="#business">Business</a><a href="#industrial">Industrial</a><a href="#custom">Custom</a><a href="#compare">Compare perks</a>
     </div>
   </nav>
 
@@ -99,8 +103,14 @@ const jsonLd = [
       <section class="plan" id={p.id}>
         <div class={p.image ? 'plan-head split' : 'plan-head'}>
           <div>
-            <h2>{p.name} membership</h2>
+            <h2>{p.id === 'home' ? 'Home cleaning plans' : `${p.name} cleaning plans`}</h2>
             <p class="plan-for">For {p.for.toLowerCase()}.</p>
+            {p.id === 'home' && (
+              <div class="callout" id="offer">
+                <p><strong>Free deep clean when you commit to 3 months.</strong> Choose Tidy or Fresh for 3 months (or pay 6 or 12 months ahead) and your first visit is a free deep clean for the same home size. Spotless already includes a deep clean in month 1.</p>
+                <p class="muted" style="margin-top:6px">Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.</p>
+              </div>
+            )}
             {p.survey && (
               <p class="survey-note">Industrial plans start with a free site survey and a safety induction. We quote your site after the survey, and delivery starts once your site plan is agreed. Prices depend on floor area, surface and equipment needed.</p>
             )}
@@ -146,22 +156,44 @@ const jsonLd = [
                   <p class="muted">{p.aboveBands}</p>
                 </details>
                 <p class="tier-term">{t.term}</p>
+                {p.id === 'home' && t.name !== 'Spotless' && <p class="tier-term"><strong>Free deep clean</strong> with a 3-month commitment</p>}
+                {p.id === 'home' && t.name === 'Spotless' && <p class="tier-term"><strong>Deep clean included</strong> in month 1</p>}
                 <p class="tier-cta">
-                  <a class={`btn ${t.popular ? 'btn-primary' : 'btn-secondary'}`} href={ask(p.name, t.name)} data-track="click_messenger">
-                    {p.survey ? 'Book a site survey' : `Choose ${t.name}`}
+                  <a class={`btn ${t.popular ? 'btn-primary' : 'btn-secondary'}`} href={bookFor(p.id, t.name)} data-track="click_book">
+                    {p.survey ? 'Book a site survey' : `Book ${t.name} online`}
                   </a>
                 </p>
               </article>
             );
           })}
         </div>
+        {p.id === 'home' && (
+          <div class="custom-grid">
+            <div>
+              <h3>What's included on every home visit</h3>
+              <ul class="checks">
+                <li><strong>Kitchen:</strong> up to one sink of dishes, counters, stove top, outside of appliances and cabinet doors, sink, bin.</li>
+                <li><strong>Bathrooms:</strong> toilet, sink, shower area and tiles scrubbed; mirrors and fixtures wiped.</li>
+                <li><strong>Bedrooms and living areas:</strong> reachable surfaces dusted, switches and handles wiped, beds made.</li>
+                <li><strong>Floors:</strong> vacuumed and mopped in every room; entrance and garage swept.</li>
+                <li><strong>Finish:</strong> bins emptied and a photo report.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Who home plans are for</h3>
+              <p>Busy households, working couples, families with kids, pets or elderly parents, and anyone without live-in help who wants the house guest-ready every weekend.</p>
+              <p><strong>Add-ons:</strong> inside fridge ₱390, inside oven ₱490, inside windows ₱290 per room, laundry folding ₱290 per load. A home with heavy build-up may need a <a href="/deep-cleaning-quezon-city/">deep clean</a> first.</p>
+            </div>
+          </div>
+        )}
+        {p.id === 'business' && <p>More on <a href="/office-cleaning-quezon-city/">office, clinic and shop cleaning in Quezon City</a>.</p>}
         {p.addOn && <p class="muted">{p.addOn}</p>}
         <p class="muted"><strong>Not included:</strong> {p.notIncluded}</p>
       </section>
     ))}
 
     <section class="plan" id="custom">
-      <h2>Custom membership</h2>
+      <h2>Custom cleaning plan</h2>
       <p class="plan-for">For any mix of days, times, crew size and cleaning types that doesn't fit a plan above. You choose the cleaner-hours; the price is those hours times a published rate, so every quote can be checked in a minute.</p>
       <div class="custom-grid">
         <div>
@@ -188,18 +220,20 @@ const jsonLd = [
         <tr><th>Customer</th><th>What they chose</th><th>Calculation</th><th>Monthly</th></tr>
         {m.custom.examples.map((e) => <tr><td>{e.who}</td><td>{e.chose}</td><td>{e.calc}</td><td class="p">{peso(e.price)}</td></tr>)}
       </table></div>
-      <p class="cta-row"><a class="btn btn-primary" href={ask('Custom', 'plan')} data-track="click_messenger">Build my Custom plan</a><a class="btn btn-secondary" href="/book/" data-track="click_book">Send my details</a></p>
+      <BookCta href="/book/?service=other" label="Book online" message="Hi FreshStart! I'd like to build a Custom cleaning plan." />
     </section>
 
     <section class="section">
-      <h2>How membership works</h2>
+      <h2>How weekly cleaning plans work</h2>
       <ol class="steps">
-        <li><strong>Choose a plan and tier.</strong> Tell us your home size or floor area; we confirm the crew and hours after photos or a short walk-through.</li>
-        <li><strong>Get a fixed schedule.</strong> Same day every week or two (or every weekday for businesses), Monday to Friday, 7 AM to 9 PM.</li>
-        <li><strong>Pay monthly in advance by GCash or bank transfer,</strong> by the 25th for the next month. Pay 6 months ahead to save 5%, or 12 months to save 10%.</li>
-        <li><strong>Skip or move a visit free with 24 hours' notice.</strong> Later changes, or no access on arrival, cost ₱300 and the visit counts as used.</li>
-        <li><strong>Stay as long as it helps.</strong> Home Tidy and Fresh are month to month; Home Spotless, Business and Custom have a 3-month minimum, Industrial 6 months.</li>
+        <li><strong>Book online.</strong> Pick your plan, home size and preferred weekday.</li>
+        <li><strong>Pay your first month by GCash or bank transfer.</strong> Pay 6 months ahead to save 5%, or 12 months to save 10%.</li>
+        <li><strong>We clean.</strong> Same crew, same day, Monday to Friday, 7 AM to 9 PM, with a photo report every visit.</li>
       </ol>
+      <ul class="muted">
+        <li>Skip or move a visit free with 24 hours' notice. Later changes, or no access on arrival, cost ₱300 and the visit counts as used.</li>
+        <li>Home Tidy and Fresh are month to month (3 months if you take the free deep clean). Home Spotless, Business and Custom have a 3-month minimum, Industrial 6 months.</li>
+      </ul>
     </section>
 
     <section class="section" id="compare">
@@ -211,14 +245,14 @@ const jsonLd = [
       <p class="muted">Supplies means our cleaning chemicals, cloths and tools. Consumables like tissue, hand soap and garbage bags are supplied by you or billed at cost.</p>
     </section>
 
-    <Faqs faqs={m.faqs} heading="Membership questions" />
+    <Faqs faqs={m.faqs} heading="Weekly cleaning plan FAQs" />
   </div>
 
   <section class="band">
     <div class="wrap">
-      <h2>Start your membership</h2>
-      <p>Message us your plan, home size or floor area and preferred day. We confirm your schedule and first visit, usually within the hour during business hours.</p>
-      <p class="cta-row"><CtaButtons callLabel message="Hi FreshStart! I'd like to start a cleaning membership." /></p>
+      <h2>Start your weekly cleaning plan</h2>
+      <p>Book online in a few minutes. Commit to 3 months on Tidy or Fresh and your first visit is a free deep clean.</p>
+      <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>
 

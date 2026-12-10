@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
+import BookCta from '../components/BookCta.astro';
 import biz from '../data/business.json';
 import { findImage } from '../lib/images';
 const hasTeam = findImage('about-team') !== null;
@@ -31,6 +32,7 @@ const hasTraining = findImage('about-training') !== null;
     </ul>
     </div>
     <AreasServed />
-    <p>Ready to book? See our <a href="/prices/">prices</a>, our <a href="/house-cleaning/">house cleaning</a> and <a href="/commercial-cleaning/">business cleaning</a> services, or <a href="/book/">book a clean</a>.</p>
+    <p>See our <a href="/weekly-cleaning-plans/">weekly cleaning plans</a>, <a href="/house-cleaning-quezon-city/">house cleaning</a>, <a href="/office-cleaning-quezon-city/">office cleaning</a> and <a href="/prices/">prices</a>.</p>
+    <BookCta href="/book/" message="Hi FreshStart! I have a question." />
   </div>
 </Base>

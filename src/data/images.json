@@ -13,13 +13,13 @@
       "status": "now"
     },
     "home-booking": {
-      "file": "booking-cleaning-on-messenger-quezon-city",
+      "file": "booking-cleaning-online-quezon-city",
       "page": "/ (How booking works)",
       "use": "section",
       "aspect": "3:2",
       "minWidth": 1200,
-      "alt": "Homeowner in Quezon City checking a cleaning quote on her phone while a cleaner works in the background",
-      "scene": "A Filipina homeowner in her 40s in casual home clothes sits at a wooden dining table holding a phone, smiling at a chat screen (no readable app branding). In the soft-focus background a FreshStart cleaner in a teal polo dusts a living-room shelf. Townhouse interior with a sala set and a wall clock.",
+      "alt": "Homeowner in Quezon City booking a cleaning online on her phone while a cleaner works in the background",
+      "scene": "A Filipina homeowner in her 40s in casual home clothes sits at a wooden dining table holding a phone, smiling at a simple online booking screen with a price and a \"Book online\" button (no readable brand logos). In the soft-focus background a FreshStart cleaner in a teal polo dusts a living-room shelf. Townhouse interior with a sala set and a wall clock.",
       "status": "now"
     },
     "about-team": {
@@ -63,9 +63,9 @@
       "scene": "Wide shot, same style as the home hero: a Filipino cleaning team in teal polos working in a bright living room. Leave the left third calm (wall or window) so the shared link title stays readable over it.",
       "status": "now"
     },
-    "house-cleaning": {
+    "house-cleaning-quezon-city": {
       "file": "house-cleaning-service-fairview-lagro-novaliches",
-      "page": "/house-cleaning/",
+      "page": "/house-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -73,9 +73,9 @@
       "scene": "Living room of a single house in Greater Lagro: sala set, family photos (blurred), capiz or jalousie windows. A Filipina cleaner in a teal polo vacuums the rug while a second cleaner fluffs throw pillows.",
       "status": "now"
     },
-    "house-cleaning/regular-cleaning-plans": {
+    "weekly-cleaning-plans": {
       "file": "weekly-house-cleaning-quezon-city",
-      "page": "/house-cleaning/regular-cleaning-plans/",
+      "page": "/weekly-cleaning-plans/ (hero link preview and Home plan section)",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -83,9 +83,9 @@
       "scene": "Neat bedroom in a North Fairview townhouse. A Filipina cleaner in a teal polo smooths a fresh bedsheet and arranges pillows; folded towels on the bed. Calm, homely, routine-visit feel.",
       "status": "now"
     },
-    "house-cleaning/deep-cleaning": {
+    "deep-cleaning-quezon-city": {
       "file": "deep-cleaning-kitchen-fairview-qc",
-      "page": "/house-cleaning/deep-cleaning/",
+      "page": "/deep-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -93,9 +93,9 @@
       "scene": "Close-medium shot in a Filipino home kitchen: a cleaner in gloves and a teal polo scrubs tile grout and the range hood; cabinet doors open, spray bottle and microfiber cloths on the counter. Shows thoroughness.",
       "status": "now"
     },
-    "house-cleaning/move-in-move-out-cleaning": {
+    "move-out-cleaning-quezon-city": {
       "file": "move-out-cleaning-empty-apartment-quezon-city",
-      "page": "/house-cleaning/move-in-move-out-cleaning/",
+      "page": "/move-out-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -103,9 +103,9 @@
       "scene": "Empty apartment unit (no furniture) in Kaligayahan or Novaliches: bare tiled floor, open windows. Two Filipino cleaners in teal polos, one wiping window tracks, one mopping; a couple of moving boxes by the door.",
       "status": "now"
     },
-    "house-cleaning/post-renovation-cleaning": {
+    "post-renovation-cleaning-quezon-city": {
       "file": "post-renovation-cleaning-quezon-city",
-      "page": "/house-cleaning/post-renovation-cleaning/",
+      "page": "/post-renovation-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -113,9 +113,9 @@
       "scene": "Freshly renovated room with new tiles and white walls, dust on surfaces, a ladder in the corner. A Filipino cleaner in a teal polo, dust mask and gloves scrapes paint spots off the floor tiles; another vacuums dust with an industrial vacuum.",
       "status": "now"
     },
-    "house-cleaning/after-party-clean-up": {
+    "after-party-cleaning-quezon-city": {
       "file": "after-party-clean-up-quezon-city",
-      "page": "/house-cleaning/after-party-clean-up/",
+      "page": "/after-party-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -123,69 +123,9 @@
       "scene": "Morning after a family celebration in a covered garage or sala: monobloc chairs, a folding table, leftover balloons and a birthday banner (no names). Two Filipino cleaners in teal polos bag garbage and stack chairs.",
       "status": "now"
     },
-    "commercial-cleaning": {
-      "file": "commercial-cleaning-office-fairview-qc",
-      "page": "/commercial-cleaning/",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaner disinfecting desks in a small office in Fairview, Quezon City",
-      "scene": "Small office (6 to 10 desks) above a shop along Regalado Avenue style street: computers off, early-morning light. A Filipino cleaner in a teal polo wipes desks with disinfectant while a colleague empties bins.",
-      "status": "now"
-    },
-    "commercial-cleaning/office-cleaning": {
-      "file": "office-cleaning-novaliches-qc",
-      "page": "/commercial-cleaning/office-cleaning/",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaner mopping the floor of a small office in Novaliches before opening hours",
-      "scene": "A Filipina cleaner in a teal polo mops a small office floor with a yellow wet-floor sign; chairs pushed in, a pantry corner with a water dispenser.",
-      "status": "now"
-    },
-    "commercial-cleaning/clinic-cleaning": {
-      "file": "clinic-cleaning-disinfection-fairview-qc",
-      "page": "/commercial-cleaning/clinic-cleaning/",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaner in gloves disinfecting a dental clinic waiting area in Fairview",
-      "scene": "Small dental or medical clinic waiting area: plastic chairs, reception counter, a plant. A Filipino cleaner in a teal polo, gloves and mask, wipes the reception counter and door handles. No patients present.",
-      "status": "now"
-    },
-    "commercial-cleaning/shop-restaurant-cleaning": {
-      "file": "shop-restaurant-cleaning-fairview-qc",
-      "page": "/commercial-cleaning/shop-restaurant-cleaning/",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaners wiping tables and mopping a small eatery after closing in Fairview",
-      "scene": "Small carinderia or cafe after closing: chairs up on tables, stainless counter. Two Filipino cleaners in teal polos mop the floor and degrease the counter. No signage text visible.",
-      "status": "now"
-    },
-    "property-care/landlord-turnover-cleaning": {
-      "file": "rental-turnover-cleaning-landlord-quezon-city",
-      "page": "/property-care/landlord-turnover-cleaning/",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaner photographing a cleaned apartment for the landlord's turnover report in Quezon City",
-      "scene": "Empty, freshly cleaned apartment unit. A Filipino team lead in a teal polo takes a photo of the clean bathroom with a phone for the photo report; a cleaner coils a vacuum cord behind.",
-      "status": "now"
-    },
-    "property-care/vacant-unit-care": {
-      "file": "vacant-house-care-fairview-lagro",
-      "page": "/property-care/vacant-unit-care/",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Staff airing out and checking a vacant house in Lagro",
-      "scene": "A closed-up single house in Greater Lagro: a Filipino FreshStart staff member in a teal polo opens windows, another checks a faucet; sheets over some furniture. Calm, caretaking feel.",
-      "status": "now"
-    },
-    "property-care/airbnb-turnover-cleaning": {
+    "airbnb-cleaning-quezon-city": {
       "file": "airbnb-turnover-cleaning-fairview-condo",
-      "page": "/property-care/airbnb-turnover-cleaning/",
+      "page": "/airbnb-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -193,89 +133,169 @@
       "scene": "Stylish compact condo unit near Fairview: a Filipina cleaner in a teal polo places fresh towels folded on the bed and a welcome card on the side table; a second cleaner restocks the kitchenette.",
       "status": "now"
     },
-    "pressure-washing": {
-      "file": "pressure-washing-driveway-fairview-lagro",
-      "page": "/pressure-washing/ (draft)",
+    "rental-turnover-cleaning-quezon-city": {
+      "file": "rental-turnover-cleaning-landlord-quezon-city",
+      "page": "/rental-turnover-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
-      "alt": "Cleaner pressure washing a concrete driveway in Greater Lagro",
-      "scene": "Gated driveway of a house-and-lot in Greater Lagro: a Filipino cleaner in a teal polo, boots and safety glasses uses a pressure washer, leaving a visibly clean stripe on darker concrete.",
-      "status": "later"
+      "alt": "Cleaner photographing a cleaned apartment for the landlord's turnover report in Quezon City",
+      "scene": "Empty, freshly cleaned apartment unit. A Filipino team lead in a teal polo takes a photo of the clean bathroom with a phone for the photo report; a cleaner coils a vacuum cord behind.",
+      "status": "now"
     },
-    "pressure-washing/driveway-garage-washing": {
-      "file": "driveway-garage-pressure-washing-quezon-city",
-      "page": "/pressure-washing/driveway-garage-washing/ (draft)",
+    "office-cleaning-quezon-city": {
+      "file": "commercial-cleaning-office-fairview-qc",
+      "page": "/office-cleaning-quezon-city/ (hero) and /weekly-cleaning-plans/ (Business plans section)",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
-      "alt": "Garage floor being pressure washed to remove oil stains in Quezon City",
-      "scene": "Carport with an oil-stained concrete floor; a Filipino cleaner pressure washes it, half clean and half dirty. No vehicle plates visible.",
-      "status": "later"
+      "alt": "Cleaner disinfecting desks in a small office in Fairview, Quezon City",
+      "scene": "Small office (6 to 10 desks) above a shop along Regalado Avenue style street: computers off, early-morning light. A Filipino cleaner in a teal polo wipes desks with disinfectant while a colleague empties bins.",
+      "status": "now"
     },
-    "pressure-washing/wall-fence-washing": {
-      "file": "wall-fence-washing-moss-removal-quezon-city",
-      "page": "/pressure-washing/wall-fence-washing/ (draft)",
-      "use": "hero",
+    "office-cleaning-quezon-city-office": {
+      "file": "office-cleaning-novaliches-qc",
+      "page": "/office-cleaning-quezon-city/ (photo row after the copy)",
+      "use": "section",
       "aspect": "4:3",
       "minWidth": 1600,
-      "alt": "Soft washing moss off a perimeter wall in Quezon City",
-      "scene": "Perimeter concrete wall with green moss streaks; a Filipino cleaner soft-washes it with low pressure, clear before-and-after line visible.",
-      "status": "later"
+      "alt": "Cleaner mopping the floor of a small office in Novaliches before opening hours",
+      "scene": "A Filipina cleaner in a teal polo mops a small office floor with a yellow wet-floor sign; chairs pushed in, a pantry corner with a water dispenser.",
+      "status": "now"
     },
-    "car-detailing": {
-      "file": "home-service-car-detailing-fairview",
-      "page": "/car-detailing/ (draft)",
-      "use": "hero",
+    "office-cleaning-quezon-city-clinic": {
+      "file": "clinic-cleaning-disinfection-fairview-qc",
+      "page": "/office-cleaning-quezon-city/ (photo row: clinic cleaning)",
+      "use": "section",
       "aspect": "4:3",
       "minWidth": 1600,
-      "alt": "Cleaner foam washing a car at the owner's gate in Fairview",
-      "scene": "Sedan parked in front of a gate in a Fairview subdivision; a Filipino cleaner in a teal polo foam-washes it with a mitt. Plate not visible.",
-      "status": "later"
+      "alt": "Cleaner in gloves disinfecting a dental clinic waiting area in Fairview",
+      "scene": "Small dental or medical clinic waiting area: plastic chairs, reception counter, a plant. A Filipino cleaner in a teal polo, gloves and mask, wipes the reception counter and door handles. No patients present.",
+      "status": "now"
     },
-    "car-detailing/home-car-wash": {
-      "file": "home-car-wash-novaliches",
-      "page": "/car-detailing/home-car-wash/ (draft)",
-      "use": "hero",
+    "office-cleaning-quezon-city-shop": {
+      "file": "shop-restaurant-cleaning-fairview-qc",
+      "page": "/office-cleaning-quezon-city/ (photo row: shop and restaurant cleaning)",
+      "use": "section",
       "aspect": "4:3",
       "minWidth": 1600,
-      "alt": "Hand drying an SUV after a home car wash in Novaliches",
-      "scene": "SUV in a driveway; a Filipino cleaner hand-dries it with a microfiber towel, tyre shine bottle nearby.",
-      "status": "later"
+      "alt": "Cleaners wiping tables and mopping a small eatery after closing in Fairview",
+      "scene": "Small carinderia or cafe after closing: chairs up on tables, stainless counter. Two Filipino cleaners in teal polos mop the floor and degrease the counter. No signage text visible.",
+      "status": "now"
     },
-    "car-detailing/interior-detailing": {
-      "file": "car-interior-detailing-at-home-quezon-city",
-      "page": "/car-detailing/interior-detailing/ (draft)",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaner shampooing car seats during interior detailing at home",
-      "scene": "Open car door; a Filipino cleaner extracts dirt from a fabric seat with a spray extractor wand.",
-      "status": "later"
-    },
-    "upholstery-cleaning": {
-      "file": "sofa-mattress-carpet-cleaning-quezon-city",
-      "page": "/upholstery-cleaning/ (draft)",
-      "use": "hero",
-      "aspect": "4:3",
-      "minWidth": 1600,
-      "alt": "Cleaner shampooing a fabric sofa in a Quezon City living room",
-      "scene": "Fabric 3-seater sofa in a sala; a Filipino cleaner in a teal polo uses a spray extractor; a clean stripe shows on the cushion.",
-      "status": "later"
-    },
-    "upholstery-cleaning/sofa-cleaning": {
+    "sofa-cleaning-quezon-city": {
       "file": "sofa-cleaning-at-home-fairview-novaliches",
-      "page": "/upholstery-cleaning/sofa-cleaning/ (draft)",
+      "page": "/sofa-cleaning-quezon-city/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
       "alt": "Sofa being deep cleaned at home in Fairview",
       "scene": "Close-medium shot of sofa cushion extraction, dirty water visible in the machine tank, homeowner's hand (no face) pointing at a stain.",
-      "status": "later"
+      "status": "now"
     },
-    "upholstery-cleaning/mattress-cleaning": {
+    "sofa-cleaning-quezon-city-living-room": {
+      "file": "sofa-mattress-carpet-cleaning-quezon-city",
+      "page": "/sofa-cleaning-quezon-city/ (photo row after the copy)",
+      "use": "section",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Cleaner shampooing a fabric sofa in a Quezon City living room",
+      "scene": "Fabric 3-seater sofa in a sala; a Filipino cleaner in a teal polo uses a spray extractor; a clean stripe shows on the cushion.",
+      "status": "now"
+    },
+    "pressure-washing-quezon-city": {
+      "file": "pressure-washing-driveway-fairview-lagro",
+      "page": "/pressure-washing-quezon-city/",
+      "use": "hero",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Cleaner pressure washing a concrete driveway in Greater Lagro",
+      "scene": "Gated driveway of a house-and-lot in Greater Lagro: a Filipino cleaner in a teal polo, boots and safety glasses uses a pressure washer, leaving a visibly clean stripe on darker concrete.",
+      "status": "now"
+    },
+    "pressure-washing-quezon-city-driveway": {
+      "file": "driveway-garage-pressure-washing-quezon-city",
+      "page": "/pressure-washing-quezon-city/ (photo row: driveway and garage)",
+      "use": "section",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Garage floor being pressure washed to remove oil stains in Quezon City",
+      "scene": "Carport with an oil-stained concrete floor; a Filipino cleaner pressure washes it, half clean and half dirty. No vehicle plates visible.",
+      "status": "now"
+    },
+    "pressure-washing-quezon-city-wall": {
+      "file": "wall-fence-washing-moss-removal-quezon-city",
+      "page": "/pressure-washing-quezon-city/ (photo row: wall and fence)",
+      "use": "section",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Soft washing moss off a perimeter wall in Quezon City",
+      "scene": "Perimeter concrete wall with green moss streaks; a Filipino cleaner soft-washes it with low pressure, clear before-and-after line visible.",
+      "status": "now"
+    },
+    "car-wash-at-home-quezon-city": {
+      "file": "home-service-car-detailing-fairview",
+      "page": "/car-wash-at-home-quezon-city/",
+      "use": "hero",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Cleaner foam washing a car at the owner's gate in Fairview",
+      "scene": "Sedan parked in front of a gate in a Fairview subdivision; a Filipino cleaner in a teal polo foam-washes it with a mitt. Plate not visible.",
+      "status": "now"
+    },
+    "car-wash-at-home-quezon-city-dry": {
+      "file": "home-car-wash-novaliches",
+      "page": "/car-wash-at-home-quezon-city/ (photo row: hand dry)",
+      "use": "section",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Hand drying an SUV after a home car wash in Novaliches",
+      "scene": "SUV in a driveway; a Filipino cleaner hand-dries it with a microfiber towel, tire shine bottle nearby.",
+      "status": "now"
+    },
+    "car-wash-at-home-quezon-city-interior": {
+      "file": "car-interior-detailing-at-home-quezon-city",
+      "page": "/car-wash-at-home-quezon-city/ (photo row: interior detailing)",
+      "use": "section",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Cleaner shampooing car seats during interior detailing at home",
+      "scene": "Open car door; a Filipino cleaner extracts dirt from a fabric seat with a spray extractor wand.",
+      "status": "now"
+    },
+    "property-care-quezon-city": {
+      "file": "vacant-house-care-fairview-lagro",
+      "page": "/property-care-quezon-city/",
+      "use": "hero",
+      "aspect": "4:3",
+      "minWidth": 1600,
+      "alt": "Staff airing out and checking a vacant house in Lagro",
+      "scene": "A closed-up single house in Greater Lagro: a Filipino FreshStart staff member in a teal polo opens windows, another checks a faucet; sheets over some furniture. Calm, caretaking feel.",
+      "status": "now"
+    },
+    "grass-cutting-quezon-city": {
+      "file": "grass-cutting-vacant-lot-lagro-quezon-city",
+      "page": "/grass-cutting-quezon-city/",
+      "use": "hero",
+      "aspect": "16:9",
+      "minWidth": 1600,
+      "alt": "Crew cutting tall grass on a vacant lot in Greater Lagro, Quezon City",
+      "scene": "Fenced vacant lot between houses in Greater Lagro: a Filipino FreshStart crew member in a teal polo, boots, gloves and safety glasses cuts tall grass with a brush cutter; a cut, tidy strip contrasts with the overgrown part. No readable house or gate numbers.",
+      "status": "now"
+    },
+    "junk-removal-quezon-city": {
+      "file": "junk-removal-garage-clear-out-quezon-city",
+      "page": "/junk-removal-quezon-city/",
+      "use": "hero",
+      "aspect": "16:9",
+      "minWidth": 1600,
+      "alt": "Crew carrying old furniture and boxes out of a garage in Quezon City",
+      "scene": "Garage clear-out at a Quezon City house: two Filipino FreshStart crew members in teal polos and gloves carry an old cabinet and stacked boxes toward a small truck; sorted piles for recycling nearby. No plate numbers or house numbers visible.",
+      "status": "now"
+    },
+    "mattress-cleaning-quezon-city": {
       "file": "mattress-cleaning-at-home-quezon-city",
-      "page": "/upholstery-cleaning/mattress-cleaning/ (draft)",
+      "page": "/mattress-cleaning-quezon-city/ (draft)",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
@@ -283,9 +303,9 @@
       "scene": "Bare queen mattress in a bedroom; a Filipina cleaner in a teal polo runs an upholstery vacuum over it.",
       "status": "later"
     },
-    "upholstery-cleaning/carpet-cleaning": {
+    "carpet-cleaning-quezon-city": {
       "file": "carpet-rug-cleaning-quezon-city",
-      "page": "/upholstery-cleaning/carpet-cleaning/ (draft)",
+      "page": "/carpet-cleaning-quezon-city/ (draft)",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,

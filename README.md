@@ -16,38 +16,64 @@ npm run build    # checks every page's SEO fields, then builds to dist/
 |---|---|
 | Business name, phone, Viber, Messenger link, socials, hours, service areas, GA4 ID, booking form link | `src/data/business.json` (a contact button stays hidden until its placeholder is replaced) |
 | Site URL (domain) | `astro.config.mjs` (`SITE_URL`) and `public/robots.txt` |
-| A service page: title tag, meta description, H1, hero line, price, FAQs, related pages | Frontmatter at the top of `src/content/services/<page>.md` |
+| A service page: title tag, meta description, H1, hero line, price, booking link, FAQs, related pages | Frontmatter at the top of `src/content/services/<page>.md` (file name = page URL, e.g. `deep-cleaning-quezon-city.md` is /deep-cleaning-quezon-city/) |
 | A service page's body copy and price tables | The Markdown below the frontmatter in the same file |
-| Publish or hide a service | `draft: true` hides it (upholstery, interior car detailing, garbage and junk removal are hidden until the equipment or permits are in place) |
+| Publish or hide a service | `draft: true` hides it (mattress and carpet cleaning are hidden until the equipment arrives) |
 | Area pages (/areas/fairview/ etc.) | `src/content/areas/*.md` (`draft: true` until there are 2+ real jobs there; add them under `jobs:`) |
 | Images | Drop files into `src/assets/images/` named as in `src/data/images.json` (see below) |
 | Blog guides | `src/content/blog/*.md` (`draft: true` until ready) |
 | Social media posts (planning and automation; not published on the site) | `src/content/social/*.md` |
-| Colours and fonts | `src/styles/global.css` |
-| Home, prices, book, about pages | `src/pages/*.astro` |
+| Colors and fonts | `src/styles/global.css` |
+| Home, weekly cleaning plans (membership), prices, book, about pages | `src/pages/*.astro` (plans page: `src/pages/weekly-cleaning-plans.astro`, plan data in `src/data/membership.json`) |
+| Old URLs (301 redirects) | `public/_redirects` |
 
 The build fails on purpose if a service or area page title is over 60 characters or a meta description is over 155 (guides: 70 and 165), so a bad SEO edit never goes live.
 
 ## Service page frontmatter
 
 ```yaml
-url: "house-cleaning/deep-cleaning"       # page address, no slashes at the ends
-level: "secondary"                         # primary = GBP category page, secondary = GBP service page
-parent: "house-cleaning"                   # the primary page it sits under
-title: "Deep Cleaning Service in Fairview & Novaliches | FreshStart"
-description: "Meta description, 150-160 characters."
-h1: "Deep cleaning service in Fairview, Lagro and Novaliches"
+url: "deep-cleaning-quezon-city"          # page address, no slashes (flat, keyword-led)
+level: "primary"
+title: "Deep Cleaning Service in Quezon City | FreshStart"   # 60 characters max
+description: "Meta description, 155 characters max."
+h1: "Deep cleaning service in Quezon City"
 hero: "One-line promise under the H1."
-priceFrom: "From ₱2,890"
+priceFrom: "From ₱3,490"
 gbp: "Deep cleaning (House cleaning service)"   # the GBP item this page mirrors
 serviceType: "Deep cleaning"                     # schema.org Service type
-offerPrice: 2890                                 # lowest price, for structured data
+offerPrice: 3490                                 # lowest price, for structured data
+book: "deep"                                     # src/lib/pricing.js SERVICES id: the Book online button opens /book/?service=deep
+planBox: true                                    # home cleaning pages: show the "Save with a plan" box
+gallery: []                                      # extra image slots from images.json shown after the copy
 draft: false
 faqs: [{"q": "Question?", "a": "Answer."}]
-related: ["house-cleaning/regular-cleaning-plans"]
+related: ["move-out-cleaning-quezon-city"]
 ```
 
-Each page automatically gets: canonical URL, Open Graph tags, LocalBusiness + Service + BreadcrumbList (+ FAQPage) JSON-LD, sitemap entry, breadcrumbs, child-service cards, related links and the booking buttons.
+Each page automatically gets: canonical URL, Open Graph tags, LocalBusiness + Service + BreadcrumbList (+ FAQPage) JSON-LD, sitemap entry, breadcrumbs, related links, the "How to book" steps and the Book online button (with a small "Questions? Message us" link).
+
+## Pages and URLs
+
+| Page | URL |
+|---|---|
+| Weekly cleaning plans (Home, Business, Industrial, Custom memberships) | /weekly-cleaning-plans/ |
+| House cleaning | /house-cleaning-quezon-city/ |
+| Deep cleaning | /deep-cleaning-quezon-city/ |
+| Move-in / move-out cleaning | /move-out-cleaning-quezon-city/ |
+| Post-renovation cleaning | /post-renovation-cleaning-quezon-city/ |
+| After-party cleaning | /after-party-cleaning-quezon-city/ |
+| Airbnb cleaning | /airbnb-cleaning-quezon-city/ |
+| Rental turnover cleaning | /rental-turnover-cleaning-quezon-city/ |
+| Office, clinic and shop cleaning | /office-cleaning-quezon-city/ |
+| Sofa cleaning | /sofa-cleaning-quezon-city/ |
+| Pressure washing | /pressure-washing-quezon-city/ |
+| Car wash at home (and interior detailing) | /car-wash-at-home-quezon-city/ |
+| Property Care (vacant house care) | /property-care-quezon-city/ |
+| Grass cutting and vacant lot care | /grass-cutting-quezon-city/ |
+| Junk removal and garbage collection | /junk-removal-quezon-city/ |
+| Mattress cleaning, carpet cleaning (drafts, hidden) | /mattress-cleaning-quezon-city/, /carpet-cleaning-quezon-city/ |
+
+Every old URL (/house-cleaning/deep-cleaning/, /membership/ and so on) 301-redirects to its new page via `public/_redirects`.
 
 ## Images
 

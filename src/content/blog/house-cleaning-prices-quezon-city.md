@@ -4,7 +4,7 @@ description: "House cleaning, deep cleaning and move-out prices in Quezon City i
 h1: "How much does house cleaning cost in Quezon City in 2026?"
 date: 2026-11-01
 draft: true
-services: ["house-cleaning", "house-cleaning/deep-cleaning"]
+services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city"]
 ---
 <!-- Draft for Jaypee's review. Prices are FreshStart's published October 2026 rates. Before publishing:
      add 2-3 anonymised real quotes or jobs, and if you cite other companies' or apps' prices, link the page you took them from. -->
@@ -62,4 +62,4 @@ Two quotes with the same headline price can be very different jobs. Ask each com
 - Book on a weekday rather than a weekend or holiday.
 - If you own several rentals, ask about landlord rates: FreshStart gives 10% off every turnover for three or more a year.
 
-See every current rate on the [FreshStart prices page](/prices/), or read more about [house cleaning](/house-cleaning/) and [deep cleaning](/house-cleaning/deep-cleaning/).
+See every current rate on the [FreshStart prices page](/prices/) and [book online](/book/), or read more about [house cleaning](/house-cleaning-quezon-city/), [deep cleaning](/deep-cleaning-quezon-city/) and our [weekly cleaning plans](/weekly-cleaning-plans/).
