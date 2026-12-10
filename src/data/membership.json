@@ -1,5 +1,5 @@
 {
-  "_readme": "FreshStart Membership plans (source: 'FreshStart Subscription Model – Proposal', Nov 2026). Prices are per month, transport and supplies included in the six North QC areas. Edit prices here; /membership/ and the home page read this file.",
+  "_readme": "FreshStart Membership plans (source: 'FreshStart Subscription Model – Proposal', Nov 2026). Prices are per month, transport and supplies included in the six North QC areas. Edit prices here; /weekly-cleaning-plans/, the home page, the prices page and /book/ (src/lib/pricing.js) read this file.",
   "payAhead": [
     { "key": "m", "label": "Monthly", "months": 1, "discount": 0 },
     { "key": "6", "label": "6 months", "months": 6, "discount": 0.05, "note": "save 5%" },
@@ -11,7 +11,7 @@
       "id": "home",
       "name": "Home",
       "for": "Condos, apartments, townhouses and houses",
-      "image": "house-cleaning",
+      "image": "weekly-cleaning-plans",
       "sizeLabel": "Home size",
       "bands": ["Studio, up to 30 sqm", "1 bedroom, 31–45 sqm", "2 bedrooms or townhouse, 46–80 sqm", "House, 81–120 sqm", "Large house, 121–200 sqm"],
       "aboveBands": "Above 200 sqm, build a Custom plan.",
@@ -42,13 +42,13 @@
           "perks": ["Everything in Fresh", "A 30-minute rotating deep task every visit (range hood, grout, window tracks, baseboards)", "Full deep clean every 3 months, the first one in month 1", "2 add-ons a month included (inside fridge, oven, windows or laundry folding)", "1 weekend visit a month at no surcharge", "Same-day re-clean if reported by 12 noon", "2 rollover visits; pause up to 6 weeks a year"]
         }
       ],
-      "notIncluded": "Heavy build-up (needs a one-time deep clean first), post-renovation dust, work above 2 metres."
+      "notIncluded": "Heavy build-up (needs a one-time deep clean first), post-renovation dust, work above 2 meters."
     },
     {
       "id": "business",
       "name": "Business",
       "for": "Shops, clinics, offices, small restaurants and school wings up to 300 sqm",
-      "image": "commercial-cleaning",
+      "image": "office-cleaning-quezon-city",
       "sizeLabel": "Floor area",
       "bands": ["Small: shop, clinic or office, up to 60 sqm", "Medium: office or clinic, 61–150 sqm", "Large: office or school wing, 151–300 sqm"],
       "aboveBands": "Above 300 sqm, or more than 5 visits a week, build a Custom plan.",
@@ -80,7 +80,7 @@
         }
       ],
       "addOn": "Small shop or clinic up to 60 sqm? Ask about Business Lite: 1 visit a week, 1 cleaner × 2 h, ₱4,290 a month (3 months minimum). Clinics: sanitation add-on ₱2,000 a month (a monthly deep disinfection of every room).",
-      "notIncluded": "Medical waste, instruments, sterile areas, sharps, grease traps and hood ducts, work above 3 metres. Tissue, hand soap and garbage bags are supplied by you or billed at cost."
+      "notIncluded": "Medical waste, instruments, sterile areas, sharps, grease traps and hood ducts, work above 3 meters. Tissue, hand soap and garbage bags are supplied by you or billed at cost."
     },
     {
       "id": "industrial",
@@ -106,7 +106,7 @@
           "summary": "Weekly scrubbing plus a monthly heavy-duty task.",
           "term": "6 months minimum",
           "crew": ["2 × 3 h", "2 × 4.5 h", "3 × 5 h"],
-          "perks": ["Everything in Tidy, every week", "Monthly task: high-level dusting within 3 metres, floor degreasing, or wiping down switched-off machinery", "Same crew, fixed day"]
+          "perks": ["Everything in Tidy, every week", "Monthly task: high-level dusting within 3 meters, floor degreasing, or wiping down switched-off machinery", "Same crew, fixed day"]
         },
         {
           "name": "Spotless",
@@ -117,11 +117,11 @@
           "perks": ["Everything in Fresh, twice a week", "Quarterly pressure wash of the loading bay, driveway and outside walls", "Monthly inspection with checklist and photo report", "Named coordinator"]
         }
       ],
-      "notIncluded": "Hazardous waste, chemical spills, inside production machinery, confined spaces, roofs and gutters, work above 3 metres, food-plant sanitation."
+      "notIncluded": "Hazardous waste, chemical spills, inside production machinery, confined spaces, roofs and gutters, work above 3 meters, food-plant sanitation."
     }
   ],
   "custom": {
-    "rates": [["Home, standard cleaning", 490], ["Business, standard cleaning", 500], ["Deep or specialised cleaning (any property)", 560], ["Industrial heavy-duty, with machines (after a site survey)", 750]],
+    "rates": [["Home, standard cleaning", 490], ["Business, standard cleaning", 500], ["Deep or specialized cleaning (any property)", 560], ["Industrial heavy-duty, with machines (after a site survey)", 750]],
     "minimums": [["Home", 2500], ["Business", 8000], ["Industrial", 15000]],
     "volume": ["40–79 cleaner-hours a month: 5% off", "80 cleaner-hours a month and up: 8% off"],
     "rules": ["At least 2 visits a month and 2 cleaner-hours a visit", "Any weekday slot, 7 AM–9 PM; Saturday or Sunday +30%; regular holidays +100%", "1–3 cleaners, 2–6 hours a visit, confirmed after a walk-through or photos", "Add-ons at member prices (10% off)", "Fresh-level perks: same crew, 24-hour re-clean, 1 rollover visit", "Pay-ahead and volume discounts combined are capped at 12%"],
@@ -145,9 +145,10 @@
     ["Cleaning supplies", "Included", "Included", "Included"]
   ],
   "faqs": [
+    { "q": "Do I get a free deep clean?", "a": "Yes, on Home Tidy or Fresh when you commit to 3 months (or pay 6 or 12 months ahead). We do one free deep clean per home, for the same home size as your plan, in your first month. Home Spotless already includes a deep clean in month 1." },
     { "q": "How do I pay for a membership?", "a": "By GCash or bank transfer. Pay monthly by the 25th, or in two halves on the 15th and 30th (each half paid before the visits it covers). Your first payment is made before the first visit. Every payment gets a BIR-registered invoice; our cleaners never collect cash." },
     { "q": "Can I pay ahead for a discount?", "a": "Yes. Pay 6 months ahead and save 5%, or 12 months ahead and save 10%. Yearly payers keep their price for the whole term." },
-    { "q": "Is there a discount if my neighbours join?", "a": "Yes, the Kapitbahay rate: 8% off Home Tidy and 5% off Home Fresh when 2 or more homes on the same street or subdivision share a cleaning day. It replaces the pay-ahead discount." },
+    { "q": "Is there a discount if my neighbors join?", "a": "Yes, the Kapitbahay rate: 8% off Home Tidy and 5% off Home Fresh when 2 or more homes on the same street or subdivision share a cleaning day. It replaces the pay-ahead discount." },
     { "q": "Can I skip or move a visit?", "a": "Yes, free with 24 hours' notice. Later than that, or if we can't get in on arrival, there is a ₱300 fee and the visit counts as used." },
     { "q": "What happens to a missed visit?", "a": "Fresh members can roll over 1 visit and Spotless members 2 visits, to be used by the end of the next month. Tidy visits don't roll over." },
     { "q": "Can I pause my membership?", "a": "Yes, for travel or holidays: up to 2 weeks a year on Tidy, 4 weeks on Fresh and 6 weeks on Spotless. Paused weeks are credited to your next bill." },
@@ -155,7 +156,7 @@
     { "q": "Can I get a weekend visit?", "a": "Our regular hours are Monday to Friday, 7 AM to 9 PM. Weekend visits are by appointment at +30%. Home Spotless includes 1 weekend visit a month at no surcharge, and Business Spotless includes a Saturday visit swap." },
     { "q": "Can I upgrade or switch plans?", "a": "Upgrade any time, from your next visit; the difference for the rest of the month is billed pro rata. Downgrades and plan switches start on your next billing date." },
     { "q": "What does the price lock mean?", "a": "Members who pay 12 months ahead keep their monthly price for the whole 12 months. Other monthly members get 60 days' notice of any price change." },
-    { "q": "What isn't included?", "a": "Heavy build-up (we do a one-time deep clean first), post-renovation dust and work above 2 metres in homes; medical waste, sterile areas, grease traps and hood ducts in businesses; hazardous waste, chemical spills, confined spaces and inside production machinery on industrial sites." },
+    { "q": "What isn't included?", "a": "Heavy build-up (we do a one-time deep clean first), post-renovation dust and work above 2 meters in homes; medical waste, sterile areas, grease traps and hood ducts in businesses; hazardous waste, chemical spills, confined spaces and inside production machinery on industrial sites." },
     { "q": "Which areas do you cover?", "a": "Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches, Quezon City, with transport included. Elsewhere in Quezon City add ₱200 a visit." }
   ]
 }
