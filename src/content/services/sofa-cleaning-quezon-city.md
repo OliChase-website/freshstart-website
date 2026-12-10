@@ -11,7 +11,7 @@ priceFrom: "From ₱490"
 gbp: "Upholstery cleaning service; Sofa cleaning"
 serviceType: "Upholstery cleaning service"
 offerPrice: 490
-book: "other"
+book: "sofa"
 faqs: [{"q": "How long until I can use the sofa?", "a": "Usually 4 to 6 hours with a fan or open windows."}, {"q": "Is there a minimum charge?", "a": "₱1,290 for an upholstery-only visit. There is no minimum when you add sofa cleaning to a house cleaning."}, {"q": "Do you clean mattresses and carpets?", "a": "Coming soon. Our mattress and carpet equipment arrives shortly; message us and we'll let you know."}]
 related: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city", "move-out-cleaning-quezon-city"]
 draft: false
@@ -33,4 +33,4 @@ draft: false
 | L-shaped sofa (5–6 seats) | ₱2,190 |
 | Ottoman | ₱390 |
 
-Minimum ₱1,290 for an upholstery-only visit; no minimum when added to a [house cleaning](/house-cleaning-quezon-city/) or [deep clean](/deep-cleaning-quezon-city/). When you book online, choose "Something else" and list your sofas.
+Minimum ₱1,290 for an upholstery-only visit; no minimum when added to a [house cleaning](/house-cleaning-quezon-city/) or [deep clean](/deep-cleaning-quezon-city/). When you book online, list your sofas and we confirm a fixed price.

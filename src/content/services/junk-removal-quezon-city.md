@@ -11,7 +11,7 @@ priceFrom: "From ₱3,490 per load"
 gbp: "Junk removal service; Garbage collection service"
 serviceType: "Junk removal"
 offerPrice: 3490
-book: "other"
+book: "junk"
 faqs: [{"q": "What counts as a small load?", "a": "Up to 5 bulky items or 15 sacks."}, {"q": "Are disposal fees included?", "a": "No. Disposal fees are charged at cost, on top of the load price."}, {"q": "Do you collect garbage for subdivisions and villages?", "a": "Yes, weekly door-to-door collection for homeowners associations, quoted per village after a site visit."}]
 related: ["move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city", "after-party-cleaning-quezon-city"]
 draft: false
@@ -31,7 +31,7 @@ draft: false
 | Full truck | ₱8,990 |
 | Disposal fees | At cost |
 
-When you book online, choose "Something else" and add photos of the items.
+When you book online, describe the items and we confirm a fixed price before the job.
 
 ## Village and subdivision garbage collection
 

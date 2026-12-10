@@ -41,4 +41,4 @@ Thorough vacuum including under seats and the trunk; shampoo and extraction of f
 | SUV | ₱3,490 |
 | Van | ₱3,990 |
 
-[Book interior detailing online](/book/?service=other) (choose "Something else").
+[Book interior detailing online](/book/?service=interior).
