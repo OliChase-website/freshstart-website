@@ -288,7 +288,7 @@ function extrasBlock(env, b) {
 }
 // "Make it regular" plan offer for one-time home bookings (planUpsellApplies). source tags the links.
 const UPSELL_FINE = MEMBER_OFFER.finePrint;
-const upsellOffer = () => `Home plans from ${peso(HOME_PLAN_FROM)}/mo, the same crew on a fixed day. Commit to 3 months and your first deep clean is free.`;
+const upsellOffer = () => `Home plans from ${peso(HOME_PLAN_FROM)}/mo, a fixed day and the same crew when available. Commit to 3 months and your first deep clean is free.`;
 const upsellLede = () => `Keep it this clean every week or two. ${upsellOffer()}`;
 function upsellLinks(env, b, source) {
   const band = homeBandFor(b.d?.sqm);

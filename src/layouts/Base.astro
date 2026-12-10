@@ -253,5 +253,8 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
     });
     box?.querySelector('[data-a2hs-x]')?.addEventListener('click', () => { box.hidden = true; shown(); });
   </script>
+<script is:inline>
+(function(){try{var p=new URLSearchParams(location.search).get('source');if(p&&/^[\w-]{1,40}$/.test(p))sessionStorage.setItem('fs_source',p);var s=sessionStorage.getItem('fs_source');if(!s)return;document.querySelectorAll('a[href^="/book/"]').forEach(function(a){var u=new URL(a.getAttribute('href'),location.origin);if(!u.searchParams.has('source')){u.searchParams.set('source',s);a.setAttribute('href',u.pathname+u.search+u.hash);}});}catch(e){}})();
+</script>
 </body>
 </html>
