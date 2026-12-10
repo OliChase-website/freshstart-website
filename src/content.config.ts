@@ -4,13 +4,12 @@ import { z } from 'astro/zod';
 
 const faq = z.object({ q: z.string(), a: z.string() });
 
-// One Markdown file per website service page (primary = GBP category, secondary = GBP service).
+// One Markdown file per website service page. URLs are flat and keyword-led, e.g. "deep-cleaning-quezon-city".
 const services = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/services' }),
   schema: z.object({
-    url: z.string(),                       // path without slashes, e.g. "house-cleaning/deep-cleaning"
-    level: z.enum(['primary', 'secondary']),
-    parent: z.string().optional(),         // url of the primary page
+    url: z.string(),                       // path without slashes, e.g. "deep-cleaning-quezon-city"
+    level: z.enum(['primary', 'secondary']).default('primary'),
     title: z.string().max(60),             // <title> tag (GBP doc rule: under 60 characters)
     description: z.string().max(155),      // meta description (under 155)
     h1: z.string(),
@@ -24,7 +23,10 @@ const services = defineCollection({
     draft: z.boolean().default(false),     // true = not published (service not available yet)
     faqs: z.array(faq).default([]),
     related: z.array(z.string()).default([]),
-    breadcrumbParent: z.string().optional(), // interim breadcrumb parent while the real parent page is a draft
+    book: z.string(),                      // pricing.js SERVICES id for the "Book online" button: /book/?service=<book>
+    bookQuery: z.string().optional(),      // extra query string for the button, e.g. "tier=Fresh"
+    planBox: z.boolean().default(false),   // show the "Save with a plan" box (home cleaning pages)
+    gallery: z.array(z.string()).default([]), // extra image slots (src/data/images.json) shown after the copy
   }),
 });
 
@@ -32,7 +34,7 @@ const services = defineCollection({
 // page only once there are at least two real jobs (and ideally reviews) there, so they start as drafts.
 const job = z.object({
   title: z.string(),            // "Deep clean of a 2BR townhouse"
-  service: z.string(),          // service page url, e.g. "house-cleaning/deep-cleaning"
+  service: z.string(),          // service page url, e.g. "deep-cleaning-quezon-city"
   month: z.string(),            // "November 2026"
   summary: z.string(),          // 1-2 sentences: what was done, how long, what the client needed
   image: z.string().optional(), // optional image slot key in src/data/images.json

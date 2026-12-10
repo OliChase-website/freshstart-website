@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
 import biz from '../data/business.json';
-import CtaButtons from '../components/CtaButtons.astro';
-import { contact, isSet, sameAs } from '../lib/contact';
+import { contact, isSet, sameAs, messengerLink } from '../lib/contact';
 import { shareImage } from '../lib/images';
 
 interface Props {
@@ -11,9 +10,10 @@ interface Props {
   jsonLd?: object[];
   noindex?: boolean;
   ogSlot?: string;       // image slot to use for link previews (falls back to the site default)
-  ctaMessage?: string;   // pre-filled Messenger text for the sticky mobile bar
+  ctaMessage?: string;   // pre-filled Messenger text for the Chat sheet
+  flow?: boolean;        // focused flow (the booking form): no bottom tab bar, no install prompt
 }
-const { title, description, jsonLd = [], noindex = false, ogSlot, ctaMessage } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, ogSlot, ctaMessage, flow = false } = Astro.props;
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site).href;
 const og = await shareImage(site, ogSlot);
@@ -46,12 +46,34 @@ const localBusiness = {
 const schemas = isHome ? [localBusiness, ...jsonLd] : jsonLd;
 const ga4 = isSet(biz.ga4Id) ? biz.ga4Id : null;
 const gsc = isSet(biz.searchConsoleVerification) ? biz.searchConsoleVerification : null;
+const path = Astro.url.pathname;
+const messenger = messengerLink(ctaMessage);
+// The 15 live service pages (Services menu, Services sheet and footer).
+const services: [string, string][] = [
+  ['/house-cleaning-quezon-city/', 'House cleaning'],
+  ['/weekly-cleaning-plans/', 'Weekly cleaning plans'],
+  ['/deep-cleaning-quezon-city/', 'Deep cleaning'],
+  ['/move-out-cleaning-quezon-city/', 'Move-in and move-out cleaning'],
+  ['/post-renovation-cleaning-quezon-city/', 'Post-renovation cleaning'],
+  ['/after-party-cleaning-quezon-city/', 'After-party cleaning'],
+  ['/airbnb-cleaning-quezon-city/', 'Airbnb cleaning'],
+  ['/rental-turnover-cleaning-quezon-city/', 'Rental turnover cleaning'],
+  ['/office-cleaning-quezon-city/', 'Office and business cleaning'],
+  ['/sofa-cleaning-quezon-city/', 'Sofa cleaning'],
+  ['/pressure-washing-quezon-city/', 'Pressure washing'],
+  ['/car-wash-at-home-quezon-city/', 'Car wash at home'],
+  ['/property-care-quezon-city/', 'Property care'],
+  ['/grass-cutting-quezon-city/', 'Grass cutting'],
+  ['/junk-removal-quezon-city/', 'Junk removal'],
+];
+const tab = path === '/' ? 'home' : path.startsWith('/weekly-cleaning-plans') ? 'plans' : path.startsWith('/prices') ? 'prices' : path.startsWith('/book') ? 'book' : '';
+const cur = (t: string) => (tab === t ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang="en-PH">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
@@ -70,6 +92,13 @@ const gsc = isSet(biz.searchConsoleVerification) ? biz.searchConsoleVerification
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0E4F4A" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FreshStart" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" />
@@ -92,39 +121,137 @@ const gsc = isSet(biz.searchConsoleVerification) ? biz.searchConsoleVerification
     </>
   )}
 </head>
-<body>
+<body class={flow ? 'is-flow' : undefined}>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/">FreshStart<small>Cleaning Co.</small></a>
-      <nav class="nav" aria-label="Main">
-        <a href="/house-cleaning/">House cleaning</a>
-        <a href="/commercial-cleaning/">Business cleaning</a>
-        <a href="/property-care/">Property Care</a>
-        <a href="/membership/">Membership</a>
-        <a href="/prices/">Prices</a>
-        <a class="nav-book" href="/book/">Book a clean</a>
+    <div class="wrap hdr">
+      <a class="logo" href="/" aria-label="FreshStart Cleaning Co. home"><img src="/favicon.svg" width="28" height="28" alt="" />FreshStart<small>Cleaning Co.</small></a>
+      <nav class="nav-desk" aria-label="Main">
+        <details class="svc-menu">
+          <summary>Services</summary>
+          <ul class="svc-pop">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </details>
+        <a href="/weekly-cleaning-plans/" aria-current={cur('plans')}>Plans</a>
+        <a href="/prices/" aria-current={cur('prices')}>Prices</a>
+        <a href="/about/">About</a>
+        {messenger && <a class="nav-q" href={messenger} data-track="click_messenger">Questions?</a>}
+        <a class="btn btn-primary nav-book" href="/book/" data-track="click_book">Book online</a>
       </nav>
+      {flow
+        ? <a class="hdr-btn" href={contact.phone ? `tel:${contact.phone}` : '/'} data-track="click_call">Help</a>
+        : <button type="button" class="hdr-btn" data-sheet="svc-sheet" aria-haspopup="dialog">Services</button>}
     </div>
   </header>
-  <main>
+  <main id="main">
     <slot />
   </main>
   <footer class="site-footer">
-    <div class="wrap">
-      <p><strong>{biz.name}</strong> · {biz.tagline}</p>
-      <p>Serving {biz.areas.join(', ')}, {biz.city}. {biz.hours}.</p>
-      <p>
-        {contact.phone && <><a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? contact.phone}</a> · </>}
-        {contact.viber && <><a href={contact.viber} data-track="click_viber">Viber</a> · </>}
-        {contact.messenger && <><a href={contact.messenger} data-track="click_messenger">Messenger</a> · </>}
-        <a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a>
-        {isSet(biz.facebook) && <> · <a href={biz.facebook} rel="noopener">Facebook</a></>}
-      </p>
-      <p><a href="/membership/">Membership plans</a> · <a href="/prices/">Prices</a> · <a href="/about/">About and trust</a> · <a href="/blog/">Guides</a> · <a href="/book/">Book a clean</a> · <a href="/privacy/">Privacy</a></p>
+    <div class="wrap foot">
+      <div>
+        <p><strong>{biz.name}</strong> · {biz.tagline}</p>
+        <p>Serving {biz.areas.join(', ')}, {biz.city}. {biz.hours}.</p>
+        <p><a class="btn btn-primary" href="/book/" data-track="click_book">Book online</a></p>
+        <p>
+          {contact.phone && <><a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? contact.phone}</a> · </>}
+          {contact.viber && <><a href={contact.viber} data-track="click_viber">Viber</a> · </>}
+          {contact.messenger && <><a href={contact.messenger} data-track="click_messenger">Messenger</a> · </>}
+          <a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a>
+          {isSet(biz.facebook) && <> · <a href={biz.facebook} rel="noopener">Facebook</a></>}
+        </p>
+        <p><a href="/weekly-cleaning-plans/">Plans</a> · <a href="/prices/">Prices</a> · <a href="/about/">About</a> · <a href="/blog/">Guides</a> · <a href="/book/">Book online</a> · <a href="/privacy/">Privacy</a></p>
+      </div>
+      <nav aria-label="Services">
+        <p><strong>Services</strong></p>
+        <ul class="foot-svc">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
     </div>
   </footer>
-  <div class="sticky-cta">
-    <CtaButtons message={ctaMessage} compact />
-  </div>
+
+  {!flow && (
+    <nav class="tabbar" aria-label="App">
+      <a href="/" aria-current={cur('home')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>Home</span></a>
+      <a href="/weekly-cleaning-plans/" aria-current={cur('plans')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="m9 14.5 2 2 4-4"/></svg><span>Plans</span></a>
+      <a href="/book/" class="tab-book" aria-current={cur('book')} data-track="click_book"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>Book</span></a>
+      <a href="/prices/" aria-current={cur('prices')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.6"/></svg><span>Prices</span></a>
+      <button type="button" data-sheet="chat-sheet" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"/></svg><span>Chat</span></button>
+    </nav>
+  )}
+
+  <dialog class="sheet" id="chat-sheet" aria-labelledby="chat-h">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <p class="sheet-h" id="chat-h">Questions? Message us</p>
+    <div class="sheet-links">
+      {messenger && <a href={messenger} data-track="click_messenger">Messenger</a>}
+      {contact.viber && <a href={contact.viber} data-track="click_viber">Viber</a>}
+      {contact.phone && <a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? ''}</a>}
+    </div>
+    <a class="btn btn-primary sheet-book" href="/book/" data-track="click_book">Book online</a>
+    <form method="dialog"><button class="sheet-close">Close</button></form>
+  </dialog>
+  <dialog class="sheet" id="svc-sheet" aria-labelledby="svc-h">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <p class="sheet-h" id="svc-h">Services</p>
+    <ul class="sheet-list">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+    <form method="dialog"><button class="sheet-close">Close</button></form>
+  </dialog>
+
+  {!flow && (
+    <div class="a2hs" data-a2hs hidden role="dialog" aria-label="Install FreshStart">
+      <img src="/icons/icon-192.png" width="40" height="40" alt="" />
+      <p data-a2hs-text>Add FreshStart to your home screen</p>
+      <button type="button" class="a2hs-add" data-a2hs-add>Add</button>
+      <button type="button" class="a2hs-x" data-a2hs-x aria-label="Dismiss">×</button>
+    </div>
+  )}
+
+  <script>
+    // Bottom sheets (Chat, Services): native <dialog>, closed by the Close button, Escape or a tap outside.
+    document.querySelectorAll<HTMLElement>('[data-sheet]').forEach((b) => b.addEventListener('click', () => {
+      (document.getElementById(b.dataset.sheet!) as HTMLDialogElement | null)?.showModal();
+    }));
+    document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+    // Close the desktop Services menu on outside click.
+    document.addEventListener('click', (e) => {
+      const m = document.querySelector<HTMLDetailsElement>('.svc-menu');
+      if (m?.open && !m.contains(e.target as Node)) m.open = false;
+    });
+
+    // Installable app: service worker for fast repeat visits.
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+
+    // "Add to home screen" prompt: at most once per visitor, never on the booking form,
+    // only from the second page view, and never when already installed.
+    const box = document.querySelector<HTMLElement>('[data-a2hs]');
+    const KEY = 'fs-a2hs';
+    const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
+    let views = 0;
+    try { views = Number(localStorage.getItem('fs-views') || 0) + 1; localStorage.setItem('fs-views', String(views)); } catch {}
+    const allowed = () => { try { return !!box && !standalone && !localStorage.getItem(KEY) && views >= 2 && !location.pathname.startsWith('/book'); } catch { return false; } };
+    const shown = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
+    let deferred: any = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferred = e;
+      if (!allowed()) return;
+      box!.hidden = false; shown();
+    });
+    const ua = navigator.userAgent;
+    const iosSafari = /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram/.test(ua);
+    if (iosSafari && allowed()) {
+      setTimeout(() => {
+        if (!allowed()) return;
+        box!.querySelector('[data-a2hs-text]')!.textContent = 'Install: tap Share, then “Add to Home Screen”';
+        (box!.querySelector('[data-a2hs-add]') as HTMLElement).hidden = true;
+        box!.hidden = false; shown();
+      }, 4000);
+    }
+    box?.querySelector('[data-a2hs-add]')?.addEventListener('click', async () => {
+      box.hidden = true;
+      if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch {} deferred = null; }
+    });
+    box?.querySelector('[data-a2hs-x]')?.addEventListener('click', () => { box.hidden = true; shown(); });
+  </script>
 </body>
 </html>

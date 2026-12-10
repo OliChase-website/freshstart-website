@@ -35,7 +35,7 @@ export const CAR_CALLOUT = 300;
 export const AIRBNB = { studio: ['Studio', 990], '1br': ['1 bedroom', 1290], '2br': ['2 bedrooms', 1690], '3br': ['3 bedrooms or house', 2190] };
 export const VHC = { basic: ['Basic, 2 visits a month', 1990], weekly: ['Weekly, 4 visits a month', 3790], plus: ['Plus: weekly visits + 1 standard clean (up to 80 sqm) + yard sweep', 5990] };
 
-// Service catalogue. kind decides which questions the form asks and how the price is built.
+// Service catalog. kind decides which questions the form asks and how the price is built.
 export const SERVICES = {
   standard: { group: 'Home cleaning', label: 'Standard home clean', kind: 'sqm', rate: 35, min: 1490, addons: true, car: true },
   deep: { group: 'Home cleaning', label: 'Deep clean', kind: 'sqm', rate: 60, min: 3490, addons: true, car: true },
@@ -58,8 +58,39 @@ export const SERVICES = {
   lotcut: { group: 'Property Care', label: 'Vacant lot grass cutting (one visit)', kind: 'lotcut', outdoor: true },
   lotclear: { group: 'Property Care', label: 'Overgrown lot: first clearing', kind: 'sqm', rate: 25, min: 2990, outdoor: true, note: 'Hauling the cut debris away is quoted per trip.' },
   lotplan: { group: 'Property Care', label: 'Lot Care Plan (monthly)', kind: 'lotplan', monthly: true, outdoor: true },
+  sofa: { group: 'Sofa and upholstery', label: 'Sofa and upholstery cleaning', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
+  interior: { group: 'Car care at home', label: 'Car interior detailing', kind: 'quote', outdoor: true, note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
+  junk: { group: 'Junk removal', label: 'Junk removal and garbage collection', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
 };
+
+// Member offer: a free one-time deep clean for Home Tidy or Fresh members who commit to
+// 3 months (or pay 6 or 12 months ahead). Spotless already includes a deep clean in month 1.
+export const MEMBER_OFFER = {
+  label: 'Free deep clean (3-month commitment)',
+  plan: 'home',
+  tiers: ['Tidy', 'Fresh'],
+  minMonths: 3,
+  finePrint: 'Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.',
+};
+export const SPOTLESS_DEEP_NOTE = 'Deep clean included in month 1.';
+const deepPrice = (sqm) => { const d = SERVICES.deep; const raw = d.rate * sqm; return raw <= d.min ? d.min : r90(raw); };
+// What the free deep clean would normally cost for a home size band, at the one-time deep clean rate.
+// Returns [low, high] from the smallest and largest sqm in the band label.
+export function deepCleanWorth(bandLabel) {
+  const nums = String(bandLabel || '').replace(/,/g, '').match(/\d+(?=\s*(?:–|-|sqm))/g)?.map(Number) || [];
+  if (!nums.length) return null;
+  const lo = nums.length > 1 ? Math.min(...nums) : 1;
+  return [deepPrice(lo), deepPrice(Math.max(...nums))];
+}
+export const worthText = (w) => !w ? '' : w[0] === w[1] ? `worth ${peso(w[1])}` : `worth ${peso(w[0])}–${peso(w[1])}`;
+// True when the member offer applies to a membership request.
+export function offerApplies(b = {}) {
+  const s = SERVICES[b.service];
+  if (!s || s.kind !== 'membership' || s.plan !== MEMBER_OFFER.plan || !MEMBER_OFFER.tiers.includes(b.tier)) return false;
+  const term = PAY_AHEAD.find((p) => p.key === b.term) || PAY_AHEAD[0];
+  return term.months >= MEMBER_OFFER.minMonths || !!b.commit3;
+}
 
 export function membershipPlan(id) {
   return membership.plans.find((p) => p.id === id);
@@ -183,6 +214,12 @@ export function quote(b = {}) {
         out.lines.push({ label: `Pay-ahead discount (${Math.round(term.discount * 100)}%)`, amount: -disc });
         base = full - disc;
       }
+      if (offerApplies(b)) {
+        const worth = deepCleanWorth(plan.bands[band]);
+        out.lines.push({ label: MEMBER_OFFER.label, amount: 0, worth });
+        out.memberOffer = { label: MEMBER_OFFER.label, worth };
+        if (term.months < MEMBER_OFFER.minMonths) out.notes.push('3-month minimum, billed monthly.');
+      } else if (plan.id === 'home' && tier.name === 'Spotless') out.notes.push(SPOTLESS_DEEP_NOTE);
       break;
     }
   }

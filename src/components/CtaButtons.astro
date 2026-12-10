@@ -1,25 +1,36 @@
 ---
-// Booking buttons used in heroes, the closing band and the sticky mobile bar.
-// Each button only appears once its contact detail is filled in src/data/business.json.
+// Calls to action: one primary "Book online" button (deep-links into /book/) and a small
+// secondary "Questions? Message us" line (Messenger / Viber). Booking online is always the main action.
+// Contact links only appear once they are filled in src/data/business.json.
 // data-track names are sent to Google Analytics as click events (see Base.astro).
 import { contact, messengerLink } from '../lib/contact';
 
 interface Props {
-  message?: string;      // pre-filled Messenger text, e.g. "Hi FreshStart! I'd like a quote for deep cleaning."
-  quote?: boolean;       // show the "Get a quote" button that opens /book/
-  callLabel?: boolean;   // show the number on the Call button
-  dark?: boolean;        // darker secondary buttons for use on the green hero
-  compact?: boolean;     // short labels for the sticky mobile bar
-  online?: boolean;      // lead with the "Book online" button (/book/); off on the booking page itself
+  service?: string;      // pricing.js SERVICES id, e.g. "deep", "membership_home", "office_visit"
+  tier?: 'Tidy' | 'Fresh' | 'Spotless';
+  band?: number;         // home size / floor area band index for memberships
+  label?: string;        // button text (default "Book online")
+  message?: string;      // pre-filled Messenger text for the secondary link
+  dark?: boolean;        // on a teal background (hero, band)
+  questions?: boolean;   // show the "Questions? Message us" line (default true)
+  online?: boolean;      // false on the booking page itself: show only the questions line
+  // Older props, still accepted so existing pages keep building:
+  quote?: boolean; callLabel?: boolean; compact?: boolean;
 }
-const { message, quote = false, callLabel = false, dark = false, compact = false, online = true } = Astro.props;
+const { service, tier, band, label = 'Book online', message, dark = false, questions = true, online = true } = Astro.props;
+const q = new URLSearchParams();
+if (service) q.set('service', service);
+if (tier) q.set('tier', tier);
+if (band !== undefined && band !== null) q.set('band', String(band));
+const href = `/book/${q.size ? `?${q}` : ''}`;
 const m = messengerLink(message);
-const secondaryStyle = dark ? 'background:#0A3834' : undefined;
 ---
-{online && <a class="btn btn-primary" href="/book/" data-track="click_book">{compact ? 'Book online' : 'Book and pay online'}</a>}
-{m
-  ? <a class={online ? 'btn btn-secondary' : 'btn btn-primary'} href={m} style={online ? secondaryStyle : undefined} data-track="click_messenger">{compact ? 'Messenger' : online ? 'Messenger' : 'Book on Messenger'}</a>
-  : !online && <a class="btn btn-primary" href="/book/" data-track="click_book">Book a clean</a>}
-{contact.viber && <a class="btn btn-secondary" href={contact.viber} style={secondaryStyle} data-track="click_viber">{compact ? 'Viber' : 'Viber us'}</a>}
-{contact.phone && <a class="btn btn-secondary" href={`tel:${contact.phone}`} style={secondaryStyle} data-track="click_call">{callLabel && contact.phoneDisplay ? `Call ${contact.phoneDisplay}` : 'Call'}</a>}
-{quote && m && <a class="btn btn-secondary" href="/book/" style={secondaryStyle} data-track="click_quote">Get a quote</a>}
+{online && <a class="btn btn-primary" href={href} data-track="click_book">{label}</a>}
+{questions && (m || contact.viber) && (
+  <span class="cta-q" style={dark ? 'color:var(--mint)' : 'color:var(--ink-muted)'}>
+    Questions? Message us on{' '}
+    {m && <a href={m} data-track="click_messenger">Messenger</a>}
+    {m && contact.viber && ' or '}
+    {contact.viber && <a href={contact.viber} data-track="click_viber">Viber</a>}
+  </span>
+)}

@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
     <div data-loading><p>Loading your booking…</p></div>
     <div data-error hidden><h1>Booking not found</h1><p>Please open the link from your booking email, or message us on Viber at 0927 937 3886.</p></div>
     <div data-view hidden>
+      <div class="booked" data-booked hidden><b>Booked!</b> We emailed your booking details.</div>
       <p class="muted">Booking number</p>
       <h1 data-ref></h1>
       <p><span class="pill" data-status></span></p>
@@ -28,11 +29,67 @@ import Base from '../layouts/Base.astro';
         </form>
       </div>
 
+      <section class="card extras" id="details" data-extras hidden>
+        <h2 data-extras-title>Add access details and instructions <small>(2 minutes)</small></h2>
+        <p class="muted" data-extras-lede>Optional. Helps our crew arrive ready: how to get in, parking, pets and what to focus on.</p>
+        <p class="saved" data-extras-saved hidden>Saved. Thank you!</p>
+        <button type="button" class="btn btn-primary" data-extras-open>Add details</button>
+        <form data-extrasform hidden>
+          <fieldset>
+            <legend>Getting in</legend>
+            <label>Will someone be there?
+              <select name="someoneHome"><option value="">Choose</option><option>Yes, the contact person</option><option>Yes, someone else (details below)</option><option>No, the property will be empty</option></select>
+            </label>
+            <div class="grid2">
+              <label>On-site contact name <input name="onsiteName" maxlength="200"></label>
+              <label>On-site contact mobile <input name="onsiteMobile" type="tel" inputmode="tel" maxlength="20"></label>
+            </div>
+            <label>How will our crew get in?
+              <select name="access"><option value="">Choose</option><option>Someone will open the door</option><option>Guard or reception will let us in (we'll show your booking number)</option><option>Key with a neighbor, caretaker or property manager</option><option>Key or lockbox (we'll get the code on the job day)</option><option>Other</option></select>
+            </label>
+            <label>Access details <textarea name="accessOther" rows="2" maxlength="1000" placeholder="e.g. Tell the guard at Gate 2 you're for Unit 5B."></textarea></label>
+            <p class="hint warn">Don't type gate codes, lockbox PINs or alarm codes here. We ask for them on the job day.</p>
+            <label>Nearest landmark <input name="landmark" maxlength="200"></label>
+            <label>Building or subdivision rules <input name="buildingRules" maxlength="1000" placeholder="e.g. Work permit from admin, gate pass, ID at the guard house"></label>
+            <label>Parking <select name="parking"><option value="">Choose</option><option>Free parking at or near the property</option><option>Street parking only</option><option>No parking nearby</option></select></label>
+            <label data-x-outdoor hidden>Water and power for our equipment
+              <select name="utilities"><option value="">Choose</option><option>Outdoor tap and outlet available</option><option>Indoor only (we'll run a hose)</option><option>Not sure</option></select>
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>The property</legend>
+            <label>Property type
+              <select name="propertyType"><option value="">Choose</option><option>House</option><option>Townhouse</option><option>Condo unit</option><option>Apartment</option><option>Office</option><option>Shop or restaurant</option><option>Clinic</option><option>Other</option></select>
+            </label>
+            <div class="grid3">
+              <label>Floors <select name="floors"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4 or more</option></select></label>
+              <label>Bedrooms <input name="bedrooms" type="number" min="0" max="20" inputmode="numeric"></label>
+              <label>Bathrooms <input name="bathrooms" type="number" min="0" max="20" inputmode="numeric"></label>
+            </div>
+            <label>Condition
+              <select name="condition"><option value="">Choose</option><option>Regularly cleaned</option><option>Needs a good clean</option><option>Heavy dust, grease or mold</option></select>
+            </label>
+            <label>Pets <input name="pets" maxlength="200" placeholder="e.g. 2 friendly dogs, will be in the cage"></label>
+            <label data-x-business hidden>Company or business name <input name="company" maxlength="200"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Instructions</legend>
+            <label>Rooms or areas to focus on <textarea name="focus" rows="2" maxlength="1000"></textarea></label>
+            <label>Anything we should not touch or move? <textarea name="avoid" rows="2" maxlength="1000"></textarea></label>
+            <label>Other instructions <textarea name="instructions" rows="3" maxlength="1000" placeholder="Allergies, products to use or avoid, where to leave the garbage..."></textarea></label>
+            <label>How did you hear about us? <select name="heardFrom"><option value="">Choose</option><option>Facebook</option><option>Messenger</option><option>Google</option><option>Friend or neighbor</option><option>Flyer</option><option>Other</option></select></label>
+          </fieldset>
+          <p class="err" data-extraserr hidden></p>
+          <button class="btn btn-primary">Save details</button>
+        </form>
+      </section>
+
       <div class="card">
         <h2>Booking details</h2>
         <dl>
           <dt>Service</dt><dd data-service></dd>
-          <dt>Date and time</dt><dd data-when></dd>
+          <dt data-when-label>Date and time</dt><dd data-when></dd>
+          <dt data-offer-dt hidden>Member offer</dt><dd data-offer hidden></dd>
           <dt>Contact</dt><dd data-name></dd>
           <dt>Area</dt><dd data-area></dd>
         </dl>
@@ -43,16 +100,30 @@ import Base from '../layouts/Base.astro';
     </div>
   </div>
 </Base>
-<style>
+<style is:global>
 .bkv{max-width:720px}
 .bkv .card{background:#fff;border-radius:var(--r-md);padding:20px;margin:16px 0;box-shadow:0 0 0 1px var(--line)}
 .bkv h1{margin:0}
+.bkv .card h2{margin-top:0}
 .bkv .pill{display:inline-block;background:var(--lagoon-soft);border-radius:99px;padding:4px 14px;font-weight:700}
 .bkv .paybox{background:var(--lagoon-soft);border-radius:var(--r-sm);padding:12px 16px;margin:10px 0}
 .bkv .paybox p{margin:0}
 .bkv .big{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:.02em}
 .bkv label{display:block;font-weight:600;margin:0 0 12px}
-.bkv input,.bkv select{display:block;width:100%;margin-top:4px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);min-height:44px}
+.bkv input,.bkv select,.bkv textarea{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-height:48px;background:#fff}
+.bkv .booked{background:var(--mint);border-radius:var(--r-md);padding:14px 18px;margin:16px 0 0}
+.bkv .extras{box-shadow:0 0 0 2px var(--apricot)}
+.bkv .extras h2 small{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--ink-muted)}
+.bkv .extras fieldset{border:0;padding:0;margin:0 0 12px}
+.bkv .extras legend{font-weight:800;font-family:var(--display);font-size:1.1rem;margin:8px 0}
+.bkv .grid2,.bkv .grid3{display:grid;gap:0 12px}
+@media(min-width:600px){.bkv .grid2{grid-template-columns:1fr 1fr}}
+.bkv .grid3{grid-template-columns:repeat(3,1fr)}
+.bkv .hint{font-size:14px;color:var(--ink-muted);margin:-6px 0 12px}.bkv .hint.warn{color:var(--apricot-ink)}
+.bkv .saved{color:var(--lagoon);font-weight:700}
+.bkv .btn{border:0;cursor:pointer;font:inherit;font-weight:700;width:100%}
+@media(min-width:600px){.bkv .btn{width:auto}}
+.bkv td small{display:block;color:var(--apricot-ink)}
 .bkv dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px}
 .bkv dd{margin:0}
 .bkv table{font-size:15px;margin-top:12px}
@@ -75,7 +146,11 @@ function render(b) {
   set('[data-ref]', b.ref); set('[data-status]', b.statusLabel);
   set('[data-service]', b.service); set('[data-when]', `${fmtDate(b.date)}${b.time ? `, ${fmtTime(b.time)}` : ''}`);
   set('[data-name]', b.name); set('[data-area]', b.barangay);
-  $('[data-lines]').innerHTML = (b.lines || []).map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}</td><td>${peso(l.amount)}</td></tr>`).join('') + (b.total ? `<tr><td><b>Total</b></td><td><b>${peso(b.total)}</b></td></tr>` : '');
+  set('[data-when-label]', b.monthly ? 'First visit' : 'Date and time');
+  $('[data-offer-dt]').hidden = $('[data-offer]').hidden = !b.memberOffer;
+  if (b.memberOffer) set('[data-offer]', `${b.memberOffer.label}, done in your first month`);
+  renderExtras(b);
+  $('[data-lines]').innerHTML = (b.lines || []).map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}${l.worth ? `<small>Normally ${l.worth[0] === l.worth[1] ? peso(l.worth[1]) : `${peso(l.worth[0])}–${peso(l.worth[1])}`}</small>` : ''}</td><td>${peso(l.amount)}</td></tr>`).join('') + (b.total ? `<tr><td><b>Total</b></td><td><b>${peso(b.total)}</b></td></tr>` : '');
   set('[data-paid]', b.paid ? `Paid: ${peso(b.paid)}${b.balance ? ` · Balance due on the day: ${peso(b.balance)}` : ' · Paid in full'}` : '');
   const next = {
     awaiting_payment: 'Thanks! Your date is held for 24 hours. Pay using the details below, then enter your reference number. We email your confirmation once we have checked the payment.',
@@ -97,11 +172,45 @@ function render(b) {
   }
 }
 
+const xf = $('[data-extrasform]');
+function renderExtras(b) {
+  const open = !['cancelled', 'completed'].includes(b.status);
+  $('[data-extras]').hidden = !open;
+  if (!open) return;
+  for (const [k, v] of Object.entries(b.extras || {})) { const el = xf.elements[k]; if (el && !(el === document.activeElement)) el.value = v; }
+  $('[data-x-outdoor]').hidden = !b.outdoor;
+  $('[data-x-business]').hidden = !b.business;
+  const done = !!b.extrasAt;
+  set('[data-extras-title]', done ? 'Access details and instructions' : '');
+  if (!done) $('[data-extras-title]').innerHTML = 'Add access details and instructions <small>(2 minutes)</small>';
+  $('[data-extras-lede]').hidden = done;
+  $('[data-extras-saved]').hidden = !done;
+  $('[data-extras-open]').textContent = done ? 'Edit details' : 'Add details';
+}
+$('[data-extras-open]').addEventListener('click', () => { xf.hidden = false; $('[data-extras-open]').hidden = true; xf.elements.someoneHome.focus(); });
+xf.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('[data-extraserr]'); err.hidden = true;
+  const body = Object.fromEntries(new FormData(xf)); body.t = t;
+  const btn = xf.querySelector('button:not([type=button])'); btn.disabled = true;
+  try {
+    const res = await fetch(`/api/bookings/${encodeURIComponent(ref)}/details`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
+    xf.hidden = true; $('[data-extras-open]').hidden = false;
+    render(out);
+    $('[data-extras]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (ex) { err.textContent = ex.message; err.hidden = false; }
+  btn.disabled = false;
+});
+
 async function load() {
   if (!ref || !t) throw new Error();
   const res = await fetch(`/api/bookings/${encodeURIComponent(ref)}?t=${encodeURIComponent(t)}`);
   if (!res.ok) throw new Error();
   render(await res.json());
+  if (p.get('new')) { $('[data-booked]').hidden = false; history.replaceState(null, '', location.href.replace(/&new=1/, '')); }
+  if (location.hash === '#details' && !$('[data-extras]').hidden) { $('[data-extras-open]').click(); $('[data-extras]').scrollIntoView(); }
 }
 load().catch(() => { $('[data-loading]').hidden = true; $('[data-error]').hidden = false; });
 

@@ -1,47 +1,72 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import BookCta from '../components/BookCta.astro';
 import biz from '../data/business.json';
-const all = await getCollection('services', ({ data }) => !data.draft);
-const primaries = all.filter((s) => s.data.level === 'primary').sort((a, b) => a.data.order - b.data.order);
-const orphans = all.filter((s) => s.data.level === 'secondary' && !primaries.some((p) => p.data.url === s.data.parent));
+import m from '../data/membership.json';
+const all = (await getCollection('services', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const homeServices = all.filter((s) => s.data.planBox);
+const otherServices = all.filter((s) => !s.data.planBox);
+const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
+const priced = m.plans.filter((p: any) => !p.survey);
+const fromOf = (t: any) => Math.min(...t.prices.map((x: any) => x[0]));
+const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${s.data.bookQuery}` : ''}`;
 ---
-<Base title={`Cleaning Service Rates, Quezon City (${biz.pricesUpdated.replace(/^(\w{3})\w*/, '$1')}) | FreshStart`} description="Rates in Fairview, Lagro and Novaliches, QC: house, deep, move-out, Airbnb and business cleaning, pressure washing, car care and Property Care.">
-  <section class="hero"><div class="wrap"><h1>Cleaning service rates in Quezon City</h1><p>Clear prices for Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches, updated {biz.pricesUpdated}. Cleaning is priced per square metre of indoor floor area, counting every floor. {biz.transportNote}</p></div></section>
+<Base title={`Cleaning Prices in Quezon City (${biz.pricesUpdated.replace(/^(\w{3})\w*/, '$1')}) | FreshStart`} description="Cleaning prices in Fairview, Lagro and Novaliches, QC: weekly plans first, then house, deep, move-out, Airbnb and office cleaning and more.">
+  <section class="hero"><div class="wrap">
+    <h1>Cleaning prices in Quezon City</h1>
+    <p>Fixed prices, updated {biz.pricesUpdated}. One-time cleaning is priced per sqm of indoor floor area, every floor counted. {biz.transportNote}</p>
+    <BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." light />
+  </div></section>
   <div class="wrap">
-    <div class="callout"><p><strong>Want regular cleaning?</strong> Our <a href="/membership/">membership plans</a> (Tidy, Fresh and Spotless) give you a fixed cleaning day and one monthly price, for homes from ₱1,990 and businesses from ₱4,290 a month. Pay 6 months ahead to save 5%, or 12 months to save 10%.</p></div>
-    {primaries.map((p) => (
-      <section>
-        <h2><a href={`/${p.data.url}/`}>{p.data.menuLabel ?? p.data.h1}</a></h2>
-        <div class="table-box"><table>
-          <tr><th>Service</th><th>Price</th></tr>
-          <tr><td><a href={`/${p.data.url}/`}>{p.data.menuLabel ?? p.data.h1}</a></td><td class="p">{p.data.priceFrom}</td></tr>
-          {all.filter((c) => c.data.parent === p.data.url).sort((a, b) => a.data.order - b.data.order).map((c) => (
-            <tr><td><a href={`/${c.data.url}/`}>{c.data.menuLabel ?? c.data.h1}</a></td><td class="p">{c.data.priceFrom}</td></tr>
-          ))}
-        </table></div>
-      </section>
+    <h2>Weekly cleaning plan prices</h2>
+    <p>Monthly price, supplies and transport included. <a href="/weekly-cleaning-plans/">See every plan and home size</a>.</p>
+    {priced.map((p: any) => (
+      <div class="table-box"><table>
+        <tr><th>{p.name} plan</th><th>Visits</th><th>From</th><th></th></tr>
+        {p.tiers.map((t: any) => (
+          <tr>
+            <td>{p.name} {t.name}{t.popular && <strong> · most popular</strong>}</td>
+            <td>{t.visits}</td>
+            <td class="p">{peso(fromOf(t))}/mo</td>
+            <td><a href={`/book/?service=membership_${p.id}&tier=${t.name}`} data-track="click_book">Book online</a></td>
+          </tr>
+        ))}
+      </table></div>
     ))}
-    {orphans.length > 0 && (
-      <section>
-        <h2>For landlords, owners and hosts</h2>
-        <div class="table-box"><table>
-          <tr><th>Service</th><th>Price</th></tr>
-          {orphans.map((c) => (<tr><td><a href={`/${c.data.url}/`}>{c.data.menuLabel ?? c.data.h1}</a></td><td class="p">{c.data.priceFrom}</td></tr>))}
-        </table></div>
-      </section>
-    )}
+    <div class="callout">
+      <p><strong>Free deep clean when you commit to 3 months.</strong></p>
+      <p class="muted" style="margin-top:6px">Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.</p>
+    </div>
+    <p class="muted">Pay 6 months ahead to save 5%, or 12 months to save 10%. Industrial sites and Custom plans: <a href="/weekly-cleaning-plans/#industrial">see the plans page</a>.</p>
+
+    <h2>One-time home cleaning prices</h2>
+    <div class="table-box"><table>
+      <tr><th>Service</th><th>Price</th><th></th></tr>
+      {homeServices.map((s) => (
+        <tr><td><a href={`/${s.data.url}/`}>{s.data.menuLabel ?? s.data.h1}</a></td><td class="p">{s.data.priceFrom}</td><td><a href={book(s)} data-track="click_book">Book online</a></td></tr>
+      ))}
+    </table></div>
+
+    <h2>Business, property and outdoor prices</h2>
+    <div class="table-box"><table>
+      <tr><th>Service</th><th>Price</th><th></th></tr>
+      {otherServices.map((s) => (
+        <tr><td><a href={`/${s.data.url}/`}>{s.data.menuLabel ?? s.data.h1}</a></td><td class="p">{s.data.priceFrom}</td><td><a href={book(s)} data-track="click_book">Book online</a></td></tr>
+      ))}
+    </table></div>
+
     <h2>Surcharges and discounts</h2>
     <ul>
       <li>Weekends (Saturday and Sunday) and special non-working days +30%, by appointment; regular holidays +100%; work after 10 PM +15%; same-day booking +₱300.</li>
       <li>Elsewhere in Quezon City +₱200 for transport.</li>
-      <li>Landlord Plan: 10% off every turnover for 3+ turnovers a year. Memberships: pay 6 months ahead 5% off, 12 months ahead 10% off.</li>
+      <li>Landlord Plan: 10% off every turnover for 3+ turnovers a year. Plans: pay 6 months ahead 5% off, 12 months ahead 10% off.</li>
       <li>One discount per booking. Every payment gets an official invoice; our cleaners never collect cash.</li>
     </ul>
     <h2>Payment and cancellation</h2>
     <ul>
-      <li>Pay by GCash or bank transfer to FreshStart Cleaning Co.</li>
-      <li>A 50% deposit locks the date for jobs ₱3,000 and up, and for first-time move-out or post-renovation jobs. Smaller jobs pay in full on completion.</li>
+      <li>Book online and pay by GCash or bank transfer to FreshStart Cleaning Co.</li>
+      <li>One-time jobs under ₱3,000 are paid in full; ₱3,000 and up pay a 50% down payment, balance on the day. Plans pay the first month (or 6 or 12 months ahead).</li>
       <li>Cancel or move a booking free up to 24 hours before. Later cancellations cost ₱300.</li>
     </ul>
   </div>

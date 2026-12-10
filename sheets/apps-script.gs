@@ -4,14 +4,17 @@
 //    copy it into Cloudflare as the SHEET_TOKEN secret.
 // 2. Deploy → New deployment → type Web app → Execute as: Me, Who has access: Anyone → Deploy.
 //    Copy the web app URL into Cloudflare as the SHEET_WEBHOOK_URL secret.
-const HEAD = ['Booking no.', 'Status', 'Booked (Manila)', 'Service', 'Job date', 'Start time', 'Customer', 'Mobile', 'Email', 'Area', 'Address', 'Total (₱)', 'Due now (₱)', 'Paid (₱)', 'Balance (₱)', 'Paid by', 'Payment ref', 'Payment verified', 'Price breakdown', 'Notes', 'Last updated'];
+const HEAD = ['Booking no.', 'Status', 'Booked (Manila)', 'Service', 'Job date', 'Start time', 'Customer', 'Mobile', 'Email', 'Area', 'Address', 'Total (₱)', 'Due now (₱)', 'Paid (₱)', 'Balance (₱)', 'Paid by', 'Payment ref', 'Payment verified', 'Price breakdown', 'Notes', 'Last updated', 'Member offer', 'Access and instructions', 'Source'];
 const LOG_HEAD = ['When (Manila)', 'Booking no.', 'What happened', 'Amount (₱)', 'Customer', 'Service', 'Booking total (₱)', 'Paid so far (₱)'];
 
 function sheet_(name, head) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
-  if (sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#E3F1EC'); }
+  if (sh.getLastRow() === 0) { sh.appendRow(head); sh.setFrozenRows(1); }
+  // Older sheets have fewer columns: write the full header row so new columns get their titles.
+  if (sh.getLastColumn() < head.length || sh.getRange(1, head.length).getValue() !== head[head.length - 1]) sh.getRange(1, 1, 1, head.length).setValues([head]);
+  sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#E3F1EC');
   return sh;
 }
 

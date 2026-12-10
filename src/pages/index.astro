@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import CtaButtons from '../components/CtaButtons.astro';
+import BookCta from '../components/BookCta.astro';
 import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
 import ServiceCard from '../components/ServiceCard.astro';
@@ -10,75 +10,76 @@ import Faqs from '../components/Faqs.astro';
 import biz from '../data/business.json';
 import { findImage } from '../lib/images';
 import membership from '../data/membership.json';
-const live = await getCollection('services', ({ data }) => !data.draft);
-const primaries = live.filter(({ data }) => data.level === 'primary').sort((a, b) => a.data.order - b.data.order);
-const landlords = live.filter(({ data }) => data.parent === 'property-care').sort((a, b) => a.data.order - b.data.order);
-const childrenOf = (url: string) => live.filter((s) => s.data.parent === url).sort((a, b) => a.data.order - b.data.order);
-const houseFaqs = (live.find((s) => s.data.url === 'house-cleaning')?.data.faqs ?? []).slice(0, 5);
+const live = (await getCollection('services', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const homeServices = live.filter(({ data }) => data.planBox);
+const otherServices = live.filter(({ data }) => !data.planBox);
+const houseFaqs = (live.find((s) => s.data.url === 'house-cleaning-quezon-city')?.data.faqs ?? []).slice(0, 4);
 const hasHero = findImage('home-hero') !== null;
 const hasBooking = findImage('home-booking') !== null;
 const homePlan = membership.plans.find((p) => p.id === 'home')!;
 const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
+const fromOf = (t: any) => Math.min(...t.prices.map((x: any) => x[0]));
+const tidyFrom = fromOf(homePlan.tiers[0]);
+const msg = "Hi FreshStart! I have a question about your cleaning plans.";
 ---
-<Base title="Cleaning Services in Fairview & Novaliches, QC | FreshStart" description="House, condo, rental and small business cleaning in Fairview, Lagro and Novaliches, Quezon City. Clear prices with transport and photo reports. From ₱1,490." ogSlot="og-default">
+<Base title="Cleaning Services in Quezon City | Weekly Plans | FreshStart" description="Weekly house cleaning plans and one-time cleaning in Fairview, Lagro and Novaliches, QC. Same crew, fixed day, book online. Home Tidy from ₱1,990/mo." ogSlot="og-default" ctaMessage={msg}>
   <section class={hasHero ? 'phero' : 'hero'}>
     {hasHero && <div class="phero-media"><SiteImage slot="home-hero" priority sizes="(min-width: 900px) 50vw, 100vw" /></div>}
     <div class={hasHero ? 'wrap phero-body' : 'wrap'}>
-      <h1>Cleaning services in Fairview, Lagro and Novaliches</h1>
-      <p class="phero-lede">Trained, NBI-cleared cleaners for houses, condos, rentals and small businesses in northern Quezon City. Clear per-sqm prices with transport included, a before-and-after photo report on every job, and a free re-clean within 48 hours.</p>
-      <p class="area-line">Serving {biz.areas.join(', ')}, {biz.city}</p>
-      <p class="pricetag">House cleaning from ₱1,490 <small>· deep cleans from ₱3,490</small></p>
-      <p class="cta-row"><CtaButtons dark /><a class="btn btn-secondary" href="/prices/" style="background:#0A3834">See all prices</a></p>
+      <h1>House cleaning plans in Quezon City</h1>
+      <p class="phero-lede">The same trained crew on a fixed day, every week or every two weeks, for one monthly price. Serving {biz.areas.join(', ')}.</p>
+      <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· free deep clean when you commit to 3 months</small></p>
+      <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>
 
   <TrustStrip />
 
   <div class="wrap">
-    <section class="section" aria-labelledby="membership-h">
-      <h2 id="membership-h">Home cleaning memberships</h2>
-      <p class="plan-for">One fixed cleaning day, one monthly price, paid by GCash or bank transfer. Choose how clean you want the house to stay.</p>
+    <section class="section" aria-labelledby="plans-h">
+      <h2 id="plans-h">Weekly cleaning plans</h2>
+      <p class="plan-for">Pick how clean you want your home to stay. Supplies and transport included.</p>
       <div class="mtiers">
         {homePlan.tiers.map((t: any) => (
-          <a class={`mtier${t.popular ? ' tier-popular' : ''}`} href="/membership/#home">
+          <a class={`mtier${t.popular ? ' tier-popular' : ''}`} href={`/book/?service=membership_home&tier=${t.name}`} data-track="click_book">
             {t.popular && <p class="tier-badge">Most popular</p>}
-            <strong>{t.name}</strong>
+            <strong>Home {t.name}</strong>
             <span>{t.visits}</span>
-            <b>from {peso(Math.min(...t.prices.map((x: any) => x[0])))}/month</b>
+            <b>from {peso(fromOf(t))}/mo</b>
           </a>
         ))}
       </div>
-      <p>We also have membership plans for shops, clinics, offices and industrial sites, and a Custom plan you build yourself.</p>
-      <p><a class="btn btn-secondary" href="/membership/">See all membership plans</a></p>
+      <div class="callout">
+        <p><strong>Free deep clean when you commit to 3 months.</strong></p>
+        <p class="muted" style="margin-top:6px">Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month. Spotless already includes a deep clean.</p>
+      </div>
+      <p><a class="btn btn-primary" href="/book/?service=membership_home" data-track="click_book">Book online</a> <a href="/weekly-cleaning-plans/">Compare all plans</a></p>
+      <p class="muted">Offices, clinics and shops: see <a href="/weekly-cleaning-plans/#business">Business plans</a> from ₱8,990/mo.</p>
     </section>
 
     <section class="section">
-      <h2>What we do</h2>
+      <h2>One-time cleaning services</h2>
+      <p>Need it just once? Book any of these online.</p>
       <div class="tiles tiles-wide">
-        {primaries.map((p) => (
+        {homeServices.map((p) => (
           <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.hero} price={p.data.priceFrom} wide />
         ))}
       </div>
-      {landlords.length > 0 && (
-        <>
-          <h3>Property Care for owners, landlords and hosts</h3>
-          <div class="tiles">
-            {landlords.map((p) => (
-              <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.hero} price={p.data.priceFrom} />
-            ))}
-          </div>
-        </>
-      )}
+      <h3>Business, property and outdoor services</h3>
+      <div class="tiles">
+        {otherServices.map((p) => (
+          <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.hero} price={p.data.priceFrom} />
+        ))}
+      </div>
     </section>
 
     <section class="section">
-      <h2>Why households and businesses choose FreshStart</h2>
+      <h2>Why Quezon City homes choose FreshStart</h2>
       <ul class="checks">
-        <li><strong>Fixed prices, transport included</strong> in {biz.areas.join(', ')}. No "message us for rates".</li>
+        <li><strong>Fixed prices, transport included</strong> in all six areas we serve.</li>
         <li><strong>The same trained team</strong> every visit, paid above minimum wage with full benefits.</li>
-        <li><strong>Proof on every job:</strong> before-and-after photos sent to you on Messenger or Viber.</li>
-        <li><strong>48-hour re-clean guarantee</strong> if anything on the checklist was missed.</li>
-        <li><strong>Local crews</strong> who live in northern Quezon City, so we arrive on time.</li>
+        <li><strong>Photo proof on every job:</strong> before-and-after photos sent to you.</li>
+        <li><strong>Free re-clean within 48 hours</strong> if anything on the checklist was missed.</li>
       </ul>
     </section>
 
@@ -87,23 +88,23 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
       <div>
         <h2>How booking works</h2>
         <ol class="steps">
-          <li>Message us your home size or business, the service and your preferred date.</li>
-          <li>Get a fixed quote, usually within the hour.</li>
-          <li>Confirm with a 50% deposit by GCash or bank transfer for jobs ₱3,000 and up and first-time move-out or post-renovation jobs; smaller jobs pay in full on completion.</li>
-          <li>We clean, walk through it with you and send the photo report. Then you pay the balance.</li>
+          <li><strong>Book online.</strong> Choose a plan or a one-time clean and see your price as you go.</li>
+          <li><strong>Pay by GCash or bank transfer.</strong> Plans pay the first month; one-time jobs under ₱3,000 pay in full, ₱3,000 and up pay 50% down.</li>
+          <li><strong>We clean.</strong> Our crew arrives with all supplies and sends you a photo report.</li>
         </ol>
-        <p class="cta-row"><CtaButtons /></p>
+        <BookCta href="/book/" message={msg} />
       </div>
     </section>
 
     <section class="band-soft">
-      <h2>Popular prices</h2>
+      <h2>Cleaning prices in Quezon City</h2>
       <ul class="pricelist">
-        {primaries.flatMap((p) => [p, ...childrenOf(p.data.url).slice(0, 3)]).map((s) => (
+        <li><a href="/weekly-cleaning-plans/">Weekly cleaning plans</a><span>From {peso(tidyFrom)}/mo</span></li>
+        {live.map((s) => (
           <li><a href={`/${s.data.url}/`}>{s.data.menuLabel ?? s.data.h1}</a><span>{s.data.priceFrom}</span></li>
         ))}
       </ul>
-      <p>See every service and rate on our <a href="/prices/">cleaning prices page</a>, updated {biz.pricesUpdated}.</p>
+      <p>Every rate is on our <a href="/prices/">cleaning prices page</a>, updated {biz.pricesUpdated}.</p>
     </section>
 
     <section class="section">
@@ -119,8 +120,8 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
   <section class="band">
     <div class="wrap">
       <h2>Ready for a fresh start?</h2>
-      <p>Send us your home size, the service and your preferred date. We reply with a fixed price, usually within the hour.</p>
-      <p class="cta-row"><CtaButtons callLabel /></p>
+      <p>Book online in a few minutes. You see the price before you pay.</p>
+      <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>
 </Base>

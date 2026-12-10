@@ -5,7 +5,7 @@ title: "Cleaning Services in Pasong Putik, Quezon City | FreshStart"
 description: "Move-in cleaning and regular house cleaning plans for Pasong Putik homes and townhouses in Quezon City. Fixed prices with transport included."
 h1: "Cleaning services in Pasong Putik, Quezon City"
 hero: "Move-in cleans for new owners and regular plans for busy families in Pasong Putik, with fixed prices and transport included."
-services: ["house-cleaning/move-in-move-out-cleaning", "house-cleaning/regular-cleaning-plans", "house-cleaning/post-renovation-cleaning", "house-cleaning/deep-cleaning"]
+services: ["move-out-cleaning-quezon-city", "house-cleaning-quezon-city", "post-renovation-cleaning-quezon-city", "deep-cleaning-quezon-city"]
 faqs: [{"q": "We just got the keys to a new townhouse. Can you clean it before we move in?", "a": "Yes. A move-in clean covers every room, cabinets inside and out, bathrooms, window tracks and floors, so you move into a clean home."}, {"q": "Do you clean up after renovation work?", "a": "Yes. Post-renovation cleaning removes construction dust, paint splatter and cement; we quote from photos or a site visit."}, {"q": "Is transport included in Pasong Putik?", "a": "Yes, as in all six of our service areas."}, {"q": "Can we book every two weeks?", "a": "Yes. Every-two-weeks plans start at ₱1,990 a month for a studio."}]
 draft: true
 jobs: []

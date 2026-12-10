@@ -1,0 +1,29 @@
+---
+// Primary call to action for content pages: one "Book online" button (deep-linked into /book/)
+// and a small secondary "Questions? Message us" line (Messenger / Viber), never a second big button.
+import { contact, messengerLink } from '../lib/contact';
+
+interface Props {
+  href?: string;     // booking deep link, e.g. "/book/?service=deep"
+  label?: string;
+  message?: string;  // pre-filled Messenger text
+  light?: boolean;   // light text for dark (green) backgrounds
+  ask?: boolean;     // show the "Questions? Message us" line (default true)
+}
+const { href = '/book/', label = 'Book online', message, light = false, ask = true } = Astro.props;
+const m = messengerLink(message);
+---
+<p class="cta-row">
+  <a class="btn btn-primary" href={href} data-track="click_book">{label}</a>
+</p>
+{ask && (m || contact.viber) && (
+  <p class:list={['ask', { 'ask-light': light }]}>
+    Questions? Message us on {m && <a href={m} data-track="click_messenger">Messenger</a>}{m && contact.viber && ' or '}{contact.viber && <a href={contact.viber} data-track="click_viber">Viber</a>}.
+  </p>
+)}
+
+<style>
+  .ask { font-size: 15px; margin: 8px 0 0; color: var(--ink-muted); }
+  .ask a { font-weight: 600; }
+  .ask-light, .ask-light a { color: rgba(255, 255, 255, 0.9); }
+</style>

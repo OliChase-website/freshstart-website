@@ -14,7 +14,7 @@
 //   RESEND_WEBHOOK_SECRET, FORWARD_TO  forward mail received at info@ to a phone inbox (e.g. Gmail);
 //                         RESEND_API_KEY then needs Full access so the Worker can read received mail
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
-import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend } from '../src/lib/pricing.js';
+import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText } from '../src/lib/pricing.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,6 +94,25 @@ function paymentDetails(env) {
 }
 
 // ---------- validation ----------
+// Optional details the customer can add after booking (access, instructions, property). None affect the price.
+const EXTRA_FIELDS = ['propertyType', 'floors', 'bedrooms', 'bathrooms', 'condition', 'landmark', 'someoneHome', 'onsiteName', 'onsiteMobile', 'access', 'accessOther', 'buildingRules', 'parking', 'utilities', 'pets', 'focus', 'avoid', 'instructions', 'heardFrom', 'company'];
+const LONG_FIELDS = ['instructions', 'focus', 'avoid', 'buildingRules', 'access', 'accessOther'];
+const PIN_RE = /\b(pin|code|passcode|password)\b\D{0,12}\d{3,}/i;
+// Where the booking came from (?source=facebook, messenger, pwa...): short lowercase tag only.
+const cleanSource = (v) => { const x = clean(v, 40).toLowerCase(); return /^[a-z0-9_-]+$/.test(x) ? x : ''; };
+const SOURCE_LABEL = { facebook: 'Facebook', messenger: 'Messenger', pwa: 'Home screen app', google: 'Google', viber: 'Viber' };
+const sourceText = (d) => (d?.source ? SOURCE_LABEL[d.source] || d.source : '');
+const offerText = (b) => (b.q?.memberOffer ? MEMBER_OFFER.label : '');
+const offerWorth = (b) => (b.q?.memberOffer?.worth ? ` (${worthText(b.q.memberOffer.worth)}, done in the first month)` : '');
+// One-line summary of the optional details, for the sheet log.
+function extrasSummary(d = {}) {
+  return [
+    ['Property', [d.propertyType, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`, d.condition].filter(Boolean).join(', ')],
+    ['Landmark', d.landmark], ['Someone home', d.someoneHome], ['On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', ')],
+    ['Access', [d.access, d.accessOther].filter(Boolean).join('. ')], ['Building rules', d.buildingRules], ['Parking', d.parking], ['Water/power', d.utilities],
+    ['Pets', d.pets], ['Focus on', d.focus], ['Do not touch', d.avoid], ['Instructions', d.instructions], ['Company', d.company], ['Heard from', d.heardFrom],
+  ].filter((r) => r[1]).map(([k, v]) => `${k}: ${v}`).join('; ');
+}
 const TIMES = ['07:00', '08:00', '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
 function validate(body) {
   const e = [];
@@ -104,7 +123,10 @@ function validate(body) {
     d[k] = clean(body[k], ['instructions', 'focus', 'avoid', 'buildingRules', 'access', 'accessOther'].includes(k) ? 1000 : 200);
   }
   for (const k of ['sqm', 'rooms', 'stains', 'band']) d[k] = body[k] === undefined || body[k] === '' ? '' : Number(body[k]);
-  for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic']) d[k] = !!body[k];
+  for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'commit3']) d[k] = !!body[k];
+  d.source = cleanSource(body.source);
+  // A tracked link (?source=facebook) answers "How did you hear about us?" when the customer has not.
+  if (!d.heardFrom && ['facebook', 'messenger', 'google'].includes(d.source)) d.heardFrom = SOURCE_LABEL[d.source];
   d.addons = body.addons && typeof body.addons === 'object' ? Object.fromEntries(Object.entries(body.addons).slice(0, 10).map(([k, v]) => [clean(k, 20), typeof v === 'boolean' ? v : Number(v) || 0])) : {};
   d.cars = Array.isArray(body.cars) ? body.cars.slice(0, 6).map((c) => ({ type: clean(c?.type, 10), wax: !!c?.wax, engine: !!c?.engine })) : [];
   d.barangay = clean(body.barangay, 60);
@@ -130,7 +152,7 @@ function validate(body) {
   if (d.barangay === OTHER_QC && !d.barangayOther) e.push('Enter your barangay.');
   if (!body.consent) e.push('Please agree to the booking terms and privacy notice.');
   // Ask people not to send codes; reject obvious PINs in the access fields.
-  if (/\b(pin|code|passcode|password)\b\D{0,12}\d{3,}/i.test(`${d.access} ${d.accessOther} ${d.instructions}`)) e.push('Please remove gate codes or PINs. We ask for those on the job day only.');
+  if (PIN_RE.test(`${d.access} ${d.accessOther} ${d.instructions}`)) e.push('Please remove gate codes or PINs. We ask for those on the job day only.');
   return { d, errors: e };
 }
 
@@ -161,14 +183,28 @@ async function api(req, env, ctx, url) {
     ctx.waitUntil(Promise.all([emailCustomerNew(env, b), alertAdmin(env, b, q.quoteOnly ? 'New quote request' : 'New booking'), syncSheet(env, b, q.quoteOnly ? 'Quote requested' : 'Booked', 0)]));
     return json({ ref, token: t, status, link: `/booking/?ref=${encodeURIComponent(ref)}&t=${t}` });
   }
-  const m = path.match(/^\/api\/bookings\/(FS-\d{4}-\d{4,})(\/payment)?$/);
+  const m = path.match(/^\/api\/bookings\/(FS-\d{4}-\d{4,})(\/payment|\/details)?$/);
   if (m) {
     const ref = m[1];
     const b = await getBooking(env, ref);
     const t = req.method === 'GET' ? url.searchParams.get('t') : (await req.clone().json().catch(() => ({}))).t;
     if (!b || !safeEqual(t, b.token)) return json({ error: 'Booking not found. Check the link in your email.' }, 404);
     if (!m[2] && req.method === 'GET') return json(publicView(env, b));
-    if (m[2] && req.method === 'POST') {
+    if (m[2] === '/details' && req.method === 'POST') {
+      if (['cancelled', 'completed'].includes(b.status)) return json({ error: 'This booking is closed. Message us if something has changed.' }, 400);
+      const body = await req.json().catch(() => ({}));
+      const x = {};
+      for (const k of EXTRA_FIELDS) if (k in body) x[k] = clean(body[k], LONG_FIELDS.includes(k) ? 1000 : 200); // fields not sent are left as they were
+      if (x.onsiteMobile && !/^(\+?63|0)9\d{9}$/.test(x.onsiteMobile.replace(/[\s-]/g, ''))) return json({ error: 'Enter the on-site contact’s Philippine mobile number, for example 0917 123 4567.' }, 400);
+      if (PIN_RE.test(`${x.access} ${x.accessOther} ${x.instructions}`)) return json({ error: 'Please remove gate codes or PINs. We ask for those on the job day only.' }, 400);
+      const first = !b.d.extrasAt;
+      const d = { ...b.d, ...x, extrasAt: now() };
+      await env.DB.prepare('UPDATE bookings SET details = ?, updated_at = ? WHERE ref = ?').bind(JSON.stringify(d), now(), ref).run();
+      const nb = await getBooking(env, ref);
+      ctx.waitUntil(Promise.all([alertAdmin(env, nb, first ? 'Access details added' : 'Access details updated', { sms: false }), syncSheet(env, nb, first ? 'Customer added access details and instructions' : 'Customer updated access details and instructions', 0)]));
+      return json(publicView(env, nb));
+    }
+    if (m[2] === '/payment' && req.method === 'POST') {
       if (!['awaiting_payment', 'payment_submitted'].includes(b.status)) return json({ error: 'This booking is not waiting for a payment.' }, 400);
       const body = await req.json().catch(() => ({}));
       const method = ['GCash', 'Bank transfer'].includes(body.method) ? body.method : null;
@@ -199,6 +235,9 @@ function publicView(env, b) {
     ref: b.ref, status: b.status, statusLabel: statusLabel[b.status], service: b.service_label, date: b.job_date, time: b.job_time,
     name: b.customer_name, barangay: b.barangay, total: b.total, dueNow: b.due_now, payType: b.pay_type, payLabel: PAY_LABEL[b.pay_type] || '',
     paid: b.paid_amount, balance: Math.max(0, b.total - b.paid_amount), lines: b.q.lines, notes: b.q.notes, payMethod: b.pay_method, payReference: b.pay_reference,
+    memberOffer: b.q.memberOffer || null, serviceId: b.service, monthly: !!SERVICES[b.service]?.monthly,
+    outdoor: !!SERVICES[b.service]?.outdoor || !!(b.d.cars && b.d.cars.length), business: SERVICES[b.service]?.plan === 'business' || /^office_/.test(b.service),
+    extras: Object.fromEntries(EXTRA_FIELDS.map((k) => [k, b.d[k] || ''])), extrasAt: b.d.extrasAt || null,
   };
   if (b.status === 'awaiting_payment' || b.status === 'payment_submitted') v.payment = paymentDetails(env);
   return v;
@@ -235,40 +274,47 @@ function jobSummary(b) {
   const d = b.d;
   return `<p style="margin:0 0 4px"><b>Booking number:</b> ${esc(b.ref)}</p>
 <p style="margin:0 0 4px"><b>Service:</b> ${esc(b.service_label)}</p>
-<p style="margin:0 0 4px"><b>Date and time:</b> ${esc(fmtDate(b.job_date))}${b.job_time ? `, ${esc(fmtTime(b.job_time))}` : ''}</p>
+<p style="margin:0 0 4px"><b>${SERVICES[b.service]?.monthly ? 'First visit' : 'Date and time'}:</b> ${esc(fmtDate(b.job_date))}${b.job_time ? `, ${esc(fmtTime(b.job_time))}` : ''}</p>
+${offerText(b) ? `<p style="margin:0 0 4px"><b>Member offer:</b> ${esc(offerText(b))}${esc(offerWorth(b))}</p>` : ''}
 <p style="margin:0 0 4px"><b>Address:</b> ${esc([d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}</p>
 <p style="margin:0 0 16px"><b>Contact:</b> ${esc(b.customer_name)}, ${esc(b.mobile)}</p>`;
+}
+// Invitation to add the optional access details and instructions on the booking page.
+function extrasBlock(env, b) {
+  if (b.d?.extrasAt) return '';
+  const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}#details`;
+  return `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 10px">Help our crew arrive ready: how to get in, parking, pets and anything to focus on.</p><a href="${link}" style="display:inline-block;background:#FF9A5C;color:#16302D;text-decoration:none;font-weight:bold;border-radius:99px;padding:12px 20px">Add access details and instructions (2 minutes)</a></div>`;
 }
 async function emailCustomerNew(env, b) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
   if (b.status === 'quote_requested') {
-    return sendEmail(env, { to: b.email, subject: `We got your quote request ${b.ref}`, html: shell('Quote request received', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for your request. We'll reply with a fixed price, usually within the hour on weekdays between 7 AM and 9 PM. Sending 3 to 5 photos of the area on Messenger or Viber (0927 937 3886) helps us quote faster.</p>${jobSummary(b)}<p><a href="${link}" style="color:#0E4F4A">View your request</a></p>`) });
+    return sendEmail(env, { to: b.email, subject: `We got your quote request ${b.ref}`, html: shell('Quote request received', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for your request. We'll reply with a fixed price, usually within the hour on weekdays between 7 AM and 9 PM. Sending 3 to 5 photos of the area on Messenger or Viber (0927 937 3886) helps us quote faster.</p>${jobSummary(b)}${extrasBlock(env, b)}<p><a href="${link}" style="color:#0E4F4A">View your request</a></p>`) });
   }
   const p = paymentDetails(env);
   const payBlock = `<div style="background:#E3F1EC;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 8px"><b>Pay ${esc(peso(b.due_now))} now</b> (${esc(PAY_LABEL[b.pay_type] || '')}) to:</p>${p.gcashNumber ? `<p style="margin:0 0 4px">GCash: <b>${esc(p.gcashNumber)}</b> (${esc(p.gcashName)})</p>` : ''}${p.bankAccountNumber ? `<p style="margin:0">${esc(p.bankName)}: <b>${esc(p.bankAccountNumber)}</b> (${esc(p.bankAccountName)})</p>` : ''}</div><p>Then enter your GCash or bank reference number on <a href="${link}" style="color:#0E4F4A">your booking page</a>. We check every payment and send your confirmation as soon as it's verified.</p>`;
-  return sendEmail(env, { to: b.email, subject: `Booking ${b.ref}: please pay ${peso(b.due_now)} to confirm`, html: shell('Booking received: payment needed', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for booking with FreshStart. Your date is held for 24 hours while we wait for your payment.</p>${jobSummary(b)}${linesTable(b)}${payBlock}<p style="font-size:13px;color:#4A5F5C">Cancel or move your booking free up to 24 hours before. Later cancellations cost ₱300.</p>`) });
+  return sendEmail(env, { to: b.email, subject: `Booking ${b.ref}: please pay ${peso(b.due_now)} to confirm`, html: shell('Booking received: payment needed', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for booking with FreshStart. Your date is held for 24 hours while we wait for your payment.</p>${jobSummary(b)}${linesTable(b)}${payBlock}${extrasBlock(env, b)}<p style="font-size:13px;color:#4A5F5C">Cancel or move your booking free up to 24 hours before. Later cancellations cost ₱300.</p>`) });
 }
 async function emailCustomerConfirmed(env, b, receivedNow) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
   const balance = Math.max(0, b.total - b.paid_amount);
-  const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : 'Paid in full'}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment, not an official BIR invoice. Need an official invoice? Reply to this email.</p></div>`;
+  const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : 'Paid in full'}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment.</p></div>`;
   const done = b.status === 'completed';
-  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. Our crew will message you the day before.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
+  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. Our crew will message you the day before.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : extrasBlock(env, b)}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
 }
-async function alertAdmin(env, b, headline) {
+async function alertAdmin(env, b, headline, { sms = true } = {}) {
   const d = b.d;
   const rows = [
-    ['Booking', b.ref], ['Status', statusLabel[b.status]], ['Service', b.service_label], ['Date', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`],
+    ['Booking', b.ref], ['Status', statusLabel[b.status]], ['Service', b.service_label], ['Member offer', offerText(b) && offerText(b) + offerWorth(b)], ['Date', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`],
     ['Total', peso(b.total)], ['Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote'})`], ['Payment ref', b.pay_reference ? `${b.pay_method}: ${b.pay_reference}` : '—'],
     ['Contact', `${b.customer_name}, ${b.mobile}, ${b.email}`], ['Address', [d.street, d.subdivision, b.barangay, d.landmark && `near ${d.landmark}`].filter(Boolean).join(', ')],
     ['Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`, d.condition].filter(Boolean).join(', ')],
     ['Someone home', d.someoneHome], ['On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', ')], ['Access', [d.access, d.accessOther].filter(Boolean).join('. ')],
-    ['Building rules', d.buildingRules], ['Parking', d.parking], ['Water/power', d.utilities], ['Pets', d.pets], ['Focus on', d.focus], ['Do not touch', d.avoid], ['Instructions', d.instructions], ['Company', d.company], ['Heard from', d.heardFrom], ['Notes', b.admin_note],
+    ['Building rules', d.buildingRules], ['Parking', d.parking], ['Water/power', d.utilities], ['Pets', d.pets], ['Focus on', d.focus], ['Do not touch', d.avoid], ['Instructions', d.instructions], ['Company', d.company], ['Heard from', d.heardFrom], ['Source', sourceText(d)], ['Details added', d.extrasAt && manila(d.extrasAt)], ['Notes', b.admin_note],
   ].filter((r) => r[1]);
   const html = shell(headline, `<table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:5px 8px 5px 0;vertical-align:top;color:#4A5F5C;white-space:nowrap">${esc(k)}</td><td style="padding:5px 0">${esc(v)}</td></tr>`).join('')}</table><h3 style="font-size:15px">Price</h3>${linesTable(b)}<p><a href="${site(env)}/admin/booking/${b.ref}" style="color:#0E4F4A;font-weight:bold">Open in admin</a></p>`);
   const jobs = [];
   if (env.ALERT_EMAIL) jobs.push(sendEmail(env, { to: env.ALERT_EMAIL, subject: `${headline}: ${b.ref} ${b.service_label}`, html, replyTo: b.email }));
-  jobs.push(sendSms(env, `FreshStart ${headline}: ${b.ref} ${b.service_label}, ${fmtDate(b.job_date)} ${fmtTime(b.job_time)}, ${b.customer_name} ${b.mobile}. Due now ${peso(b.due_now)}. ${site(env)}/admin/booking/${b.ref}`));
+  if (sms) jobs.push(sendSms(env, `FreshStart ${headline}: ${b.ref} ${b.service_label}, ${fmtDate(b.job_date)} ${fmtTime(b.job_time)}, ${b.customer_name} ${b.mobile}. Due now ${peso(b.due_now)}. ${site(env)}/admin/booking/${b.ref}`));
   await Promise.all(jobs);
 }
 
@@ -290,6 +336,7 @@ button,.btn{background:#0E4F4A;color:#fff;border:0;border-radius:99px;padding:10
 @media(max-width:700px){main{padding:10px}table.list,table.list tbody,table.list tr,table.list td{display:block;width:100%;box-sizing:border-box}table.list tr:first-child{display:none}table.list tr{background:#fff;border-radius:12px;margin:0 0 10px;padding:8px 4px;box-shadow:0 0 0 1px #D6E2DD}table.list td{border:0;padding:3px 10px}table.list{background:none}dl{grid-template-columns:1fr}dt{font-weight:700;margin-top:6px}form.inline{display:flex}form.inline input,form.inline select{width:100%!important}button,.btn{width:100%;padding:14px}}dt{color:#4A5F5C}form.inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 12px 6px 0}
 </style></head><body><header>FreshStart bookings <a href="/admin">All bookings</a></header><main>${inner}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
+const listOffer = (b) => { try { return !!JSON.parse(b.quote).memberOffer; } catch { return false; } };
 async function admin(req, env, ctx, url) {
   if (!env.ADMIN_PASSWORD) return new Response('Set the ADMIN_PASSWORD secret in Cloudflare first.', { status: 503 });
   if (!authed(req, env)) return unauthorized();
@@ -299,7 +346,7 @@ async function admin(req, env, ctx, url) {
     const f = url.searchParams.get('status');
     const rows = (await (f ? D.prepare('SELECT * FROM bookings WHERE status = ? ORDER BY id DESC LIMIT 300').bind(f) : D.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 300')).all()).results;
     const filters = ['', ...Object.keys(statusLabel)].map((s) => `<a href="/admin${s ? `?status=${s}` : ''}" style="margin-right:12px">${s ? esc(statusLabel[s]) : 'All'}</a>`).join('');
-    return adminPage('Bookings', `<p class="filters">${filters}</p><form method="post" action="/admin/sync" style="margin:0 0 12px"><button class="btn2" style="color:#0E4F4A;border-color:#0E4F4A">Send all bookings to the Google Sheet</button></form><table class="list"><tr><th>Booking</th><th>Status</th><th>Service</th><th>Job date</th><th>Customer</th><th>Area</th><th>Total</th><th>Due now</th><th>Paid</th><th>Payment ref</th></tr>${rows.map((b) => `<tr><td><a href="/admin/booking/${esc(b.ref)}"><b>${esc(b.ref)}</b></a><br><small>${esc(manila(b.created_at))}</small></td><td><span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></td><td>${esc(b.service_label)}</td><td>${esc(fmtDate(b.job_date))}<br>${esc(fmtTime(b.job_time))}</td><td>${esc(b.customer_name)}<br><small>${esc(b.mobile)}</small></td><td>${esc(b.barangay)}</td><td>${esc(peso(b.total))}</td><td>${esc(peso(b.due_now))}</td><td>${esc(peso(b.paid_amount))}</td><td>${esc(b.pay_method || '')} ${esc(b.pay_reference || '')}</td></tr>`).join('') || '<tr><td colspan="10">No bookings yet.</td></tr>'}</table>`);
+    return adminPage('Bookings', `<p class="filters">${filters}</p><form method="post" action="/admin/sync" style="margin:0 0 12px"><button class="btn2" style="color:#0E4F4A;border-color:#0E4F4A">Send all bookings to the Google Sheet</button></form><table class="list"><tr><th>Booking</th><th>Status</th><th>Service</th><th>Job date</th><th>Customer</th><th>Area</th><th>Total</th><th>Due now</th><th>Paid</th><th>Payment ref</th></tr>${rows.map((b) => `<tr><td><a href="/admin/booking/${esc(b.ref)}"><b>${esc(b.ref)}</b></a><br><small>${esc(manila(b.created_at))}</small></td><td><span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></td><td>${esc(b.service_label)}${listOffer(b) ? `<br><small><b>${esc(MEMBER_OFFER.label)}</b></small>` : ''}</td><td>${esc(fmtDate(b.job_date))}<br>${esc(fmtTime(b.job_time))}</td><td>${esc(b.customer_name)}<br><small>${esc(b.mobile)}</small></td><td>${esc(b.barangay)}</td><td>${esc(peso(b.total))}</td><td>${esc(peso(b.due_now))}</td><td>${esc(peso(b.paid_amount))}</td><td>${esc(b.pay_method || '')} ${esc(b.pay_reference || '')}</td></tr>`).join('') || '<tr><td colspan="10">No bookings yet.</td></tr>'}</table>`);
   }
   if (path === '/admin/sync' && req.method === 'POST') {
     const all = (await D.prepare('SELECT * FROM bookings ORDER BY id').all()).results.map((b) => { b.d = JSON.parse(b.details); b.q = JSON.parse(b.quote); return b; });
@@ -346,8 +393,8 @@ async function admin(req, env, ctx, url) {
   if (!['cancelled', 'completed'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/cancel" onsubmit="return confirm('Cancel ${esc(ref)}?')"><button class="btn2">Cancel booking</button></form>`);
   return adminPage(ref, `<h1 style="margin:8px 0">${esc(ref)} <span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></h1>
 <div class="card">${actions.join('') || 'No actions.'}<p style="font-size:13px;color:#4A5F5C;margin:8px 0 0">Always check the payment in the GCash or bank app before marking it paid, never from a screenshot alone. Confirming emails the customer their confirmation and payment acknowledgment.</p></div>
-<div class="card"><dl>${field('Service', b.service_label)}${field('Date and time', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`)}${field('Total', peso(b.total))}${field('Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote request'})`)}${field('Paid', peso(b.paid_amount))}${field('Balance', peso(balance))}${field('Payment', [b.pay_method, b.pay_reference].filter(Boolean).join(' · '))}${field('Notes', b.admin_note)}</dl></div>
-<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}</dl></div>
+<div class="card"><dl>${field('Service', b.service_label)}${field('Member offer', offerText(b) && offerText(b) + offerWorth(b))}${field('Date and time', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`)}${field('Total', peso(b.total))}${field('Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote request'})`)}${field('Paid', peso(b.paid_amount))}${field('Balance', peso(balance))}${field('Payment', [b.pay_method, b.pay_reference].filter(Boolean).join(' · '))}${field('Notes', b.admin_note)}</dl></div>
+<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}${field('Source', sourceText(d))}${field('Details added by customer', d.extrasAt && manila(d.extrasAt))}</dl></div>
 <div class="card"><h3 style="margin-top:0">Price</h3>${linesTable(b)}${(b.q.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}</div>
 <div class="card"><form method="post" action="/admin/booking/${esc(ref)}/note"><b>Internal note</b><br><textarea name="note" rows="3" style="width:100%">${esc(b.admin_note || '')}</textarea><br><button>Save note</button></form></div>
 <p><small>Created ${esc(b.created_at)} · Customer link: <a href="/booking/?ref=${esc(ref)}&t=${esc(b.token)}">booking page</a></small></p>`);
@@ -361,7 +408,8 @@ function sheetRow(b) {
   const d = b.d || {};
   return [b.ref, statusLabel[b.status] || b.status, manila(b.created_at), b.service_label, b.job_date || '', fmtTime(b.job_time), b.customer_name, asText(b.mobile), b.email,
     b.barangay, [d.street, d.subdivision].filter(Boolean).join(', '), b.total, b.due_now, b.paid_amount, Math.max(0, b.total - b.paid_amount),
-    b.pay_method || '', asText(b.pay_reference), manila(b.pay_confirmed_at), (b.q?.lines || []).map((l) => `${l.label}: ${peso(l.amount)}`).join('; '), b.admin_note || '', manila(b.updated_at)];
+    b.pay_method || '', asText(b.pay_reference), manila(b.pay_confirmed_at), (b.q?.lines || []).map((l) => `${l.label}: ${peso(l.amount)}`).join('; '), b.admin_note || '', manila(b.updated_at),
+    offerText(b), extrasSummary(d), sourceText(d)];
 }
 async function postSheet(env, payload) {
   if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return false;
