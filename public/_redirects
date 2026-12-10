@@ -1,2 +1,69 @@
-/property-management/ /property-care/ 301
+# Old URLs (before the December 2026 flat URL map) -> new keyword URLs. 301 = permanent.
+/property-management/ /property-care-quezon-city/ 301
 /property-management/* /property-care/:splat 301
+
+/membership /weekly-cleaning-plans/ 301
+/membership/ /weekly-cleaning-plans/ 301
+
+/house-cleaning /house-cleaning-quezon-city/ 301
+/house-cleaning/ /house-cleaning-quezon-city/ 301
+/house-cleaning/regular-cleaning-plans /weekly-cleaning-plans/ 301
+/house-cleaning/regular-cleaning-plans/ /weekly-cleaning-plans/ 301
+/house-cleaning/deep-cleaning /deep-cleaning-quezon-city/ 301
+/house-cleaning/deep-cleaning/ /deep-cleaning-quezon-city/ 301
+/house-cleaning/move-in-move-out-cleaning /move-out-cleaning-quezon-city/ 301
+/house-cleaning/move-in-move-out-cleaning/ /move-out-cleaning-quezon-city/ 301
+/house-cleaning/post-renovation-cleaning /post-renovation-cleaning-quezon-city/ 301
+/house-cleaning/post-renovation-cleaning/ /post-renovation-cleaning-quezon-city/ 301
+/house-cleaning/after-party-clean-up /after-party-cleaning-quezon-city/ 301
+/house-cleaning/after-party-clean-up/ /after-party-cleaning-quezon-city/ 301
+
+/property-care /property-care-quezon-city/ 301
+/property-care/ /property-care-quezon-city/ 301
+/property-care/airbnb-turnover-cleaning /airbnb-cleaning-quezon-city/ 301
+/property-care/airbnb-turnover-cleaning/ /airbnb-cleaning-quezon-city/ 301
+/property-care/landlord-turnover-cleaning /rental-turnover-cleaning-quezon-city/ 301
+/property-care/landlord-turnover-cleaning/ /rental-turnover-cleaning-quezon-city/ 301
+/property-care/vacant-unit-care /property-care-quezon-city/ 301
+/property-care/vacant-unit-care/ /property-care-quezon-city/ 301
+/property-care/vacant-lot-care /grass-cutting-quezon-city/ 301
+/property-care/vacant-lot-care/ /grass-cutting-quezon-city/ 301
+
+/commercial-cleaning /office-cleaning-quezon-city/ 301
+/commercial-cleaning/ /office-cleaning-quezon-city/ 301
+/commercial-cleaning/office-cleaning /office-cleaning-quezon-city/ 301
+/commercial-cleaning/office-cleaning/ /office-cleaning-quezon-city/ 301
+/commercial-cleaning/shop-restaurant-cleaning /office-cleaning-quezon-city/ 301
+/commercial-cleaning/shop-restaurant-cleaning/ /office-cleaning-quezon-city/ 301
+/commercial-cleaning/clinic-cleaning /office-cleaning-quezon-city/ 301
+/commercial-cleaning/clinic-cleaning/ /office-cleaning-quezon-city/ 301
+
+/upholstery-cleaning /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/ /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/sofa-cleaning /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/sofa-cleaning/ /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/mattress-cleaning /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/mattress-cleaning/ /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/carpet-cleaning /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning/carpet-cleaning/ /sofa-cleaning-quezon-city/ 301
+
+/pressure-washing /pressure-washing-quezon-city/ 301
+/pressure-washing/ /pressure-washing-quezon-city/ 301
+/pressure-washing/driveway-garage-washing /pressure-washing-quezon-city/ 301
+/pressure-washing/driveway-garage-washing/ /pressure-washing-quezon-city/ 301
+/pressure-washing/wall-fence-washing /pressure-washing-quezon-city/ 301
+/pressure-washing/wall-fence-washing/ /pressure-washing-quezon-city/ 301
+
+/car-detailing /car-wash-at-home-quezon-city/ 301
+/car-detailing/ /car-wash-at-home-quezon-city/ 301
+/car-detailing/home-car-wash /car-wash-at-home-quezon-city/ 301
+/car-detailing/home-car-wash/ /car-wash-at-home-quezon-city/ 301
+/car-detailing/interior-detailing /car-wash-at-home-quezon-city/ 301
+/car-detailing/interior-detailing/ /car-wash-at-home-quezon-city/ 301
+
+/garbage-collection /junk-removal-quezon-city/ 301
+/garbage-collection/ /junk-removal-quezon-city/ 301
+/garbage-collection/junk-removal /junk-removal-quezon-city/ 301
+/garbage-collection/junk-removal/ /junk-removal-quezon-city/ 301
+/garbage-collection/subdivision-village-collection /junk-removal-quezon-city/ 301
+/garbage-collection/subdivision-village-collection/ /junk-removal-quezon-city/ 301
