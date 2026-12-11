@@ -1,0 +1,113 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import { icons } from '../../app/icons';
+import { HOME_PLAN_FROM } from '../../lib/pricing.js';
+const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
+// In-app booking for the core services; the rest open the full website form inside the app.
+const services: [string, string, string, string?][] = [
+  ['standard', 'Standard clean', '/app/book/?service=standard'],
+  ['deep', 'Deep clean', '/app/book/?service=deep'],
+  ['moveout', 'Move-out', '/app/book/?service=moveout'],
+  ['afterparty', 'After-party', '/app/book/?service=afterparty'],
+  ['airbnb', 'Airbnb turnover', '/app/book/?service=airbnb'],
+  ['office', 'Office & shop', '/app/book/?service=office_std'],
+  ['pressure', 'Pressure washing', '/book/?service=driveway&source=app'],
+  ['car', 'Car wash', '/book/?service=carwash&source=app'],
+  ['property', 'Property Care', '/book/?service=vhc&source=app'],
+];
+---
+<AppShell title="FreshStart Cleaning" tab="home">
+  <div class="shell">
+    <header class="hero">
+      <div class="brand"><img src="/icons/icon-192.png" width="28" height="28" alt="" />FreshStart</div>
+      <h1 data-greet>A clean home, booked in a minute.</h1>
+      <a class="addr-chip" href="/app/book/?step=place" data-addr>
+        <span set:html={icons.pin} />
+        <span class="ac-main"><small>Where are we cleaning?</small><b data-addr-text>Set your address</b></span>
+        <span set:html={icons.chevron} />
+      </a>
+    </header>
+
+    <a class="live-card" href="#" data-live hidden>
+      <span class="avs" data-live-av></span>
+      <span class="lc-main"><b data-live-title></b><small data-live-sub></small></span>
+      <span set:html={icons.chevron} />
+    </a>
+
+    <h2 class="section-h">Book a cleaning</h2>
+    <a class="plan-tile" href="/app/book/?service=membership_home">
+      <span class="tag"><small>from</small>{peso(HOME_PLAN_FROM)}<small>a month</small></span>
+      <h2>Weekly cleaning plan</h2>
+      <p>A fixed day every week or two. Commit to 3 months and your first deep clean is free.</p>
+      <span class="go">Start a plan <span set:html={icons.chevron} /></span>
+    </a>
+
+    <h2 class="section-h">Just once</h2>
+    <div class="svc-grid">
+      {services.map(([icon, label, href]) => (
+        <a class="svc" href={href}><i set:html={icons[icon]} />{label}</a>
+      ))}
+      <a class="svc" href="/book/?source=app"><i set:html={icons.more} />More<small>Sofa, junk, lots</small></a>
+    </div>
+
+    <div class="promise">
+      <b>How it works</b>
+      <ul>
+        <li>See your price as you book. Transport is included in our six North QC areas.</li>
+        <li>Pay by GCash or bank transfer.</li>
+        <li>On the day, watch your crew on the map as they head to you.</li>
+      </ul>
+    </div>
+  </div>
+</AppShell>
+
+<script>
+import { session, place, saved, api, esc, avatar, crewNames, trackUrl, fmtDate, fmtTime, type BookingSummary, type Live } from '../../app/core';
+
+const c = session.customer;
+const h = new Date(Date.now() + 8 * 3600e3).getUTCHours();
+if (c?.name) {
+  const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  document.querySelector('[data-greet]')!.textContent = `${part}, ${c.name.split(' ')[0]}.`;
+}
+const p = place.get();
+if (p.street || p.barangay) document.querySelector('[data-addr-text]')!.textContent = [p.street, p.subdivision, p.barangay === 'Elsewhere in Quezon City' ? p.barangayOther : p.barangay].filter(Boolean).join(', ');
+else if (p.lat) document.querySelector('[data-addr-text]')!.textContent = 'Pinned on the map';
+
+// Active booking card: a visit in progress, else the next one scheduled.
+async function findActive(): Promise<{ ref: string; token: string; live?: Live; summary?: BookingSummary } | null> {
+  if (session.token) {
+    try {
+      const me = await api<{ bookings: BookingSummary[] }>('/api/app/me');
+      const live = me.bookings.find((b) => b.live);
+      if (live) return { ref: live.ref, token: live.token, summary: live };
+      const next = me.bookings.filter((b) => b.next && !['cancelled'].includes(b.status)).sort((a, b) => (a.next!.date + a.next!.time).localeCompare(b.next!.date + b.next!.time))[0];
+      if (next) return { ref: next.ref, token: next.token, summary: next };
+      return null;
+    } catch { /* fall back to bookings saved on this phone */ }
+  }
+  for (const s of saved.all().slice(0, 3)) {
+    try {
+      const live = await api<Live | null>(`/api/app/bookings/${encodeURIComponent(s.ref)}/live?t=${encodeURIComponent(s.token)}`, { auth: false });
+      if (live && live.stage !== 'done' && live.stage !== 'cancelled') return { ...s, live };
+    } catch {}
+  }
+  return null;
+}
+
+findActive().then((a) => {
+  if (!a) return;
+  const card = document.querySelector<HTMLAnchorElement>('[data-live]')!;
+  card.href = trackUrl(a.ref, a.token);
+  const stage = a.live?.stage || a.summary?.next?.stage || 'scheduled';
+  const crew = a.live?.crew || a.summary?.next?.crew || [];
+  const date = a.live?.date || a.summary?.next?.date || a.summary?.date;
+  const time = a.live?.time || a.summary?.next?.time || a.summary?.time;
+  const active = ['on_the_way', 'arrived', 'in_progress'].includes(stage);
+  const title = stage === 'on_the_way' ? `Crew on the way${a.live?.etaMinutes ? `, about ${a.live.etaMinutes} min` : ''}` : stage === 'arrived' ? 'Your crew has arrived' : stage === 'in_progress' ? 'Cleaning in progress' : `Next visit ${fmtDate(date)}`;
+  card.querySelector('[data-live-title]')!.innerHTML = `${active ? '<span class="live-dot"></span>' : ''}${esc(title)}`;
+  card.querySelector('[data-live-sub]')!.textContent = active ? (crew.length ? crewNames(crew) : a.ref) : [fmtTime(time), a.summary?.service, crew.length ? crewNames(crew) : ''].filter(Boolean).join(', ') || a.ref;
+  card.querySelector('[data-live-av]')!.innerHTML = crew.slice(0, 3).map((x) => avatar(x, 40)).join('');
+  card.hidden = false;
+});
+</script>

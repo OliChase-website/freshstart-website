@@ -1,0 +1,15 @@
+---
+import CrewShell from '../../layouts/CrewShell.astro';
+import biz from '../../data/business.json';
+---
+<CrewShell title="FreshStart Crew">
+  <div id="crew" data-office-phone={biz.phone} data-office-display={biz.phoneDisplay}>
+    <noscript><p style="padding:24px">Turn on JavaScript to use the crew app.</p></noscript>
+  </div>
+</CrewShell>
+
+<script>
+  import '../../crew/crew.css';
+  import { start } from '../../crew/app';
+  start(document.getElementById('crew')!);
+</script>

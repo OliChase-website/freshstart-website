@@ -1,0 +1,34 @@
+---
+// Shell for the crew app (/crew/). Separate from the website layout: no site header,
+// no tab bar, its own manifest and service worker (scope /crew/). Never indexed.
+interface Props { title?: string }
+const { title = 'FreshStart Crew' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A3834" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FS Crew" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>{title}</title>
+  <link rel="manifest" href="/crew/manifest.webmanifest" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" />
+</head>
+<body>
+  <slot />
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/crew/sw.js', { scope: '/crew/' }).catch(() => {}));
+    }
+  </script>
+</body>
+</html>

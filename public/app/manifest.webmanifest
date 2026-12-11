@@ -1,10 +1,10 @@
 {
   "name": "FreshStart Cleaning",
   "short_name": "FreshStart",
-  "description": "Book house cleaning plans and one-time cleans in North Quezon City.",
-  "id": "/",
-  "start_url": "/?source=pwa",
-  "scope": "/",
+  "description": "Book house cleaning in North Quezon City and track your crew live.",
+  "id": "/app/",
+  "start_url": "/app/?source=app",
+  "scope": "/app/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F3F6F4",
@@ -18,8 +18,7 @@
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Book online", "url": "/book/?source=pwa", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Weekly cleaning plans", "url": "/weekly-cleaning-plans/?source=pwa" },
-    { "name": "Prices", "url": "/prices/?source=pwa" }
+    { "name": "Book a cleaning", "url": "/app/book/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My bookings", "url": "/app/activity/" }
   ]
 }

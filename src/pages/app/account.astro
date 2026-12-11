@@ -1,0 +1,79 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import { icons } from '../../app/icons';
+import biz from '../../data/business.json';
+const viber = `viber://chat?number=${encodeURIComponent(biz.viber.replace(/[^\d+]/g, ''))}`;
+---
+<AppShell title="Account | FreshStart" tab="account">
+  <div class="shell">
+    <div class="topbar"><h1>Account</h1></div>
+    <div data-signin></div>
+    <form class="card" data-profile hidden novalidate>
+      <h2>Your details</h2>
+      <p class="muted" style="margin:-4px 0 14px" data-email></p>
+      <label class="field">Full name<input name="name" maxlength="200" autocomplete="name"></label>
+      <label class="field">Mobile<input name="mobile" type="tel" maxlength="20" autocomplete="tel" inputmode="tel"></label>
+      <button class="btn btn-dark btn-block">Save changes</button>
+      <p class="err" data-e hidden role="alert"></p>
+    </form>
+
+    <div class="card">
+      <h2>Need help?</h2>
+      <p class="muted" style="margin:-4px 0 10px">Message or call FreshStart, {biz.hours.split(';')[0]}.</p>
+      <div class="contact-row">
+        <a href={`tel:${biz.phone}`}><span set:html={icons.phone} />Call</a>
+        <a href={viber}><span set:html={icons.viber} />Viber</a>
+        <a href={biz.messengerUrl}><span set:html={icons.chat} />Messenger</a>
+      </div>
+      <p style="margin:0;font-size:15px"><a href={`mailto:${biz.email}`}>{biz.email}</a></p>
+    </div>
+
+    <div class="card">
+      <h2>About</h2>
+      <p style="margin:0 0 8px"><a href="/weekly-cleaning-plans/">Plans and what's included</a></p>
+      <p style="margin:0 0 8px"><a href="/prices/">Prices</a></p>
+      <p style="margin:0 0 8px"><a href="/privacy/">Privacy notice</a></p>
+      <p class="muted" style="margin:10px 0 0;font-size:14px">On the day of your visit, you see your crew's location only while they're on the way to you. We stop sharing it when they arrive.</p>
+    </div>
+
+    <div class="pad" data-out hidden><button type="button" class="btn btn-ghost btn-block" data-signout>Sign out</button></div>
+  </div>
+</AppShell>
+
+<script>
+import { session, api, toast, type Customer } from '../../app/core';
+import { mountSignIn } from '../../app/signin';
+const prof = document.querySelector<HTMLFormElement>('[data-profile]')!;
+const signin = document.querySelector<HTMLElement>('[data-signin]')!;
+function show(c: Customer | null) {
+  if (!c || !session.token) {
+    prof.hidden = true; (document.querySelector('[data-out]') as HTMLElement).hidden = true;
+    mountSignIn(signin, (nc) => show(nc), 'Sign in to keep your details and see your bookings on any phone.');
+    return;
+  }
+  signin.innerHTML = '';
+  prof.hidden = false; (document.querySelector('[data-out]') as HTMLElement).hidden = false;
+  prof.querySelector('[data-email]')!.textContent = `Signed in as ${c.email}`;
+  (prof.elements.namedItem('name') as HTMLInputElement).value = c.name || '';
+  (prof.elements.namedItem('mobile') as HTMLInputElement).value = c.mobile || '';
+}
+show(session.customer);
+if (session.token) api<{ customer: Customer; bookings: unknown[] }>('/api/app/me').then((r) => { session.setCustomer(r.customer); show(r.customer); }).catch(() => { if (!session.token) show(null); });
+
+prof.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = prof.querySelector<HTMLElement>('[data-e]')!;
+  const name = (prof.elements.namedItem('name') as HTMLInputElement).value.trim();
+  const mobile = (prof.elements.namedItem('mobile') as HTMLInputElement).value.trim();
+  if (mobile && !/^(\+?63|0)9\d{9}$/.test(mobile.replace(/[\s-]/g, ''))) { err.textContent = 'Enter a Philippine mobile number, e.g. 0917 123 4567.'; err.hidden = false; return; }
+  err.hidden = true;
+  try {
+    const r = await api<{ customer: Customer }>('/api/app/me', { method: 'PATCH', body: { name, mobile } });
+    session.setCustomer(r.customer); toast('Saved');
+  } catch (ex: any) { err.textContent = ex.message; err.hidden = false; }
+});
+document.querySelector('[data-signout]')!.addEventListener('click', async () => {
+  try { await api('/api/app/logout', { body: {} }); } catch {}
+  session.clear(); toast('Signed out'); show(null);
+});
+</script>

@@ -101,12 +101,6 @@ dialog.sheet::backdrop{background:rgba(10,30,28,.45)}
 .sheet-close{width:100%;min-height:48px;margin-top:10px;font:inherit;font-weight:700;background:none;border:0;color:var(--ink-muted);cursor:pointer}
 
 /* Install prompt */
-.a2hs{position:fixed;left:12px;right:12px;bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px);z-index:25;display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:16px;box-shadow:0 10px 30px rgba(10,56,52,.25);padding:10px 8px 10px 12px;max-width:480px;margin:0 auto;animation:sheetUp .3s ease-out}
-.a2hs[hidden]{display:none}
-.a2hs img{border-radius:10px;flex:none}
-.a2hs p{margin:0;flex:1;font-size:14px;font-weight:600;line-height:1.3}
-.a2hs-add{font:inherit;font-weight:700;background:var(--lagoon);color:#fff;border:0;border-radius:var(--pill);min-height:44px;padding:0 18px;cursor:pointer}
-.a2hs-x{font-size:24px;line-height:1;background:none;border:0;color:var(--ink-muted);min-width:44px;min-height:44px;cursor:pointer}
 
 /* Native-feeling page transitions (browsers without support just navigate) */
 @view-transition{navigation:auto}
@@ -291,3 +285,4 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 .mtier b{display:block;font-family:var(--display);font-size:1.4rem;color:var(--apricot-ink);margin-top:6px}
 .callout{background:var(--surface);border-left:0;border-radius:var(--r-md);box-shadow:0 0 0 2px var(--apricot);padding:16px 20px;margin:24px 0}
 .callout p{margin:0}
+.sheet-app{margin:12px 0 0;text-align:center;font-size:15px;font-weight:600}

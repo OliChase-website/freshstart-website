@@ -127,3 +127,13 @@ Cloudflare build settings (Worker → Settings → Build):
 Custom domains: `freshstartcleaningqc.com` (main) and `www.freshstartcleaningqc.com`, with a Cloudflare redirect rule sending www to the bare domain. The domain's DNS is on Cloudflare, so the Google Workspace records (MX, SPF, DKIM, DMARC) live there too.
 
 `.github/workflows/build-check.yml` runs the same build on GitHub so problems show as a red X on the commit.
+
+## App, crew app and dispatch (live tracking)
+
+Spec: `docs/app-spec.md`. Backend: `worker/app.js` (routes from `worker/index.js`).
+
+- **Customer app** `/app/`: customers sign in with a 6-digit code emailed to them (no password), see their bookings and watch their crew on a map with an ETA while the crew is on the way. Tracking links in emails work without signing in (`/app/track/?ref=&t=`).
+- **Crew app** `/crew/`: cleaners sign in with their mobile number and PIN, see their jobs and tap **On the way → Arrived → Start cleaning → Done**. Their phone shares GPS only while a job is "On the way"; the server refuses location at any other time. Location history is deleted after 7 days.
+- **Admin**: `/admin/crew` (add cleaners, set or reset PINs, deactivate), `/admin/dispatch` (today's jobs and every crew member on a live map), and a **Visits and crew** card on each booking (assign crew, add plan visits, set the customer's map pin). One-time bookings get their visit automatically when confirmed; monthly plans need each visit added.
+- Customers see crew first names only, never their numbers. Emails: the customer gets "Your crew is on the way" with a Track live button; you get alerts for on the way (email) and job done (email and SMS).
+- Data lives in the same D1 database (tables `crew`, `visits`, `visit_crew`, `crew_location`, `location_trail`, `customers`, `sessions`, `login_codes`, created automatically). Maps use OpenStreetMap tiles (free, attribution required).

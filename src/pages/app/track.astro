@@ -1,0 +1,229 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import { icons } from '../../app/icons';
+import biz from '../../data/business.json';
+const viber = `viber://chat?number=${encodeURIComponent(biz.viber.replace(/[^\d+]/g, ''))}`;
+---
+<AppShell title="Your booking | FreshStart" bare>
+  <div class="mapview" id="map" aria-label="Map showing your home and your crew"></div>
+  <div class="center-pin" data-pin hidden>
+    <svg viewBox="0 0 36 46" width="40" height="51" aria-hidden="true"><path d="M18 45s15-15.6 15-27A15 15 0 0 0 3 18c0 11.4 15 27 15 27z" fill="#FF9A5C" stroke="#9C3F14" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="#16302D"/></svg>
+  </div>
+
+  <div class="map-top">
+    <a class="icon-btn" href="/app/activity/" aria-label="My bookings" set:html={icons.back} />
+    <div class="map-pill" data-pill>Loading…</div>
+    <button type="button" class="icon-btn" data-recenter aria-label="Show crew and home" set:html={icons.locate} style="margin-left:auto" hidden />
+  </div>
+
+  <section class="sheet" style="max-height:64vh;max-height:64dvh" aria-live="polite">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-body" data-body><p class="muted">Loading your booking…</p></div>
+    <div class="sheet-foot" data-pinfoot hidden>
+      <button type="button" class="btn btn-ghost" data-pin-cancel>Cancel</button>
+      <button type="button" class="btn btn-primary" style="flex:1" data-pin-save>Save this spot</button>
+    </div>
+  </section>
+
+  <template id="contact-tpl">
+    <div class="contact-row">
+      <a href={`tel:${biz.phone}`}><span set:html={icons.phone} />Call</a>
+      <a href={viber}><span set:html={icons.viber} />Viber</a>
+      <a href={biz.messengerUrl}><span set:html={icons.chat} />Messenger</a>
+    </div>
+  </template>
+</AppShell>
+
+<script>
+import { makeMap, homeIcon, crewIcon, glide, L } from '../../app/map';
+import { api, session, saved, esc, peso, fmtDate, fmtTime, fmtClock, avatar, crewNames, payUrl, manilaToday, toast, STAGES, type Live, type VisitSummary } from '../../app/core';
+
+const qp = new URLSearchParams(location.search);
+const ref = (qp.get('ref') || '').toUpperCase();
+const t = qp.get('t') || '';
+const isNew = qp.get('new') === '1';
+const body = document.querySelector<HTMLElement>('[data-body]')!;
+const pill = document.querySelector<HTMLElement>('[data-pill]')!;
+const tq = t ? `?t=${encodeURIComponent(t)}` : '';
+if (ref && t) saved.add(ref, t);
+
+const map = makeMap(document.getElementById('map')!);
+let home: L.Marker | null = null, crew: L.Marker | null = null, line: L.Polyline | null = null;
+let userMoved = false, fitting = false;
+map.on('movestart', () => { if (!fitting) userMoved = true; recenterBtn.hidden = !userMoved; });
+const recenterBtn = document.querySelector<HTMLButtonElement>('[data-recenter]')!;
+recenterBtn.addEventListener('click', () => { userMoved = false; recenterBtn.hidden = true; fit(); });
+const sheet = document.querySelector<HTMLElement>('.sheet')!;
+const bottomPad = () => sheet.getBoundingClientRect().height + 20;
+
+function fit() {
+  const pts: L.LatLng[] = [];
+  if (home) pts.push(home.getLatLng());
+  if (crew) pts.push(crew.getLatLng());
+  if (!pts.length) return;
+  fitting = true;
+  if (pts.length === 1) { map.setView(pts[0], 16, { animate: false }); map.panBy([0, bottomPad() / 2 - 30], { animate: false }); }
+  else map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 90], paddingBottomRight: [40, bottomPad()], maxZoom: 17, animate: true });
+  setTimeout(() => (fitting = false), 400);
+}
+
+let booking: any = null, visits: VisitSummary[] = [], live: Live | null = null, destination: { lat: number; lng: number } | null = null;
+
+function drawMap() {
+  if (destination) {
+    if (!home) home = L.marker([destination.lat, destination.lng], { icon: homeIcon(), keyboard: false, title: 'Your home' }).addTo(map);
+    else home.setLatLng([destination.lat, destination.lng]);
+  }
+  const loc = live?.stage === 'on_the_way' ? live.crewLocation : null;
+  if (loc) {
+    const ini = live!.crew[0]?.firstName?.[0] || 'F';
+    if (!crew) crew = L.marker([loc.lat, loc.lng], { icon: crewIcon(ini, loc.heading), keyboard: false, title: 'Your crew', zIndexOffset: 500 }).addTo(map);
+    else { crew.setIcon(crewIcon(ini, loc.heading)); glide(crew, [loc.lat, loc.lng]); }
+  } else if (crew) { crew.remove(); crew = null; }
+  if (crew && home) {
+    const pts = [loc ? L.latLng(loc.lat, loc.lng) : crew.getLatLng(), home.getLatLng()];
+    if (!line) line = L.polyline(pts, { color: '#0E4F4A', weight: 4, dashArray: '2 10', lineCap: 'round', opacity: .8 }).addTo(map);
+    else line.setLatLngs(pts);
+  } else if (line) { line.remove(); line = null; }
+  if (!userMoved) fit();
+}
+
+const contactHtml = () => (document.getElementById('contact-tpl') as HTMLTemplateElement).innerHTML;
+
+function timelineHtml(l: Live) {
+  const idx = STAGES.findIndex(([s]) => s === l.stage);
+  const at = (s: string) => l.timeline?.find((x) => x.stage === s)?.at || null;
+  const pct = idx <= 0 ? 0 : (idx / (STAGES.length - 1)) * 100;
+  return `<ol class="timeline" aria-label="Progress"><span class="bar" style="width:calc((100% - 24px) * ${pct / 100})"></span>${STAGES.map(([s, label], i) =>
+    `<li class="${i < idx || l.stage === 'done' ? 'done' : i === idx ? 'now' : ''}"${i === idx ? ' aria-current="step"' : ''}><i></i>${esc(label)}${at(s) && s !== 'scheduled' ? `<small>${esc(fmtClock(at(s)))}</small>` : ''}</li>`).join('')}</ol>`;
+}
+
+function headline(l: Live) {
+  switch (l.stage) {
+    case 'on_the_way': return { pill: 'Crew on the way', h: `${l.etaMinutes ? `<div class="eta"><b>About ${l.etaMinutes} min</b></div>` : '<h2 class="track-h">Your crew is on the way</h2>'}<p class="muted" style="margin:0">${esc(l.crew?.[0]?.firstName || 'Your crew')} is heading to you${l.etaMinutes ? '. Traffic can change the time.' : '.'}</p>` };
+    case 'arrived': return { pill: 'Crew has arrived', h: '<h2 class="track-h">Your crew has arrived</h2><p class="muted" style="margin:0">Please let them in. Their location is no longer shared.</p>' };
+    case 'in_progress': return { pill: 'Cleaning in progress', h: '<h2 class="track-h">Cleaning in progress</h2>' };
+    case 'done': return { pill: 'Done', h: `<h2 class="track-h">All done${l.date === manilaToday() ? ' for today' : ''}</h2><p class="muted" style="margin:0">Something not right? Message us within 48 hours for a free re-clean.</p>` };
+    case 'cancelled': return { pill: 'Visit cancelled', h: '<h2 class="track-h">This visit was cancelled</h2>' };
+    default: return { pill: `${fmtDate(l.date)}, ${fmtTime(l.time)}`, h: `<h2 class="track-h">${l.date === manilaToday() ? 'Today' : esc(fmtDate(l.date, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${esc(fmtTime(l.time))}</h2><p class="muted" style="margin:0">We show your crew on the map once they leave for your place.</p>` };
+  }
+}
+
+function render() {
+  const b = booking;
+  const parts: string[] = [];
+  if (isNew) parts.push(`<p class="status live" style="margin:0 0 10px">Booked: ${esc(b.ref)}</p>`);
+  if (b.status === 'cancelled') pill.textContent = 'Booking cancelled';
+
+  // Payment comes first while the booking is unconfirmed.
+  if (b.status === 'awaiting_payment') {
+    pill.textContent = 'Waiting for payment';
+    parts.push(`<h2 class="track-h">Pay ${esc(peso(b.dueNow))} to confirm</h2><p class="muted" style="margin:0 0 12px">${esc(b.payLabel || '')}. We hold your date for 24 hours. Pay by GCash or bank transfer, then enter your reference number.</p><a class="btn btn-primary btn-block" href="${esc(payUrl(b.ref, t))}">Pay now</a>`);
+  } else if (b.status === 'payment_submitted') {
+    pill.textContent = 'Payment being checked';
+    parts.push(`<h2 class="track-h">Payment sent</h2><p class="muted" style="margin:0 0 4px">We're checking it in our GCash or bank app and will email your confirmation soon.</p>`);
+  } else if (b.status === 'quote_requested') {
+    pill.textContent = 'Quote requested';
+    parts.push(`<h2 class="track-h">Quote requested</h2><p class="muted" style="margin:0">We'll reply with a fixed price, usually within the hour on weekdays.</p>`);
+  }
+
+  if (live && !['awaiting_payment', 'quote_requested'].includes(b.status)) {
+    const hd = headline(live);
+    pill.textContent = hd.pill;
+    parts.push(hd.h, timelineHtml(live));
+    if (live.crew?.length) parts.push(live.crew.map((c) => `<div class="crew-row">${avatar(c, 44)}<span class="cr-main"><b>${esc(c.firstName)}${c.initial ? ' ' + esc(c.initial) + '.' : ''}</b><small>FreshStart crew</small></span></div>`).join(''));
+    else if (live.stage === 'scheduled') parts.push('<p class="muted" style="margin:0 0 8px;font-size:14px">We assign your crew before the visit.</p>');
+  } else if (!live && ['confirmed', 'completed'].includes(b.status)) {
+    pill.textContent = b.status === 'completed' && !visits.length ? 'Completed' : 'Confirmed';
+    parts.push(`<h2 class="track-h">${b.monthly ? 'Your plan is confirmed' : 'Confirmed'}</h2><p class="muted" style="margin:0">${b.date ? `${esc(fmtDate(b.date, { weekday: 'long', day: 'numeric', month: 'long' }))}, ${esc(fmtTime(b.time))}. ` : ''}You'll see your crew here on the day.</p>`);
+  }
+
+  // Home pin missing: ask for it (until cleaning starts).
+  if (!destination && !['cancelled', 'completed'].includes(b.status) && !(live && ['in_progress', 'done'].includes(live.stage))) {
+    parts.push(`<div style="background:var(--lagoon-soft);border-radius:16px;padding:14px;margin:12px 0"><b>Help your crew find you</b><p class="muted" style="margin:4px 0 10px;font-size:14px">Put a pin on your home so the crew can head straight there.</p><button type="button" class="btn btn-dark btn-block" data-setpin>Set my location</button></div>`);
+  }
+
+  parts.push(`<p class="group-h" style="margin:14px 0 6px">Need anything?</p>${contactHtml()}`);
+
+  if (b.monthly && visits.length) {
+    parts.push(`<p class="group-h" style="margin:8px 0 6px">Visits</p><div class="choices">${visits.slice(0, 12).map((v) => `<div class="choice" style="cursor:default"><span class="c-main"><b>${esc(fmtDate(v.date))}, ${esc(fmtTime(v.time))}</b><small>${esc(v.crew.length ? crewNames(v.crew) : 'Crew to be assigned')}</small></span><span class="status ${v.stage === 'done' ? 'off' : ['on_the_way', 'arrived', 'in_progress'].includes(v.stage) ? 'live' : ''}">${esc(v.stageLabel)}</span></div>`).join('')}</div>`);
+  }
+
+  // Booking summary
+  parts.push(`<p class="group-h" style="margin:8px 0 6px">Booking ${esc(b.ref)}</p><dl class="kv">
+    <dt>Service</dt><dd>${esc(b.service)}</dd>
+    ${b.date ? `<dt>${b.monthly ? 'First visit' : 'Date'}</dt><dd>${esc(fmtDate(b.date))}, ${esc(fmtTime(b.time))}</dd>` : ''}
+    <dt>Total</dt><dd>${esc(peso(b.total))}</dd>
+    <dt>Paid</dt><dd>${esc(peso(b.paid))}</dd>
+    ${b.balance && b.status !== 'awaiting_payment' ? `<dt>Balance</dt><dd>${esc(peso(b.balance))}${b.status === 'confirmed' ? ' on the day' : ''}</dd>` : ''}
+    <dt>Status</dt><dd>${esc(b.statusLabel || '')}</dd>
+  </dl>
+  <p style="margin:12px 0 4px"><a href="${esc(payUrl(b.ref, t))}${b.extrasAt ? '' : '#details'}">${b.extrasAt ? 'View full booking and access details' : 'Add access details and instructions'}</a></p>`);
+
+  body.innerHTML = parts.join('');
+  body.querySelector('[data-setpin]')?.addEventListener('click', startPin);
+  drawMap();
+}
+
+// ---- set the home pin from this screen ----
+const pinEl = document.querySelector<HTMLElement>('[data-pin]')!;
+const pinFoot = document.querySelector<HTMLElement>('[data-pinfoot]')!;
+let pinning = false;
+function pinPoint() { return L.point(innerWidth / 2, Math.max(120, sheet.getBoundingClientRect().top / 2 + 20)); }
+function startPin() {
+  pinning = true;
+  body.innerHTML = '<h2 class="track-h">Move the map to your home</h2><p class="muted" style="margin:0">Put the pin on your gate or front door.</p>';
+  pinFoot.hidden = false; pinEl.hidden = false;
+  requestAnimationFrame(() => { pinEl.style.top = `${pinPoint().y}px`; });
+  const go = (lat: number, lng: number) => { map.setView([lat, lng], 18, { animate: false }); map.panBy([0, map.getSize().y / 2 - pinPoint().y], { animate: false }); };
+  navigator.geolocation?.getCurrentPosition((p) => go(p.coords.latitude, p.coords.longitude), () => {}, { enableHighAccuracy: true, timeout: 10000 });
+}
+function endPin() { pinning = false; pinFoot.hidden = true; pinEl.hidden = true; render(); }
+document.querySelector('[data-pin-cancel]')!.addEventListener('click', endPin);
+document.querySelector('[data-pin-save]')!.addEventListener('click', async () => {
+  const ll = map.containerPointToLatLng(pinPoint());
+  try {
+    const r = await api<{ destination: { lat: number; lng: number } }>(`/api/app/bookings/${encodeURIComponent(ref)}/location`, { body: { t: t || undefined, lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6) } });
+    destination = r.destination; userMoved = false; toast('Location saved'); endPin();
+  } catch (e: any) { toast(e.message); }
+});
+
+// ---- loading and polling ----
+async function load() {
+  if (!ref) { body.innerHTML = '<p>This link is missing the booking number. Open your booking from <a href="/app/activity/">My bookings</a>.</p>'; pill.textContent = 'Booking not found'; return; }
+  try {
+    const r = await api<any>(`/api/app/bookings/${encodeURIComponent(ref)}${tq}`, { auth: !t });
+    booking = r.booking; visits = r.visits || []; live = r.live || null; destination = r.destination || (live?.destination ?? null);
+    render(); schedule();
+  } catch (e: any) {
+    pill.textContent = 'Booking not found';
+    body.innerHTML = `<h2 class="track-h">We couldn't open this booking</h2><p class="muted">${esc(e.message)}</p>${session.token ? '' : '<p>If you have an account, <a href="/app/activity/">sign in</a> to see your bookings.</p>'}${contactHtml()}`;
+  }
+}
+let timer = 0;
+function interval() {
+  if (!live) return 0;
+  if (live.stage === 'on_the_way') return 5000;
+  if (['done', 'cancelled'].includes(live.stage)) return 0;
+  if (live.stage === 'scheduled' && live.date > manilaToday()) return 0;
+  return 20000;
+}
+function schedule() {
+  clearTimeout(timer);
+  const ms = interval();
+  if (!ms || document.hidden) return;
+  timer = window.setTimeout(poll, ms);
+}
+async function poll() {
+  try {
+    const l = await api<Live | null>(`/api/app/bookings/${encodeURIComponent(ref)}/live${tq}`, { auth: !t });
+    if (l?.stage !== live?.stage && l?.stage === 'arrived') try { navigator.vibrate?.(200); } catch {}
+    live = l;
+    if (l?.destination) destination = l.destination;
+    if (!pinning) { const st = body.scrollTop; render(); body.scrollTop = st; }
+  } catch { /* keep the last view; try again */ }
+  schedule();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else if (booking) poll(); });
+load();
+</script>

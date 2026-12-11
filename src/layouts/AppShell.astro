@@ -1,0 +1,80 @@
+---
+// Layout for the installable customer app at /app/. Separate from the website layout (Base.astro):
+// its own manifest, service worker (scope /app/), bottom tab bar and no website header/footer.
+import '../app/app.css';
+interface Props { title: string; tab?: 'home' | 'activity' | 'book' | 'account' | null; bare?: boolean }
+const { title, tab = null, bare = false } = Astro.props;
+const cur = (t: string) => (tab === t ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Book FreshStart cleaning in North Quezon City and track your crew live." />
+  <meta name="theme-color" content="#0E4F4A" />
+  <link rel="manifest" href="/app/manifest.webmanifest" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FreshStart" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" />
+</head>
+<body>
+  <div class:list={['app', { bare }]}>
+    <slot />
+  </div>
+
+  {!bare && (
+    <nav class="tabbar" aria-label="App">
+      <a href="/app/" aria-current={cur('home')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>Home</span></a>
+      <a href="/app/activity/" aria-current={cur('activity')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="M8 13.5h8M8 16.5h5"/></svg><span>Activity</span></a>
+      <a href="/app/book/" class="tab-book" aria-current={cur('book')}><i><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>Book</span></a>
+      <a href="/app/account/" aria-current={cur('account')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Account</span></a>
+    </nav>
+  )}
+
+  <div class="install" data-install hidden role="dialog" aria-label="Install the FreshStart app">
+    <img src="/icons/icon-192.png" width="42" height="42" alt="" />
+    <p><b>Get the FreshStart app</b><span data-install-text>Book in seconds and track your crew live.</span></p>
+    <button type="button" class="btn btn-primary" data-install-add>Install</button>
+    <button type="button" class="x" data-install-x aria-label="Not now">×</button>
+  </div>
+
+  <script>
+    // Service worker for the app only (scope /app/). The website itself is not installable.
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+    }
+    // Install prompt: once a week at most, never when already installed, never on full-screen map screens.
+    const box = document.querySelector<HTMLElement>('[data-install]')!;
+    const KEY = 'fs-app-install';
+    const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
+    const fullScreen = !!document.querySelector('.app.bare');
+    const ok = () => { try { const t = Number(localStorage.getItem(KEY) || 0); return !standalone && !fullScreen && Date.now() - t > 7 * 864e5; } catch { return false; } };
+    const seen = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
+    let deferred: any = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (ok()) setTimeout(() => { if (ok()) { box.hidden = false; seen(); } }, 2500); });
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram/.test(ua);
+    if (ios && ok()) setTimeout(() => {
+      if (!ok()) return;
+      box.querySelector('[data-install-text]')!.textContent = 'Tap Share, then “Add to Home Screen”.';
+      (box.querySelector('[data-install-add]') as HTMLElement).hidden = true;
+      box.hidden = false; seen();
+    }, 3500);
+    box.querySelector('[data-install-add]')!.addEventListener('click', async () => {
+      box.hidden = true;
+      if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch {} deferred = null; }
+    });
+    box.querySelector('[data-install-x]')!.addEventListener('click', () => { box.hidden = true; seen(); });
+  </script>
+</body>
+</html>
