@@ -286,3 +286,18 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 .callout{background:var(--surface);border-left:0;border-radius:var(--r-md);box-shadow:0 0 0 2px var(--apricot);padding:16px 20px;margin:24px 0}
 .callout p{margin:0}
 .sheet-app{margin:12px 0 0;text-align:center;font-size:15px;font-weight:600}
+
+/* Get the app: QR + download link above the footer on every page */
+.getapp{background:var(--lagoon);color:#fff;padding:28px 0}
+.getapp-in{display:flex;align-items:center;gap:24px}
+.getapp-qr{flex:none;width:132px;height:132px;background:#fff;border-radius:14px;padding:8px}
+.getapp-txt p{margin:0 0 8px}
+.getapp-h{font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.15}
+.getapp-cta{margin:12px 0 10px!important}
+.getapp-note{font-size:13px;color:var(--mint)}
+@media (max-width:599px){
+  .getapp-in{flex-direction:column;align-items:flex-start;gap:14px}
+  .getapp-qr{width:104px;height:104px;order:2}
+  .getapp-scan{display:none}
+  .getapp-cta .btn{width:100%}
+}
