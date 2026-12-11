@@ -16,7 +16,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => (publishedGuides.length > 0 || !page.endsWith('/blog/')) && !page.endsWith('/booking/'),
+      filter: (page) => (publishedGuides.length > 0 || !page.endsWith('/blog/')) && !page.endsWith('/booking/') && !/\/(app|crew)\//.test(new URL(page).pathname),
     }),
   ],
 });

@@ -94,11 +94,6 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="FreshStart" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" />
@@ -158,7 +153,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
           <a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a>
           {isSet(biz.facebook) && <> · <a href={biz.facebook} rel="noopener">Facebook</a></>}
         </p>
-        <p><a href="/weekly-cleaning-plans/">Plans</a> · <a href="/prices/">Prices</a> · <a href="/about/">About</a> · <a href="/blog/">Guides</a> · <a href="/book/">Book online</a> · <a href="/privacy/">Privacy</a></p>
+        <p><a href="/weekly-cleaning-plans/">Plans</a> · <a href="/prices/">Prices</a> · <a href="/about/">About</a> · <a href="/blog/">Guides</a> · <a href="/book/">Book online</a> · <a href="/app/" data-track="click_app">Get the app</a> · <a href="/privacy/">Privacy</a></p>
       </div>
       <nav aria-label="Services">
         <p><strong>Services</strong></p>
@@ -186,6 +181,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
       {contact.phone && <a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? ''}</a>}
     </div>
     <a class="btn btn-primary sheet-book" href="/book/" data-track="click_book">Book online</a>
+    <p class="sheet-app"><a href="/app/" data-track="click_app">Get the FreshStart app: book and track your crew live</a></p>
     <form method="dialog"><button class="sheet-close">Close</button></form>
   </dialog>
   <dialog class="sheet" id="svc-sheet" aria-labelledby="svc-h">
@@ -195,14 +191,6 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
     <form method="dialog"><button class="sheet-close">Close</button></form>
   </dialog>
 
-  {!flow && (
-    <div class="a2hs" data-a2hs hidden role="dialog" aria-label="Install FreshStart">
-      <img src="/icons/icon-192.png" width="40" height="40" alt="" />
-      <p data-a2hs-text>Add FreshStart to your home screen</p>
-      <button type="button" class="a2hs-add" data-a2hs-add>Add</button>
-      <button type="button" class="a2hs-x" data-a2hs-x aria-label="Dismiss">×</button>
-    </div>
-  )}
 
   <script>
     // Bottom sheets (Chat, Services): native <dialog>, closed by the Close button, Escape or a tap outside.
@@ -216,42 +204,15 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
       if (m?.open && !m.contains(e.target as Node)) m.open = false;
     });
 
-    // Installable app: service worker for fast repeat visits.
-    if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    // The website is a normal website again (the installable app lives at /app/).
+    // Remove the old website service worker and its caches from phones that installed it.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => {
+        const scope = new URL(r.scope).pathname;
+        if (scope === '/') r.unregister();
+      })).catch(() => {});
+      if ('caches' in window) caches.keys().then((keys) => keys.filter((k) => k.startsWith('fs-v')).forEach((k) => caches.delete(k))).catch(() => {});
     }
-
-    // "Add to home screen" prompt: at most once per visitor, never on the booking form,
-    // only from the second page view, and never when already installed.
-    const box = document.querySelector<HTMLElement>('[data-a2hs]');
-    const KEY = 'fs-a2hs';
-    const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
-    let views = 0;
-    try { views = Number(localStorage.getItem('fs-views') || 0) + 1; localStorage.setItem('fs-views', String(views)); } catch {}
-    const allowed = () => { try { return !!box && !standalone && !localStorage.getItem(KEY) && views >= 2 && !location.pathname.startsWith('/book'); } catch { return false; } };
-    const shown = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
-    let deferred: any = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferred = e;
-      if (!allowed()) return;
-      box!.hidden = false; shown();
-    });
-    const ua = navigator.userAgent;
-    const iosSafari = /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram/.test(ua);
-    if (iosSafari && allowed()) {
-      setTimeout(() => {
-        if (!allowed()) return;
-        box!.querySelector('[data-a2hs-text]')!.textContent = 'Install: tap Share, then “Add to Home Screen”';
-        (box!.querySelector('[data-a2hs-add]') as HTMLElement).hidden = true;
-        box!.hidden = false; shown();
-      }, 4000);
-    }
-    box?.querySelector('[data-a2hs-add]')?.addEventListener('click', async () => {
-      box.hidden = true;
-      if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch {} deferred = null; }
-    });
-    box?.querySelector('[data-a2hs-x]')?.addEventListener('click', () => { box.hidden = true; shown(); });
   </script>
 <script is:inline>
 (function(){try{var p=new URLSearchParams(location.search).get('source');if(p&&/^[\w-]{1,40}$/.test(p))sessionStorage.setItem('fs_source',p);var s=sessionStorage.getItem('fs_source');if(!s)return;document.querySelectorAll('a[href^="/book/"]').forEach(function(a){var u=new URL(a.getAttribute('href'),location.origin);if(!u.searchParams.has('source')){u.searchParams.set('source',s);a.setAttribute('href',u.pathname+u.search+u.hash);}});}catch(e){}})();

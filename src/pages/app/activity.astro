@@ -1,0 +1,77 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+---
+<AppShell title="My bookings | FreshStart" tab="activity">
+  <div class="shell">
+    <div class="topbar"><h1>My bookings</h1></div>
+    <div data-signin></div>
+    <div data-list><p class="muted pad">Loading…</p></div>
+  </div>
+</AppShell>
+
+<script>
+import { session, saved, api, esc, peso, fmtDate, fmtTime, crewNames, trackUrl, manilaToday, type BookingSummary } from '../../app/core';
+import { mountSignIn } from '../../app/signin';
+
+const list = document.querySelector<HTMLElement>('[data-list]')!;
+const signin = document.querySelector<HTMLElement>('[data-signin]')!;
+const today = manilaToday();
+
+function row(b: BookingSummary) {
+  const v = b.next;
+  const stage = v?.stage || '';
+  const live = b.live || ['on_the_way', 'arrived', 'in_progress'].includes(stage);
+  const due = ['awaiting_payment', 'payment_submitted'].includes(b.status);
+  const cls = live ? 'live' : due ? 'warn' : ['cancelled', 'completed'].includes(b.status) && !v ? 'off' : '';
+  const label = live ? (v?.stageLabel || 'Live now') : b.status === 'awaiting_payment' ? 'Waiting for payment' : b.statusLabel;
+  const when = v ? `${b.monthly ? 'Next visit ' : ''}${fmtDate(v.date)}, ${fmtTime(v.time)}` : b.date ? `${fmtDate(b.date)}, ${fmtTime(b.time)}` : b.ref;
+  return `<a class="row" href="${esc(trackUrl(b.ref, b.token))}">
+    <span class="r-main"><b>${esc(b.service)}</b><small>${esc(when)}${v?.crew?.length ? `, ${esc(crewNames(v.crew))}` : ''}</small><span class="status ${cls}">${esc(label)}</span></span>
+    <span class="r-side">${esc(peso(b.total))}${b.monthly ? '<small>a month</small>' : ''}</span></a>`;
+}
+const isUpcoming = (b: BookingSummary) => b.live || (!!b.next && b.next.date >= today) || (!['cancelled', 'completed'].includes(b.status) && (!b.date || b.date >= today));
+const sortKey = (b: BookingSummary) => (b.next?.date || b.date || '9999') + (b.next?.time || b.time || '');
+
+function render(bookings: BookingSummary[]) {
+  const up = bookings.filter(isUpcoming).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
+  const past = bookings.filter((b) => !isUpcoming(b)).sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  if (!bookings.length) {
+    list.innerHTML = `<div class="empty"><p>No bookings yet. Book your first cleaning and you can follow your crew here on the day.</p><a class="btn btn-primary" href="/app/book/">Book a cleaning</a></div>`;
+    return;
+  }
+  list.innerHTML = (up.length ? `<p class="group-h">Upcoming</p><div class="list">${up.map(row).join('')}</div>` : '') +
+    (past.length ? `<p class="group-h">Past</p><div class="list">${past.map(row).join('')}</div>` : '');
+}
+
+// Bookings made on this phone before signing in (or without an account).
+async function local(): Promise<BookingSummary[]> {
+  const out = await Promise.all(saved.all().slice(0, 15).map(async (s) => {
+    try {
+      const r = await api<any>(`/api/app/bookings/${encodeURIComponent(s.ref)}?t=${encodeURIComponent(s.token)}`, { auth: false });
+      const b = r.booking;
+      const next = (r.visits || []).find((v: any) => !['done', 'cancelled'].includes(v.stage)) || null;
+      return { ref: b.ref, token: s.token, status: b.status, statusLabel: b.statusLabel, service: b.service, date: b.date, time: b.time, total: b.total, balance: b.balance, monthly: b.monthly, next, live: !!r.live && ['on_the_way', 'arrived', 'in_progress'].includes(r.live.stage) } as BookingSummary;
+    } catch { return null; }
+  }));
+  return out.filter(Boolean) as BookingSummary[];
+}
+
+async function load() {
+  if (session.token) {
+    signin.innerHTML = '';
+    try {
+      const me = await api<{ bookings: BookingSummary[] }>('/api/app/me');
+      const refs = new Set(me.bookings.map((b) => b.ref));
+      render([...me.bookings, ...(await local()).filter((b) => !refs.has(b.ref))]);
+      return;
+    } catch (e: any) {
+      if (session.token) { list.innerHTML = `<div class="empty"><p>${esc(e.message)}</p><button class="btn btn-ghost" onclick="location.reload()">Try again</button></div>`; return; }
+    }
+  }
+  mountSignIn(signin, () => { list.innerHTML = '<p class="muted pad">Loading…</p>'; load(); });
+  const mine = await local();
+  if (mine.length) { render(mine); list.insertAdjacentHTML('afterbegin', '<p class="group-h" style="margin-top:4px">Booked on this phone</p>'); }
+  else list.innerHTML = `<div class="empty"><p>New here? Book a cleaning in about a minute.</p><a class="btn btn-primary" href="/app/book/">Book a cleaning</a></div>`;
+}
+load();
+</script>

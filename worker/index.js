@@ -14,6 +14,7 @@
 //   RESEND_WEBHOOK_SECRET, FORWARD_TO  forward mail received at info@ to a phone inbox (e.g. Gmail);
 //                         RESEND_API_KEY then needs Full access so the Worker can read received mail
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
+import { appApi, adminApp, adminVisitsCard, ensureVisit, inPH } from './app.js';
 import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, planUpsellApplies, homeBandFor, HOME_PLAN_FROM } from '../src/lib/pricing.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
@@ -100,7 +101,7 @@ const LONG_FIELDS = ['instructions', 'focus', 'avoid', 'buildingRules', 'access'
 const PIN_RE = /\b(pin|code|passcode|password)\b\D{0,12}\d{3,}/i;
 // Where the booking came from (?source=facebook, messenger, pwa...): short lowercase tag only.
 const cleanSource = (v) => { const x = clean(v, 40).toLowerCase(); return /^[a-z0-9_-]+$/.test(x) ? x : ''; };
-const SOURCE_LABEL = { facebook: 'Facebook', messenger: 'Messenger', pwa: 'Home screen app', google: 'Google', viber: 'Viber', 'upsell-booking': 'Plan offer (booking page)', 'upsell-email': 'Plan offer (booking email)', 'upsell-after-job': 'Plan offer (thank-you email)' };
+const SOURCE_LABEL = { facebook: 'Facebook', messenger: 'Messenger', pwa: 'Home screen app', app: 'FreshStart app', google: 'Google', viber: 'Viber', 'upsell-booking': 'Plan offer (booking page)', 'upsell-email': 'Plan offer (booking email)', 'upsell-after-job': 'Plan offer (thank-you email)' };
 const sourceText = (d) => (d?.source ? SOURCE_LABEL[d.source] || d.source : '');
 const offerText = (b) => (b.q?.memberOffer ? MEMBER_OFFER.label : '');
 const offerWorth = (b) => (b.q?.memberOffer?.worth ? ` (${worthText(b.q.memberOffer.worth)}, done in the first month)` : '');
@@ -125,6 +126,11 @@ function validate(body) {
   for (const k of ['sqm', 'rooms', 'stains', 'band']) d[k] = body[k] === undefined || body[k] === '' ? '' : Number(body[k]);
   for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'commit3']) d[k] = !!body[k];
   d.source = cleanSource(body.source);
+  // Optional map pin from the app (where the crew should go). Saved in details as lat/lng.
+  if (body.lat != null && body.lat !== '') {
+    const lat = Number(body.lat), lng = Number(body.lng);
+    if (inPH(lat, lng)) { d.lat = lat; d.lng = lng; } else e.push('Move the map pin to your home in the Philippines.');
+  }
   // A tracked link (?source=facebook) answers "How did you hear about us?" when the customer has not.
   if (!d.heardFrom && ['facebook', 'messenger', 'google'].includes(d.source)) d.heardFrom = SOURCE_LABEL[d.source];
   d.addons = body.addons && typeof body.addons === 'object' ? Object.fromEntries(Object.entries(body.addons).slice(0, 10).map(([k, v]) => [clean(k, 20), typeof v === 'boolean' ? v : Number(v) || 0])) : {};
@@ -160,6 +166,7 @@ function validate(body) {
 async function api(req, env, ctx, url) {
   const path = url.pathname.replace(/\/+$/, '');
   if (path === '/api/inbound' && req.method === 'POST') return inbound(req, env, ctx);
+  if (path.startsWith('/api/app/') || path.startsWith('/api/crew/')) return appApi(req, env, ctx, url, path);
   if (path === '/api/bookings' && req.method === 'POST') {
     const body = await req.json().catch(() => null);
     if (!body) return json({ error: 'Invalid request.' }, 400);
@@ -362,7 +369,7 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0}.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#E3F1EC}.s-payment_submitted{background:#FFD9C2}.s-awaiting_payment{background:#FFF1C2}.s-confirmed{background:#BFEADB}.s-cancelled{background:#eee}.s-quote_requested{background:#D9E6FF}
 button,.btn{background:#0E4F4A;color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px}.btn2{background:#fff;color:#9C3F14;border:1px solid #9C3F14}input,textarea{font:inherit;padding:8px;border:1px solid #D6E2DD;border-radius:8px}a{color:#0E4F4A}dl{display:grid;grid-template-columns:180px 1fr;gap:6px 12px;margin:0}.filters a{display:inline-block;margin:4px 12px 4px 0}
 @media(max-width:700px){main{padding:10px}table.list,table.list tbody,table.list tr,table.list td{display:block;width:100%;box-sizing:border-box}table.list tr:first-child{display:none}table.list tr{background:#fff;border-radius:12px;margin:0 0 10px;padding:8px 4px;box-shadow:0 0 0 1px #D6E2DD}table.list td{border:0;padding:3px 10px}table.list{background:none}dl{grid-template-columns:1fr}dt{font-weight:700;margin-top:6px}form.inline{display:flex}form.inline input,form.inline select{width:100%!important}button,.btn{width:100%;padding:14px}}dt{color:#4A5F5C}form.inline{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 12px 6px 0}
-</style></head><body><header>FreshStart bookings <a href="/admin">All bookings</a></header><main>${inner}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+</style></head><body><header>FreshStart bookings <a href="/admin">All bookings</a><a href="/admin/dispatch">Dispatch</a><a href="/admin/crew">Crew</a></header><main>${inner}</main></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
 const listOffer = (b) => { try { return !!JSON.parse(b.quote).memberOffer; } catch { return false; } };
 async function admin(req, env, ctx, url) {
@@ -370,6 +377,8 @@ async function admin(req, env, ctx, url) {
   if (!authed(req, env)) return unauthorized();
   const D = await db(env);
   const path = url.pathname.replace(/\/+$/, '') || '/admin';
+  const appPage = await adminApp(req, env, ctx, url, path); // Crew, Dispatch, visits and map pin
+  if (appPage) return appPage;
   if (path === '/admin') {
     const f = url.searchParams.get('status');
     const rows = (await (f ? D.prepare('SELECT * FROM bookings WHERE status = ? ORDER BY id DESC LIMIT 300').bind(f) : D.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 300')).all()).results;
@@ -398,11 +407,13 @@ async function admin(req, env, ctx, url) {
       await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, pay_confirmed_at = ?, updated_at = ?, pay_method = COALESCE(?, pay_method), pay_reference = COALESCE(?, pay_reference) WHERE ref = ?')
         .bind(paid >= b.total ? 'completed' : 'confirmed', paid, now(), now(), clean(form.get('method'), 30) || null, clean(form.get('reference'), 60) || null, ref).run();
       b = await getBooking(env, ref);
+      await ensureVisit(env, b);
       ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, amount), syncSheet(env, b, 'Payment verified, booking confirmed', amount)]));
     } else if (m[3] === 'complete') {
       const received = amount || Math.max(0, b.total - b.paid_amount);
       await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, updated_at = ? WHERE ref = ?').bind('completed', b.paid_amount + received, now(), ref).run();
       b = await getBooking(env, ref);
+      await ensureVisit(env, b);
       // Balance is paid on the job day, so the job is done: receipt, then the thank-you with the plan offer (one-time home jobs).
       const thanks = planUpsellApplies(b.service) && !b.d.upsellSentAt;
       ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, received, { upsell: !thanks }), syncSheet(env, b, 'Balance received, paid in full', received),
@@ -434,6 +445,7 @@ async function admin(req, env, ctx, url) {
 <div class="card">${actions.join('') || 'No actions.'}<p style="font-size:13px;color:#4A5F5C;margin:8px 0 0">Always check the payment in the GCash or bank app before marking it paid, never from a screenshot alone. Confirming emails the customer their confirmation and payment acknowledgment.</p></div>
 <div class="card"><dl>${field('Service', b.service_label)}${field('Member offer', offerText(b) && offerText(b) + offerWorth(b))}${field('Date and time', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`)}${field('Total', peso(b.total))}${field('Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote request'})`)}${field('Paid', peso(b.paid_amount))}${field('Balance', peso(balance))}${field('Payment', [b.pay_method, b.pay_reference].filter(Boolean).join(' · '))}${field('Notes', b.admin_note)}</dl></div>
 <div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}${field('Source', sourceText(d))}${field('Details added by customer', d.extrasAt && manila(d.extrasAt))}</dl></div>
+${await adminVisitsCard(env, b)}
 <div class="card"><h3 style="margin-top:0">Price</h3>${linesTable(b)}${(b.q.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}</div>
 <div class="card"><form method="post" action="/admin/booking/${esc(ref)}/note"><b>Internal note</b><br><textarea name="note" rows="3" style="width:100%">${esc(b.admin_note || '')}</textarea><br><button>Save note</button></form></div>
 <p><small>Created ${esc(b.created_at)} · Customer link: <a href="/booking/?ref=${esc(ref)}&t=${esc(b.token)}">booking page</a></small></p>`);
@@ -495,3 +507,6 @@ async function inbound(req, env, ctx) {
   })());
   return json({ ok: true });
 }
+
+// Shared with worker/app.js (customer app, crew app, dispatch).
+export { json, esc, clean, now, manilaToday, safeEqual, token, site, getBooking, publicView, sendEmail, shell, alertAdmin, fmtDate, fmtTime, adminPage, db, statusLabel };

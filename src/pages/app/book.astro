@@ -1,0 +1,427 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import { icons } from '../../app/icons';
+import { AREAS, OTHER_QC, HOME_ADDONS, AIRBNB, PAY_AHEAD, MEMBER_OFFER, membershipPlan } from '../../lib/pricing.js';
+const home = membershipPlan('home');
+const times: [string, string][] = [['07:00', '7 AM'], ['08:00', '8 AM'], ['09:00', '9 AM'], ['10:00', '10 AM'], ['11:00', '11 AM'], ['13:00', '1 PM'], ['14:00', '2 PM'], ['15:00', '3 PM'], ['16:00', '4 PM'], ['17:00', '5 PM'], ['18:00', '6 PM']];
+const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
+// Services booked inside the app. Everything else opens the website form (same booking system).
+const inApp: [string, string, string][] = [
+  ['membership_home', 'Weekly cleaning plan', 'From ₱1,990 a month, free deep clean with 3 months'],
+  ['standard', 'Standard home clean', '₱35 per sqm, from ₱1,490'],
+  ['deep', 'Deep clean', '₱60 per sqm, from ₱3,490'],
+  ['moveout', 'Move-in / move-out clean', 'Empty home, ₱50 per sqm, from ₱2,990'],
+  ['afterparty', 'After-party clean-up', '₱45 per sqm, from ₱2,490'],
+  ['airbnb', 'Airbnb turnover', 'From ₱990 a turnover'],
+  ['office_std', 'Office, shop or clinic: standard clean', '₱35 per sqm, from ₱1,990'],
+  ['office_deep', 'Office, shop or clinic: deep clean', '₱60 per sqm, from ₱3,990'],
+  ['office_visit', 'Business cleaning: single visit', '₱25 per sqm, from ₱990'],
+];
+---
+<AppShell title="Book a cleaning | FreshStart" bare>
+  <div class="mapview" id="map" aria-label="Map: drag to place the pin on your home"></div>
+  <div class="center-pin" data-pin hidden>
+    <svg viewBox="0 0 36 46" width="40" height="51" aria-hidden="true"><path d="M18 45s15-15.6 15-27A15 15 0 0 0 3 18c0 11.4 15 27 15 27z" fill="#FF9A5C" stroke="#9C3F14" stroke-width="2"/><circle cx="18" cy="18" r="5" fill="#16302D"/></svg>
+  </div>
+  <button type="button" class="locate" data-locate aria-label="Use my current location" set:html={icons.locate} hidden />
+
+  <div class="map-top">
+    <button type="button" class="icon-btn" data-back aria-label="Back" set:html={icons.back} />
+    <div class="map-pill" data-map-hint>Move the map to put the pin on your home</div>
+  </div>
+
+  <form class="sheet" id="bk" novalidate>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-body">
+      <div class="steps" aria-hidden="true">{[1, 2, 3, 4, 5, 6].map(() => <i />)}</div>
+
+      <!-- 1. Location -->
+      <section data-step="place">
+        <h2>Where are we cleaning?</h2>
+        <p class="hint" style="margin:-8px 0 12px">Our crew uses this pin to find you. You can fine-tune it any time before the visit.</p>
+        <button type="button" class="btn btn-ghost btn-block" data-locate-2><span set:html={icons.locate} />Use my current location</button>
+        <p class="err" data-geo-err hidden></p>
+      </section>
+
+      <!-- 2. Address -->
+      <section data-step="address" hidden>
+        <h2>Address details</h2>
+        <label class="field">House or unit no. and street<input name="street" maxlength="200" autocomplete="address-line1" placeholder="e.g. Lot 12 Block 4, Mabuhay St."></label>
+        <label class="field">Subdivision or building <span class="muted">(optional)</span><input name="subdivision" maxlength="200" autocomplete="address-line2"></label>
+        <label class="field">Area
+          <select name="barangay"><option value="">Choose your area</option>{AREAS.map((a) => <option>{a}</option>)}<option>{OTHER_QC}</option></select>
+        </label>
+        <label class="field" data-otherqc hidden>Barangay<input name="barangayOther" maxlength="100"></label>
+        <label class="field">Landmark <span class="muted">(optional)</span><input name="landmark" maxlength="200" placeholder="e.g. Blue gate beside the sari-sari store"></label>
+        <p class="hint">Transport is included in our six areas. Elsewhere in Quezon City, +₱200.</p>
+      </section>
+
+      <!-- 3. Service and options -->
+      <section data-step="service" hidden>
+        <h2 data-svc-h>What do you need?</h2>
+        <div class="choices" data-svc-list role="radiogroup" aria-label="Service">
+          {inApp.map(([id, label, sub]) => (
+            <label class="choice"><input type="radio" name="service" value={id}><span class="c-main"><b>{label}</b><small>{sub}</small></span></label>
+          ))}
+          <a class="choice" href="/book/?source=app" style="text-decoration:none;color:inherit"><span class="c-main"><b>Something else</b><small>Sofa, car care, pressure washing, junk removal, Property Care and more</small></span><span set:html={icons.chevron} /></a>
+        </div>
+
+        <div data-opts hidden>
+          <button type="button" class="link-btn" data-change-svc>Change service</button>
+
+          <div data-k="membership">
+            <p class="field" style="margin-bottom:8px">Home size</p>
+            <div class="choices" role="radiogroup" aria-label="Home size">
+              {home.bands.map((b: string, i: number) => <label class="choice"><input type="radio" name="band" value={i} checked={i === 0}><span class="c-main"><b>{b}</b></span><span class="c-price" data-band-price={i}></span></label>)}
+            </div>
+            <p class="field" style="margin-bottom:8px">Plan</p>
+            <div class="choices" role="radiogroup" aria-label="Plan">
+              {home.tiers.map((t: any) => (
+                <label class="choice"><input type="radio" name="tier" value={t.name} checked={t.name === 'Fresh'}><span class="c-main"><b>{t.name}{t.popular && <span class="badge">Popular</span>}</b><small>{t.visits}</small></span><span class="c-price" data-tier-price={t.name}></span></label>
+              ))}
+            </div>
+            <p class="field" style="margin-bottom:8px">Payment</p>
+            <div class="chips" role="radiogroup" aria-label="Payment term">
+              {PAY_AHEAD.map((p: any) => <label class="chip"><input type="radio" name="term" value={p.key} checked={p.months === 1}><span>{p.label}{p.note && <small>{p.note}</small>}</span></label>)}
+            </div>
+            <div data-offer>
+              <label class="check" style="background:var(--lagoon-soft);padding:12px;border-radius:14px"><input type="checkbox" name="commit3" checked><span><b>Commit to 3 months, get a free deep clean</b><br><small class="muted" data-offer-worth></small></span></label>
+              <p class="hint" style="margin-top:0">{MEMBER_OFFER.finePrint}</p>
+            </div>
+            <p class="hint" data-spotless hidden style="margin-top:0"><b>Deep clean included in month 1.</b></p>
+          </div>
+
+          <div data-k="sqm">
+            <label class="field">Floor area in sqm<input name="sqm" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 60"></label>
+            <p class="hint">Count every floor. A studio is about 25 sqm, a 2-bedroom condo about 55 sqm.</p>
+            <label class="check" data-clinic><input type="checkbox" name="isClinic"> This is a clinic (₱30 per sqm a visit)</label>
+            <details data-addons style="margin:0 0 12px">
+              <summary style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">Add-ons (optional)</summary>
+              {HOME_ADDONS.map((a: any) => a.perUnit
+                ? <label class="field" style="display:flex;align-items:center;gap:12px;font-weight:500"><span style="flex:1">{a.label} <span class="muted">₱{a.price}</span></span><input type="number" min="0" max={a.max} value="0" inputmode="numeric" data-addon={a.id} style="width:90px;margin:0"></label>
+                : <label class="check"><input type="checkbox" data-addon={a.id}> {a.label} (₱{a.price})</label>)}
+            </details>
+          </div>
+
+          <div data-k="airbnb">
+            <div class="choices" role="radiogroup" aria-label="Unit size">
+              {Object.entries(AIRBNB).map(([k, v]: [string, any]) => <label class="choice"><input type="radio" name="unit" value={k}><span class="c-main"><b>{v[0]}</b></span><span class="c-price">{peso(v[1])}</span></label>)}
+            </div>
+            <label class="check"><input type="checkbox" name="linen"> Linen exchange (+₱320)</label>
+            <label class="check"><input type="checkbox" name="backToBack"> Back-to-back check-out and check-in (+₱200)</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. When -->
+      <section data-step="when" hidden>
+        <h2 data-when-h>When should we come?</h2>
+        <div class="days" data-days role="radiogroup" aria-label="Date"></div>
+        <label class="field">Or pick a later date<input name="dateOther" type="date"></label>
+        <p class="field" style="margin-bottom:8px">Start time</p>
+        <div class="chips" role="radiogroup" aria-label="Start time">
+          {times.map(([v, l]) => <label class="chip"><input type="radio" name="time" value={v}><span>{l}</span></label>)}
+        </div>
+        <p class="hint" data-when-hint>Monday to Friday. Weekends by appointment (+30%). For same-day jobs, call or message us.</p>
+      </section>
+
+      <!-- 5. Contact -->
+      <section data-step="contact" hidden>
+        <h2>Your details</h2>
+        <label class="field">Full name<input name="name" maxlength="200" autocomplete="name"></label>
+        <label class="field">Mobile<input name="mobile" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="0917 123 4567"></label>
+        <label class="field">Email<input name="email" type="email" maxlength="200" autocomplete="email" inputmode="email"></label>
+        <p class="hint">We email your booking number and payment details here.</p>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr" aria-hidden="true">
+      </section>
+
+      <!-- 6. Review -->
+      <section data-step="review" hidden>
+        <h2>Review and book</h2>
+        <dl class="kv" data-review></dl>
+        <div style="margin:14px 0 4px" data-lines></div>
+        <ul class="notes" data-notes></ul>
+        <label class="check" style="margin-top:16px;background:var(--lagoon-soft);padding:12px;border-radius:14px"><input type="checkbox" name="consent"><span>I agree to the booking terms (GCash or bank transfer; free cancellation up to 24 hours before, ₱300 after) and the <a href="/privacy/">privacy notice</a>.</span></label>
+      </section>
+      <p class="err" data-err role="alert" hidden></p>
+    </div>
+    <div class="sheet-foot">
+      <div class="price" aria-live="polite"><b data-price>—</b><small data-price-sub>Set your location</small></div>
+      <button type="submit" class="btn btn-primary" data-next>Confirm location</button>
+    </div>
+  </form>
+</AppShell>
+
+<script>
+import { quote, SERVICES, OTHER_QC, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, PAY_LABEL } from '../../lib/pricing.js';
+import { makeMap, L } from '../../app/map';
+import { session, place, saved, peso, esc, fmtDate, fmtTime, trackUrl } from '../../app/core';
+
+const f = document.getElementById('bk') as HTMLFormElement;
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll(s)] as T[];
+const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement | null)?.value?.trim() || '';
+const radio = (n: string) => (f.querySelector(`input[name="${n}"]:checked`) as HTMLInputElement | null)?.value || '';
+const checked = (n: string) => !!(f.querySelector(`input[name="${n}"]`) as HTMLInputElement | null)?.checked;
+const setVal = (n: string, v?: string) => { const el = f.elements.namedItem(n) as HTMLInputElement | null; if (el && v) el.value = v; };
+const setRadio = (n: string, v: string) => { const el = f.querySelector(`input[name="${n}"][value="${CSS.escape(v)}"]`) as HTMLInputElement | null; if (el) el.checked = true; return !!el; };
+
+const IN_APP = ['membership_home', 'standard', 'deep', 'moveout', 'afterparty', 'airbnb', 'office_std', 'office_deep', 'office_visit'];
+const STEPS = ['place', 'address', 'service', 'when', 'contact', 'review'] as const;
+type Step = typeof STEPS[number];
+
+// ---- query and saved state ----
+const qp = new URLSearchParams(location.search);
+const qService = qp.get('service') || '';
+if (qService && SERVICES[qService] && !IN_APP.includes(qService)) location.replace(`/book/?service=${encodeURIComponent(qService)}&source=app`);
+if (IN_APP.includes(qService)) setRadio('service', qService);
+if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
+if (qp.get('band')) setRadio('band', qp.get('band')!);
+const pl = place.get();
+for (const k of ['street', 'subdivision', 'barangay', 'barangayOther', 'landmark'] as const) setVal(k, pl[k]);
+const cust = session.customer;
+if (cust) { setVal('name', cust.name); setVal('mobile', cust.mobile); setVal('email', cust.email); }
+let pinned: { lat: number; lng: number } | null = pl.lat && pl.lng ? { lat: pl.lat, lng: pl.lng } : null;
+
+// ---- map with a fixed centre pin above the sheet ----
+const map = makeMap($('#map'));
+const pinEl = $('[data-pin]');
+function pinPoint() {
+  const sheetTop = f.getBoundingClientRect().top;
+  return L.point(innerWidth / 2, Math.max(120, sheetTop / 2 + 20));
+}
+function placePin() {
+  const p = pinPoint();
+  pinEl.style.top = `${p.y}px`;
+  $('[data-locate]').style.top = `${Math.max(70, f.getBoundingClientRect().top - 62)}px`;
+}
+function centreOn(lat: number, lng: number, zoom = 17) {
+  map.setView([lat, lng], zoom, { animate: false });
+  const p = pinPoint();
+  map.panBy([0, map.getSize().y / 2 - p.y], { animate: false });
+}
+function pinLatLng() { const ll = map.containerPointToLatLng(pinPoint()); return { lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6) }; }
+const inPH = (p: { lat: number; lng: number }) => p.lat >= 4 && p.lat <= 21 && p.lng >= 116 && p.lng <= 127;
+let homeMarker: L.Marker | null = null;
+
+async function locate() {
+  const err = $('[data-geo-err]');
+  err.hidden = true;
+  if (!('geolocation' in navigator)) { err.textContent = 'This phone can’t share its location. Move the map to your home instead.'; err.hidden = false; return; }
+  const btns = $$<HTMLButtonElement>('[data-locate],[data-locate-2]'); btns.forEach((b) => (b.disabled = true));
+  navigator.geolocation.getCurrentPosition((pos) => {
+    btns.forEach((b) => (b.disabled = false));
+    centreOn(pos.coords.latitude, pos.coords.longitude, 18);
+  }, (e) => {
+    btns.forEach((b) => (b.disabled = false));
+    err.textContent = e.code === 1 ? 'Location is turned off for this app. Move the map to your home instead, or allow location in your phone settings.' : 'We couldn’t find your location. Move the map to your home instead.';
+    err.hidden = false;
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+}
+$('[data-locate]').addEventListener('click', locate);
+$('[data-locate-2]').addEventListener('click', locate);
+
+// ---- request body (same shape as the website form, plus lat/lng/source) ----
+const sid = () => radio('service');
+function data() {
+  const s = SERVICES[sid()];
+  const d: Record<string, any> = {
+    service: sid(), name: val('name'), mobile: val('mobile'), email: val('email'),
+    street: val('street'), subdivision: val('subdivision'), barangay: val('barangay'), barangayOther: val('barangayOther'), landmark: val('landmark'),
+    date: chosenDate(), time: radio('time'), consent: checked('consent'), website: val('website'), source: 'app',
+    sqm: '', band: '', addons: {}, cars: [], linen: false, backToBack: false, isClinic: false,
+  };
+  if (pinned) { d.lat = pinned.lat; d.lng = pinned.lng; }
+  if (s?.kind === 'membership') {
+    d.tier = radio('tier'); d.term = radio('term') || 'm'; d.band = radio('band');
+    const ahead = (PAY_AHEAD.find((p: any) => p.key === d.term)?.months || 1) >= MEMBER_OFFER.minMonths;
+    d.commit3 = MEMBER_OFFER.tiers.includes(d.tier) && (checked('commit3') || ahead);
+  } else if (s?.kind === 'sqm') {
+    d.sqm = val('sqm');
+    d.isClinic = sid() === 'office_visit' && checked('isClinic');
+    if (s.addons) for (const el of $$<HTMLInputElement>('[data-addon]')) d.addons[el.dataset.addon!] = el.type === 'checkbox' ? el.checked : Number(el.value) || 0;
+  } else if (s?.kind === 'airbnb') {
+    d.unit = radio('unit'); d.linen = checked('linen'); d.backToBack = checked('backToBack');
+  }
+  return d;
+}
+
+// ---- dates: a strip of the next 21 days from tomorrow, or any later date ----
+const DAY = 864e5;
+const base = Date.now() + 8 * 3600e3;
+const minDate = new Date(base + DAY).toISOString().slice(0, 10);
+const maxDate = new Date(base + 120 * DAY).toISOString().slice(0, 10);
+const other = f.elements.namedItem('dateOther') as HTMLInputElement;
+other.min = minDate; other.max = maxDate;
+$('[data-days]').innerHTML = Array.from({ length: 21 }, (_, i) => {
+  const iso = new Date(base + (i + 1) * DAY).toISOString().slice(0, 10);
+  const dt = new Date(iso + 'T00:00:00Z');
+  const wk = isWeekend(iso);
+  return `<label class="day"><input type="radio" name="day" value="${iso}"><span>${dt.toLocaleDateString('en-PH', { weekday: 'short', timeZone: 'UTC' })}<b>${dt.getUTCDate()}</b>${dt.toLocaleDateString('en-PH', { month: 'short', timeZone: 'UTC' })}<i>${wk ? '+30%' : ''}</i></span></label>`;
+}).join('');
+f.addEventListener('change', (e) => {
+  const t = e.target as HTMLInputElement;
+  if (t.name === 'day') other.value = '';
+  if (t.name === 'dateOther' && t.value) $$<HTMLInputElement>('input[name=day]').forEach((x) => (x.checked = false));
+});
+function chosenDate() { return other.value || radio('day'); }
+
+// ---- render ----
+let step: Step = 'place';
+const err = $('[data-err]');
+function render() {
+  const d = data();
+  const s = SERVICES[d.service];
+  const k = s?.kind;
+  const i = STEPS.indexOf(step);
+  $$('[data-step]').forEach((el) => (el.hidden = el.dataset.step !== step));
+  $$('.steps i').forEach((el, n) => el.classList.toggle('on', n <= i));
+  const onMap = step === 'place';
+  pinEl.hidden = !onMap; $('[data-locate]').hidden = !onMap; $('[data-map-hint]').hidden = !onMap;
+  if (homeMarker) homeMarker.setOpacity(onMap ? 0 : 1);
+  $('[data-otherqc]').hidden = d.barangay !== OTHER_QC;
+
+  // Service list or the chosen service's options
+  $('[data-svc-list]').hidden = !!s;
+  $('[data-opts]').hidden = !s;
+  $('[data-svc-h]').textContent = s ? (d.service === 'membership_home' ? 'Weekly cleaning plan' : s.label) : 'What do you need?';
+  $$('[data-k]').forEach((el) => (el.hidden = el.dataset.k !== k));
+  if (k === 'sqm') { ($('[data-clinic]')).hidden = d.service !== 'office_visit'; $('[data-addons]').hidden = !s.addons; }
+  if (k === 'membership') {
+    const plan = membershipPlan('home');
+    const band = Number(d.band) || 0;
+    for (const t of plan.tiers) { const el = document.querySelector(`[data-tier-price="${t.name}"]`); if (el) el.textContent = t.prices[band] ? `${peso(t.prices[band][0])}/mo` : ''; }
+    const tier = plan.tiers.find((t: any) => t.name === d.tier) || plan.tiers[1];
+    $$('[data-band-price]').forEach((el) => { const pr = tier.prices[Number(el.dataset.bandPrice)]; el.textContent = pr ? `${peso(pr[0])}/mo` : ''; });
+    const offerTier = MEMBER_OFFER.tiers.includes(d.tier);
+    const ahead = (PAY_AHEAD.find((p: any) => p.key === d.term)?.months || 1) >= MEMBER_OFFER.minMonths;
+    $('[data-offer]').hidden = !offerTier;
+    const c = f.elements.namedItem('commit3') as HTMLInputElement;
+    if (ahead) c.checked = true;
+    c.disabled = ahead;
+    $('[data-offer-worth]').textContent = offerTier ? (ahead ? 'Included with your pay-ahead term. ' : '') + `Normally ${worthText(deepCleanWorth(plan.bands[band])).replace(/^worth /, '')} for this home size.` : '';
+    $('[data-spotless]').hidden = d.tier !== 'Spotless';
+  }
+  $('[data-when-h]').textContent = s?.monthly ? 'When is the first visit?' : 'When should we come?';
+  $('[data-when-hint]').textContent = s?.monthly ? 'Your plan visits then repeat on the same weekday. We confirm the exact slot.' : 'Monday to Friday. Weekends by appointment (+30%). For same-day jobs, call or message us.';
+
+  // Price bar
+  const q = quote(d);
+  const price = $('[data-price]'), sub = $('[data-price-sub]');
+  if (!s) { price.textContent = '—'; sub.textContent = step === 'place' ? 'Set your location' : 'Choose a service'; }
+  else if (q.total) {
+    const months = PAY_AHEAD.find((p: any) => p.key === d.term)?.months || 1;
+    price.textContent = s.monthly && months === 1 ? `${peso(q.total)}/mo` : peso(q.total);
+    sub.textContent = q.memberOffer ? '+ free deep clean' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : (PAY_LABEL as any)[q.payType] || '';
+  } else { price.textContent = '—'; sub.textContent = q.errors[0] || ''; }
+
+  // Review
+  if (step === 'review') {
+    const addr = [d.street, d.subdivision, d.barangay === OTHER_QC ? `${d.barangayOther}, QC` : d.barangay].filter(Boolean).join(', ');
+    const rows: [string, string][] = [
+      ['Service', d.service === 'membership_home' ? `Home plan: ${d.tier}` : s.label],
+      [s.monthly ? 'First visit' : 'Date', `${fmtDate(d.date)}, ${fmtTime(d.time)}`],
+      ['Address', addr], ['Contact', `${d.name}, ${d.mobile}`],
+    ];
+    $('[data-review]').innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.worth && l.worth[0] === l.worth[1] ? `<s>${esc(peso(l.worth[1]))}</s>` : ''}${esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>Total</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
+    const notes = [...q.notes];
+    if (d.date && isWeekend(d.date) && !s.monthly) notes.push('Weekend dates are by appointment; we confirm the slot.');
+    $('[data-notes]').innerHTML = notes.map((n: string) => `<li>${esc(n)}</li>`).join('');
+  }
+
+  const next = $<HTMLButtonElement>('[data-next]');
+  if (!next.disabled) next.textContent = step === 'place' ? 'Confirm location' : step === 'review' ? 'Book now' : 'Next';
+  requestAnimationFrame(placePin);
+  return { d, q, s };
+}
+
+function check(): string {
+  const { d, q, s } = render();
+  if (step === 'place') {
+    const p = pinLatLng();
+    if (!inPH(p)) return 'Move the pin to your home in Quezon City.';
+  }
+  if (step === 'address') {
+    if (!d.street) return 'Enter your house or unit number and street.';
+    if (!d.barangay) return 'Choose your area.';
+    if (d.barangay === OTHER_QC && !d.barangayOther) return 'Enter your barangay.';
+  }
+  if (step === 'service') {
+    if (!s) return 'Choose a service.';
+    if (q.errors.length) return q.errors[0];
+  }
+  if (step === 'when') {
+    if (!d.date) return 'Choose a date.';
+    if (d.date < minDate) return 'Choose a date from tomorrow. For same-day jobs, call or message us.';
+    if (d.date > maxDate) return 'Choose a date within the next 4 months.';
+    if (!d.time) return 'Choose a start time.';
+  }
+  if (step === 'contact') {
+    if (!d.name) return 'Enter your full name.';
+    if (!/^(\+?63|0)9\d{9}$/.test(String(d.mobile).replace(/[\s-]/g, ''))) return 'Enter a Philippine mobile number, e.g. 0917 123 4567.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return 'Enter a valid email for your confirmation.';
+  }
+  if (step === 'review' && !d.consent) return 'Please agree to the booking terms.';
+  return '';
+}
+
+function go(to: Step, push = true) {
+  if (step === 'place' && to !== 'place') {
+    pinned = pinLatLng();
+    place.set(pinned);
+    if (homeMarker) homeMarker.setLatLng([pinned.lat, pinned.lng]);
+    else homeMarker = L.marker([pinned.lat, pinned.lng], { icon: (L as any).divIcon({ className: 'pin-home', iconSize: [36, 46], iconAnchor: [18, 44], html: pinEl.innerHTML }), interactive: false }).addTo(map);
+  }
+  step = to;
+  err.hidden = true;
+  if (push) history.pushState({ step: to }, '', location.href);
+  render();
+  ($('.sheet-body')).scrollTop = 0;
+  if (to === 'place' && pinned) requestAnimationFrame(() => centreOn(pinned!.lat, pinned!.lng, map.getZoom()));
+  else if (pinned) requestAnimationFrame(() => { const p = pinPoint(); const c = map.latLngToContainerPoint([pinned!.lat, pinned!.lng]); map.panBy([c.x - p.x, c.y - p.y], { animate: true }); });
+}
+
+$('[data-back]').addEventListener('click', () => { if (STEPS.indexOf(step) > 0 && history.state?.step) history.back(); else location.href = '/app/'; });
+window.addEventListener('popstate', (e) => { if (e.state?.step) go(e.state.step, false); else go('place', false); });
+$('[data-change-svc]').addEventListener('click', () => { $$<HTMLInputElement>('input[name=service]').forEach((x) => (x.checked = false)); render(); });
+f.addEventListener('input', () => render());
+f.addEventListener('change', () => render());
+addEventListener('resize', placePin);
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = check();
+  if (msg) { err.textContent = msg; err.hidden = false; return; }
+  const i = STEPS.indexOf(step);
+  if (step !== 'review') {
+    go(STEPS[i + 1]);
+    return;
+  }
+  const btn = $<HTMLButtonElement>('[data-next]');
+  btn.disabled = true; btn.textContent = 'Booking…';
+  try {
+    const body = data();
+    const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again or message us.');
+    saved.add(out.ref, out.token);
+    place.set({ street: body.street, subdivision: body.subdivision, barangay: body.barangay, barangayOther: body.barangayOther, landmark: body.landmark });
+    if (!session.customer) try { localStorage.setItem('fs-app-contact', JSON.stringify({ name: body.name, mobile: body.mobile, email: body.email })); } catch {}
+    location.href = `${trackUrl(out.ref, out.token)}&new=1`;
+  } catch (ex: any) {
+    err.textContent = ex.message; err.hidden = false; btn.disabled = false; render();
+  }
+});
+
+// Contact details remembered from an earlier booking on this phone.
+if (!cust) try { const c = JSON.parse(localStorage.getItem('fs-app-contact') || 'null'); if (c) { setVal('name', c.name); setVal('mobile', c.mobile); setVal('email', c.email); } } catch {}
+
+// Start: on the map, unless ?step=place was not asked for and the address is already known.
+const known = pinned && val('street') && val('barangay') && qp.get('step') !== 'place';
+history.replaceState({ step: 'place' }, '', location.href);
+render();
+if (pinned) centreOn(pinned.lat, pinned.lng, 17);
+else if (qp.get('step') === 'place') locate();
+if (known) go('service');
+</script>
