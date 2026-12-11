@@ -13,7 +13,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>{title}</title>
   <meta name="robots" content="noindex" />
-  <meta name="description" content="Book FreshStart cleaning in North Quezon City and track your crew live." />
+  <meta name="description" content="Book FreshStart cleaning in North Quezon City and check your bookings anytime." />
   <meta name="theme-color" content="#0E4F4A" />
   <link rel="manifest" href="/app/manifest.webmanifest" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -43,7 +43,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
 
   <div class="install" data-install hidden role="dialog" aria-label="Install the FreshStart app">
     <img src="/icons/icon-192.png" width="42" height="42" alt="" />
-    <p><b>Get the FreshStart app</b><span data-install-text>Book in seconds and track your crew live.</span></p>
+    <p><b>Get the FreshStart app</b><span data-install-text>Book in seconds and check your bookings anytime.</span></p>
     <button type="button" class="btn btn-primary" data-install-add>Install</button>
     <button type="button" class="x" data-install-x aria-label="Not now">×</button>
   </div>
@@ -58,18 +58,27 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
     const KEY = 'fs-app-install';
     const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
     const fullScreen = !!document.querySelector('.app.bare');
-    const ok = () => { try { const t = Number(localStorage.getItem(KEY) || 0); return !standalone && !fullScreen && Date.now() - t > 7 * 864e5; } catch { return false; } };
+    // Visitors from the website's "Download the app" button or the QR code (?install=1 / ?source=qr) see it right away.
+    const forced = /[?&](install=1|source=qr)\b/.test(location.search);
+    const ok = () => { try { const t = Number(localStorage.getItem(KEY) || 0); return !standalone && !fullScreen && (forced || Date.now() - t > 7 * 864e5); } catch { return false; } };
     const seen = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
     let deferred: any = null;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (ok()) setTimeout(() => { if (ok()) { box.hidden = false; seen(); } }, 2500); });
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (ok()) setTimeout(() => { if (ok()) { box.hidden = false; seen(); } }, forced ? 300 : 2500); });
     const ua = navigator.userAgent;
     const ios = /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram/.test(ua);
+    // iPhone: only Safari can add the app to the home screen, so in-app browsers (Facebook, Messenger, Chrome) get told to switch.
+    const iosOther = /iPhone|iPad|iPod/.test(ua) && !ios;
+    if (iosOther && !standalone && (forced || ok())) setTimeout(() => {
+      box.querySelector('[data-install-text]')!.textContent = 'To install on iPhone, open this page in Safari, then tap Share → “Add to Home Screen”.';
+      (box.querySelector('[data-install-add]') as HTMLElement).hidden = true;
+      box.hidden = false; seen();
+    }, forced ? 300 : 3500);
     if (ios && ok()) setTimeout(() => {
       if (!ok()) return;
       box.querySelector('[data-install-text]')!.textContent = 'Tap Share, then “Add to Home Screen”.';
       (box.querySelector('[data-install-add]') as HTMLElement).hidden = true;
       box.hidden = false; seen();
-    }, 3500);
+    }, forced ? 300 : 3500);
     box.querySelector('[data-install-add]')!.addEventListener('click', async () => {
       box.hidden = true;
       if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch {} deferred = null; }

@@ -140,6 +140,17 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <main id="main">
     <slot />
   </main>
+  <section class="getapp" aria-labelledby="getapp-h">
+    <div class="wrap getapp-in">
+      <img class="getapp-qr" src="/app-qr.svg" width="132" height="132" alt="QR code to download the FreshStart app" loading="lazy" />
+      <div class="getapp-txt">
+        <p class="getapp-h" id="getapp-h">Get the FreshStart app</p>
+        <p>Book in a minute, pay by GCash, and check your booking anytime from your phone.</p>
+        <p class="getapp-cta"><a class="btn btn-primary" href="/app/?install=1" data-track="click_app">Download the app</a></p>
+        <p class="getapp-note"><span class="getapp-scan">Scan the QR code with your phone camera. </span>Free on Android and iPhone (iPhone: open in Safari, tap Share, then “Add to Home Screen”).</p>
+      </div>
+    </div>
+  </section>
   <footer class="site-footer">
     <div class="wrap foot">
       <div>
@@ -181,7 +192,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
       {contact.phone && <a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? ''}</a>}
     </div>
     <a class="btn btn-primary sheet-book" href="/book/" data-track="click_book">Book online</a>
-    <p class="sheet-app"><a href="/app/" data-track="click_app">Get the FreshStart app: book and track your crew live</a></p>
+    <p class="sheet-app"><a href="/app/" data-track="click_app">Get the FreshStart app: book and check your booking anytime</a></p>
     <form method="dialog"><button class="sheet-close">Close</button></form>
   </dialog>
   <dialog class="sheet" id="svc-sheet" aria-labelledby="svc-h">
