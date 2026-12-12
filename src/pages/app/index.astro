@@ -1,19 +1,13 @@
 ---
 import AppShell from '../../layouts/AppShell.astro';
 import { icons } from '../../app/icons';
-import { HOME_PLAN_FROM } from '../../lib/pricing.js';
+import { HOME_PLAN_FROM, SERVICES } from '../../lib/pricing.js';
 const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
-// In-app booking for the core services; the rest open the full website form inside the app.
-const services: [string, string, string, string?][] = [
-  ['standard', 'Standard clean', '/app/book/?service=standard'],
-  ['deep', 'Deep clean', '/app/book/?service=deep'],
-  ['moveout', 'Move-out', '/app/book/?service=moveout'],
-  ['afterparty', 'After-party', '/app/book/?service=afterparty'],
-  ['airbnb', 'Airbnb turnover', '/app/book/?service=airbnb'],
-  ['office', 'Office & shop', '/app/book/?service=office_std'],
-  ['pressure', 'Pressure washing', '/book/?service=driveway&source=app'],
-  ['car', 'Car wash', '/book/?service=carwash&source=app'],
-  ['property', 'Property Care', '/book/?service=vhc&source=app'],
+// Home screen keeps it simple: the plan, three one-time cleans, and "More services".
+const services: [string, string, string, string][] = [
+  ['standard', 'Home cleaning', 'A regular clean of every room', '/app/book/?service=standard'],
+  ['deep', 'Deep clean', 'Kitchen and bathroom scrubbed', '/app/book/?service=deep'],
+  ['moveout', 'Move-in or move-out', 'For an empty home', '/app/book/?service=moveout'],
 ];
 ---
 <AppShell title="FreshStart Cleaning" tab="home">
@@ -21,11 +15,7 @@ const services: [string, string, string, string?][] = [
     <header class="hero">
       <div class="brand"><img src="/icons/icon-192.png" width="28" height="28" alt="" />FreshStart</div>
       <h1 data-greet>A clean home, booked in a minute.</h1>
-      <a class="addr-chip" href="/app/book/?step=place" data-addr>
-        <span set:html={icons.pin} />
-        <span class="ac-main"><small>Where are we cleaning?</small><b data-addr-text>Set your address</b></span>
-        <span set:html={icons.chevron} />
-      </a>
+      <a class="btn btn-primary btn-block home-book" href="/app/book/">Book a cleaning</a>
     </header>
 
     <a class="live-card" href="#" data-live hidden>
@@ -34,20 +24,20 @@ const services: [string, string, string, string?][] = [
       <span set:html={icons.chevron} />
     </a>
 
-    <h2 class="section-h">Book a cleaning</h2>
+    <h2 class="section-h">Best value</h2>
     <a class="plan-tile" href="/app/book/?service=membership_home">
       <span class="tag"><small>from</small>{peso(HOME_PLAN_FROM)}<small>a month</small></span>
       <h2>Weekly cleaning plan</h2>
-      <p>A fixed day every week or two. Commit to 3 months and your first deep clean is free.</p>
+      <p>Same day every week or every 2 weeks. Stay 3 months and your first deep clean is free 🎁</p>
       <span class="go">Start a plan <span set:html={icons.chevron} /></span>
     </a>
 
     <h2 class="section-h">Just once</h2>
-    <div class="svc-grid">
-      {services.map(([icon, label, href]) => (
-        <a class="svc" href={href}><i set:html={icons[icon]} />{label}</a>
+    <div class="svc-list">
+      {services.map(([id, label, sub, href]) => (
+        <a class="svc-row" href={href}><i set:html={icons[id]} /><span><b>{label}</b><small>{sub} · from {peso((SERVICES as any)[id].min)}</small></span><span set:html={icons.chevron} /></a>
       ))}
-      <a class="svc" href="/book/?source=app"><i set:html={icons.more} />More<small>Sofa, junk, lots</small></a>
+      <a class="svc-row" href="/app/book/"><i set:html={icons.more} /><span><b>More services</b><small>After-party, Airbnb, office, car wash and more</small></span><span set:html={icons.chevron} /></a>
     </div>
 
     <div class="promise">
@@ -62,7 +52,7 @@ const services: [string, string, string, string?][] = [
 </AppShell>
 
 <script>
-import { session, place, saved, api, esc, avatar, crewNames, trackUrl, fmtDate, fmtTime, type BookingSummary, type Live } from '../../app/core';
+import { session, saved, api, esc, avatar, crewNames, trackUrl, fmtDate, fmtTime, type BookingSummary, type Live } from '../../app/core';
 
 const c = session.customer;
 const h = new Date(Date.now() + 8 * 3600e3).getUTCHours();
@@ -70,9 +60,6 @@ if (c?.name) {
   const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   document.querySelector('[data-greet]')!.textContent = `${part}, ${c.name.split(' ')[0]}.`;
 }
-const p = place.get();
-if (p.street || p.barangay) document.querySelector('[data-addr-text]')!.textContent = [p.street, p.subdivision, p.barangay === 'Elsewhere in Quezon City' ? p.barangayOther : p.barangay].filter(Boolean).join(', ');
-else if (p.lat) document.querySelector('[data-addr-text]')!.textContent = 'Pinned on the map';
 
 // Active booking card: a visit in progress, else the next one scheduled.
 async function findActive(): Promise<{ ref: string; token: string; live?: Live; summary?: BookingSummary } | null> {
@@ -111,3 +98,13 @@ findActive().then((a) => {
   card.hidden = false;
 });
 </script>
+
+<style>
+  .home-book{margin-top:16px;font-size:17px}
+  .svc-list{display:grid;gap:8px;margin:0 18px 16px}
+  .svc-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);text-decoration:none;color:var(--ink);min-height:72px}
+  .svc-row > i{width:44px;height:44px;border-radius:14px;background:var(--lagoon-soft);color:var(--lagoon);display:grid;place-items:center;flex:none}
+  .svc-row > span:nth-child(2){flex:1;min-width:0}
+  .svc-row b{display:block;font-size:17px}
+  .svc-row small{display:block;font-size:14px;color:var(--ink-muted)}
+</style>
