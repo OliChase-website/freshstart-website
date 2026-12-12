@@ -1,4 +1,5 @@
 ---
+import AppStrip from '../components/AppStrip.astro';
 // /weekly-cleaning-plans/: THE membership page (Home, Business, Industrial, Custom). All plan data lives in
 // src/data/membership.json. Plan buttons deep-link into /book/ (?service=membership_home&tier=Fresh etc.).
 import Base from '../layouts/Base.astro';
@@ -76,7 +77,7 @@ const jsonLd = [
   <section class="hero">
     <div class="wrap">
       <p class="crumbs"><a href="/">Home</a> › Weekly cleaning plans</p>
-      <h1>Weekly cleaning plans in Quezon City</h1>
+      <h1>Weekly cleaning plans in Quezon City</h1><AppStrip light />
       <p>A fixed day and the same crew when available, every week or every two weeks, for one monthly price. Supplies and transport included in {biz.areas.join(', ')}.</p>
       <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· Fresh is our most popular plan</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />

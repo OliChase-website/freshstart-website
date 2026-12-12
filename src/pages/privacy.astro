@@ -1,9 +1,10 @@
 ---
+import AppStrip from '../components/AppStrip.astro';
 import Base from '../layouts/Base.astro';
 import biz from '../data/business.json';
 ---
 <Base title="Privacy Notice | FreshStart Cleaning Co." description="How FreshStart Cleaning Co. collects, uses and protects the personal information you share when you ask for a quote or book a cleaning.">
-  <section class="hero"><div class="wrap"><h1>Privacy notice</h1><p>We collect only what we need to quote, schedule and invoice your cleaning, in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p></div></section>
+  <section class="hero"><div class="wrap"><h1>Privacy notice</h1><AppStrip light /><p>We collect only what we need to quote, schedule and invoice your cleaning, in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p></div></section>
   <div class="wrap content">
     <h2>What we collect</h2>
     <ul>

@@ -1,4 +1,5 @@
 ---
+import AppStrip from '../components/AppStrip.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
@@ -14,7 +15,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
 ---
 <Base title={`Cleaning Prices in Quezon City (${biz.pricesUpdated.replace(/^(\w{3})\w*/, '$1')}) | FreshStart`} description="Cleaning prices in Fairview, Lagro and Novaliches, QC: weekly plans first, then house, deep, move-out, Airbnb and office cleaning and more.">
   <section class="hero"><div class="wrap">
-    <h1>Cleaning prices in Quezon City</h1>
+    <h1>Cleaning prices in Quezon City</h1><AppStrip light />
     <p>Fixed prices, updated {biz.pricesUpdated}. One-time cleaning is priced per sqm of indoor floor area, every floor counted. {biz.transportNote}</p>
     <BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." light />
   </div></section>

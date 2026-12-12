@@ -1,4 +1,5 @@
 ---
+import AppStrip from '../components/AppStrip.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
@@ -26,7 +27,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
   <section class={hasHero ? 'phero' : 'hero'}>
     {hasHero && <div class="phero-media"><SiteImage slot="home-hero" priority sizes="(min-width: 900px) 50vw, 100vw" /></div>}
     <div class={hasHero ? 'wrap phero-body' : 'wrap'}>
-      <h1>House cleaning plans in Quezon City</h1>
+      <h1>House cleaning plans in Quezon City</h1><AppStrip light />
       <p class="phero-lede">A fixed day and the same trained crew when available, every week or every two weeks, for one monthly price. Serving {biz.areas.join(', ')}.</p>
       <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· free deep clean when you commit to 3 months</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
