@@ -1,4 +1,5 @@
 ---
+import AppStrip from '../../components/AppStrip.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BookCta from '../../components/BookCta.astro';
@@ -57,7 +58,7 @@ if (d.faqs.length) {
     <div class={`wrap${hasHero ? ' hero-grid' : ''}`}>
       <div>
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <span>{d.name}</span></nav>
-        <h1>{d.h1}</h1>
+        <h1>{d.h1}</h1><AppStrip light />
         <p>{d.hero}</p>
         <BookCta href="/book/" message={msg} light />
         <div class="trust"><span>Transport included in {d.name}</span><span>Photo report</span><span>48-hour re-clean</span></div>

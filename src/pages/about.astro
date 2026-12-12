@@ -1,4 +1,5 @@
 ---
+import AppStrip from '../components/AppStrip.astro';
 import Base from '../layouts/Base.astro';
 import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
@@ -9,7 +10,7 @@ const hasTeam = findImage('about-team') !== null;
 const hasTraining = findImage('about-training') !== null;
 ---
 <Base title="About FreshStart Cleaning Co. | Trained, Local Crews in QC" description="How FreshStart hires, trains and pays its cleaners, and the promises behind every job: fixed prices, photo reports, a damage guarantee, a 48-hour re-clean." ogSlot="about-team">
-  <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><p>{biz.tagline} We are a northern Quezon City team cleaning homes, rentals and small businesses in {biz.areas.join(', ')}.</p></div></section>
+  <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><AppStrip light /><p>{biz.tagline} We are a northern Quezon City team cleaning homes, rentals and small businesses in {biz.areas.join(', ')}.</p></div></section>
   <div class="wrap">
     {hasTeam && <SiteImage slot="about-team" class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />}
     <section class={`section${hasTraining ? ' split' : ''}`}>

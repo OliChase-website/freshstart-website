@@ -130,11 +130,12 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
         <a href="/prices/" aria-current={cur('prices')}>Prices</a>
         <a href="/about/">About</a>
         {messenger && <a class="nav-q" href={messenger} data-track="click_messenger">Questions?</a>}
+        <a class="nav-app" href="/app/?install=1" data-track="click_app"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Get the app</a>
         <a class="btn btn-primary nav-book" href="/book/" data-track="click_book">Book online</a>
       </nav>
       {flow
         ? <a class="hdr-btn" href={contact.phone ? `tel:${contact.phone}` : '/'} data-track="click_call">Help</a>
-        : <button type="button" class="hdr-btn" data-sheet="svc-sheet" aria-haspopup="dialog">Services</button>}
+        : <div class="hdr-mob"><a class="hdr-btn hdr-app" href="/app/?install=1" data-track="click_app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Get app</a><button type="button" class="hdr-btn" data-sheet="svc-sheet" aria-haspopup="dialog">Services</button></div>}
     </div>
   </header>
   <main id="main">
