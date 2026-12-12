@@ -3,7 +3,7 @@
 // - App pages: network first, cached copy only when offline.
 // - Fingerprinted files (/_astro/*), icons and fonts: cached copy first.
 // Bump VERSION to drop old caches.
-const VERSION = 'fs-app-v1';
+const VERSION = 'fs-app-v2'; // v2: easier booking flow (Dec 2026)
 const SHELL = ['/app/', '/app/activity/', '/app/account/', '/app/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

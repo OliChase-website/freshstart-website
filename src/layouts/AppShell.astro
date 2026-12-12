@@ -51,7 +51,17 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <script>
     // Service worker for the app only (scope /app/). The website itself is not installable.
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+      // updateViaCache 'none': always fetch sw.js fresh, so installed apps notice new versions quickly.
+      navigator.serviceWorker.register('/app/sw.js', { scope: '/app/', updateViaCache: 'none' }).then((reg) => {
+        // Check for a new version each time the app comes back to the screen.
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      }).catch(() => {});
+      // A new version took over: reload to show it, but never in the middle of a booking.
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloaded || location.pathname.startsWith('/app/book')) return;
+        reloaded = true; location.reload();
+      });
     }
     // Install prompt: once a week at most, never when already installed, never on full-screen map screens.
     const box = document.querySelector<HTMLElement>('[data-install]')!;
