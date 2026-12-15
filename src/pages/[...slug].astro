@@ -3,7 +3,6 @@ import AppStrip from '../components/AppStrip.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
-import PlanBox from '../components/PlanBox.astro';
 import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
 import ServiceCard from '../components/ServiceCard.astro';
@@ -113,7 +112,6 @@ const msg = `Hi FreshStart! I have a question about ${label.toLowerCase()}.`;
       </div>
     )}
 
-    {d.planBox && <div class="content"><PlanBox /></div>}
 
     <section class="section content">
       <h2>How to book {label.toLowerCase()}</h2>

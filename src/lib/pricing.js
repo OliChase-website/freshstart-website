@@ -64,24 +64,22 @@ export const SERVICES = {
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
 };
 
-// Member offer: a free one-time deep clean for Home Tidy or Fresh members who commit to
-// 3 months (or pay 6 or 12 months ahead). Spotless already includes a deep clean in month 1.
+// Member offer: a free one-time deep clean for Home Tidy or Fresh members who pay
+// 3, 6 or 12 months up front. A 3-month plan is always paid in full before the first visit. Spotless already includes a deep clean in month 1.
 export const MEMBER_OFFER = {
-  label: 'Free deep clean (3-month commitment)',
+  label: 'Free deep clean',
   plan: 'home',
   tiers: ['Tidy', 'Fresh'],
   minMonths: 3,
-  finePrint: 'Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.',
+  finePrint: 'Home Tidy or Fresh, when you pay 3 months or more up front. One free deep clean per home, done in your first month.',
 };
 export const SPOTLESS_DEEP_NOTE = 'Deep clean included in month 1.';
 
-// "Make it regular" plan offer shown to one-time home bookings (booking page and emails).
-// Applies to priced one-time services in the Home cleaning and Rentals groups only:
-// not memberships, business, outdoor, Property Care or quote-only services.
-export const PLAN_UPSELL_GROUPS = ['Home cleaning', 'Rentals'];
-export function planUpsellApplies(serviceId) {
+// One-time Home cleaning and Rentals jobs get a thank-you email once the job is done.
+export const THANKS_GROUPS = ['Home cleaning', 'Rentals'];
+export function thanksApplies(serviceId) {
   const s = SERVICES[serviceId];
-  return !!s && PLAN_UPSELL_GROUPS.includes(s.group) && !s.monthly && s.kind !== 'quote';
+  return !!s && THANKS_GROUPS.includes(s.group) && !s.monthly && s.kind !== 'quote';
 }
 // Lowest monthly Home plan price (₱1,990 today), read from membership.json.
 export const HOME_PLAN_FROM = Math.min(...membership.plans.find((p) => p.id === 'home').tiers.flatMap((t) => t.prices.map((x) => x[0])));
@@ -111,14 +109,21 @@ export const worthText = (w) => !w ? '' : w[0] === w[1] ? `worth ${peso(w[1])}` 
 export function offerApplies(b = {}) {
   const s = SERVICES[b.service];
   if (!s || s.kind !== 'membership' || s.plan !== MEMBER_OFFER.plan || !MEMBER_OFFER.tiers.includes(b.tier)) return false;
-  const term = PAY_AHEAD.find((p) => p.key === b.term) || PAY_AHEAD[0];
-  return term.months >= MEMBER_OFFER.minMonths || !!b.commit3;
+  return planTerm(b).months >= MEMBER_OFFER.minMonths;
 }
 
 export function membershipPlan(id) {
   return membership.plans.find((p) => p.id === id);
 }
 export const PAY_AHEAD = membership.payAhead;
+// How many months a membership booking pays for. A 3-month commitment is paid in full up front:
+// commit3 (sent by older copies of the form) and Home Spotless (3-month minimum) never bill monthly.
+export function planTerm(b = {}) {
+  const term = PAY_AHEAD.find((p) => p.key === b.term) || PAY_AHEAD[0];
+  const home = SERVICES[b.service]?.plan === 'home';
+  if (home && term.months < 3 && (b.tier === 'Spotless' || b.commit3)) return PAY_AHEAD.find((p) => p.months === 3);
+  return term;
+}
 
 const int = (v, lo = 0, hi = 100000) => {
   const n = Math.floor(Number(v));
@@ -227,21 +232,22 @@ export function quote(b = {}) {
       if (!tier) { out.errors.push('Choose Tidy, Fresh or Spotless.'); break; }
       if (band < 0 || !tier.prices[band]) { out.errors.push(`Choose the ${plan.sizeLabel.toLowerCase()}.`); break; }
       const monthly = tier.prices[band][0];
-      const term = PAY_AHEAD.find((p) => p.key === b.term) || PAY_AHEAD[0];
+      const term = planTerm(b);
+      out.months = term.months;
       add(`${s.label} ${tier.name}: ${plan.bands[band]} (${tier.visits})`, monthly);
       base = monthly;
       if (term.months > 1) {
         const full = monthly * term.months;
-        out.lines = [{ label: `${s.label} ${tier.name}: ${plan.bands[band]}, ${term.months} months paid ahead`, amount: full }];
-        const disc = full - r90(full * (1 - term.discount));
-        out.lines.push({ label: `Pay-ahead discount (${Math.round(term.discount * 100)}%)`, amount: -disc });
+        out.lines = [{ label: `${s.label} ${tier.name}: ${plan.bands[band]} (${tier.visits}), ${term.months} months × ${peso(monthly)}`, amount: full }];
+        const disc = term.discount ? full - r90(full * (1 - term.discount)) : 0;
+        if (disc) out.lines.push({ label: `Pay-ahead discount (${Math.round(term.discount * 100)}%)`, amount: -disc });
+        out.notes.push(`All ${term.months} months are paid before the first visit.`);
         base = full - disc;
       }
       if (offerApplies(b)) {
         const worth = deepCleanWorth(plan.bands[band]);
         out.lines.push({ label: MEMBER_OFFER.label, amount: 0, worth });
         out.memberOffer = { label: MEMBER_OFFER.label, worth };
-        if (term.months < MEMBER_OFFER.minMonths) out.notes.push('3-month minimum, billed monthly.');
       } else if (plan.id === 'home' && tier.name === 'Spotless') out.notes.push(SPOTLESS_DEEP_NOTE);
       break;
     }

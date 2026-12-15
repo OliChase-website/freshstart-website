@@ -2,6 +2,7 @@
   "_readme": "FreshStart Membership plans (source: 'FreshStart Subscription Model – Proposal', Nov 2026). Prices are per month, transport and supplies included in the six North QC areas. Edit prices here; /weekly-cleaning-plans/, the home page, the prices page and /book/ (src/lib/pricing.js) read this file.",
   "payAhead": [
     { "key": "m", "label": "Monthly", "months": 1, "discount": 0 },
+    { "key": "3", "label": "3 months", "months": 3, "discount": 0, "homeOnly": true, "note": "free deep clean" },
     { "key": "6", "label": "6 months", "months": 6, "discount": 0.05, "note": "save 5%" },
     { "key": "12", "label": "12 months", "months": 12, "discount": 0.10, "note": "save 10%" }
   ],
@@ -37,7 +38,7 @@
           "name": "Spotless",
           "visits": "4 visits a month + a deep clean every 3 months",
           "summary": "Weekly cleaning plus a rotating deep task, so the home never needs a big catch-up.",
-          "term": "3 months minimum, then month to month",
+          "term": "3 months paid up front, then month to month",
           "prices": [[6090, "1 × 2.5 h"], [7190, "1 × 3 h"], [10890, "2 × 2.25 h"], [13090, "2 × 2.75 h"], [17190, "2 × 3.75 h"]],
           "perks": ["Everything in Fresh", "A 30-minute rotating deep task every visit (range hood, grout, window tracks, baseboards)", "Full deep clean every 3 months, the first one in month 1", "2 add-ons a month included (inside fridge, oven, windows or laundry folding)", "1 weekend visit a month at no surcharge", "Same-day re-clean if reported by 12 noon", "2 rollover visits; pause up to 6 weeks a year"]
         }
@@ -145,14 +146,14 @@
     ["Cleaning supplies", "Included", "Included", "Included"]
   ],
   "faqs": [
-    { "q": "Do I get a free deep clean?", "a": "Yes, on Home Tidy or Fresh when you commit to 3 months (or pay 6 or 12 months ahead). We do one free deep clean per home, for the same home size as your plan, in your first month. Home Spotless already includes a deep clean in month 1." },
-    { "q": "How do I pay for a membership?", "a": "By GCash or bank transfer. Pay monthly by the 25th, or in two halves on the 15th and 30th (each half paid before the visits it covers). Your first payment is made before the first visit. Every payment gets an invoice by email; our cleaners never collect cash." },
+    { "q": "Do I get a free deep clean?", "a": "Yes, on Home Tidy or Fresh when you pay 3 months up front (or 6 or 12 months ahead). We do one free deep clean per home, for the same home size as your plan, in your first month. Home Spotless already includes a deep clean in month 1." },
+    { "q": "How do I pay for a membership?", "a": "By GCash or bank transfer. A 3-month plan is paid in full before the first visit. Otherwise pay monthly by the 25th, or in two halves on the 15th and 30th (each half paid before the visits it covers). Your first payment is made before the first visit. Every payment gets an invoice by email; our cleaners never collect cash." },
     { "q": "Can I pay ahead for a discount?", "a": "Yes. Pay 6 months ahead and save 5%, or 12 months ahead and save 10%. Yearly payers keep their price for the whole term." },
     { "q": "Is there a discount if my neighbors join?", "a": "Yes, the Kapitbahay rate: 8% off Home Tidy and 5% off Home Fresh when 2 or more homes on the same street or subdivision share a cleaning day. It replaces the pay-ahead discount." },
     { "q": "Can I skip or move a visit?", "a": "Yes, free with 24 hours' notice. Later than that, or if we can't get in on arrival, there is a ₱300 fee and the visit counts as used." },
     { "q": "What happens to a missed visit?", "a": "Fresh members can roll over 1 visit and Spotless members 2 visits, to be used by the end of the next month. Tidy visits don't roll over." },
     { "q": "Can I pause my membership?", "a": "Yes, for travel or holidays: up to 2 weeks a year on Tidy, 4 weeks on Fresh and 6 weeks on Spotless. Paused weeks are credited to your next bill." },
-    { "q": "How do I cancel, and do I get a refund?", "a": "Home Tidy and Fresh run month to month: tell us 7 days before your next billing date. Home Spotless, Business and Custom have a 3-month minimum, Industrial 6 months; after that, Business and Industrial give 30 days' notice. Unused prepaid months are refunded: what you paid minus the months used at the full monthly price. Delivered visits aren't refunded; the free re-clean covers quality." },
+    { "q": "How do I cancel, and do I get a refund?", "a": "Home Tidy and Fresh run month to month unless you choose a longer plan: tell us 7 days before your next billing date. Home Spotless starts with 3 months paid up front. Business and Custom have a 3-month minimum, Industrial 6 months; after that, Business and Industrial give 30 days' notice. Unused prepaid months are refunded: what you paid minus the months used at the full monthly price. Delivered visits aren't refunded; the free re-clean covers quality." },
     { "q": "Can I get a weekend visit?", "a": "Our regular hours are Monday to Friday, 7 AM to 9 PM. Weekend visits are by appointment at +30%. Home Spotless includes 1 weekend visit a month at no surcharge, and Business Spotless includes a Saturday visit swap." },
     { "q": "Can I upgrade or switch plans?", "a": "Upgrade any time, from your next visit; the difference for the rest of the month is billed pro rata. Downgrades and plan switches start on your next billing date." },
     { "q": "What does the price lock mean?", "a": "Members who pay 12 months ahead keep their monthly price for the whole 12 months. Other monthly members get 60 days' notice of any price change." },
