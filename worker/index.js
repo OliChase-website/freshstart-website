@@ -251,14 +251,16 @@ function publicView(env, b) {
 }
 
 // ---------- email and alerts ----------
+// Returns true when Resend accepted the email.
 async function sendEmail(env, { to, subject, html, replyTo }) {
-  if (!env.RESEND_API_KEY) { console.log('RESEND_API_KEY not set; email skipped:', subject); return; }
+  if (!env.RESEND_API_KEY) { console.log('RESEND_API_KEY not set; email skipped:', subject); return false; }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: env.FROM_EMAIL || 'FreshStart Cleaning Co. <info@freshstartcleaningqc.com>', to: [to], subject, html, reply_to: replyTo || env.ALERT_EMAIL }),
   });
   if (!res.ok) console.error('Resend error', res.status, await res.text());
+  return res.ok;
 }
 async function sendSms(env, message) {
   if (!env.SEMAPHORE_API_KEY || !env.ALERT_MOBILE) return;
@@ -312,12 +314,21 @@ async function emailCustomerNew(env, b) {
   const payBlock = `<div style="background:#E3F1EC;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 8px"><b>Pay ${esc(peso(b.due_now))} now</b> (${esc(PAY_LABEL[b.pay_type] || '')}) to:</p>${p.gcashNumber ? `<p style="margin:0 0 4px">GCash: <b>${esc(p.gcashNumber)}</b> (${esc(p.gcashName)})</p>` : ''}${p.bankAccountNumber ? `<p style="margin:0">${esc(p.bankName)}: <b>${esc(p.bankAccountNumber)}</b> (${esc(p.bankAccountName)})</p>` : ''}</div><p>Then enter your GCash or bank reference number on <a href="${link}" style="color:#0E4F4A">your booking page</a>. We check every payment and send your confirmation as soon as it's verified.</p>`;
   return sendEmail(env, { to: b.email, subject: `Booking ${b.ref}: please pay ${peso(b.due_now)} to confirm`, html: shell('Booking received: payment needed', `<p>Hi ${esc(b.customer_name)},</p><p>Thanks for booking with FreshStart. Your date is held for 24 hours while we wait for your payment.</p>${jobSummary(b)}${linesTable(b)}${payBlock}${extrasBlock(env, b)}<p style="font-size:13px;color:#4A5F5C">Cancel or move your booking free up to 24 hours before. Later cancellations cost ₱300.</p>`) });
 }
+// Sends the booking confirmation (with the payment acknowledgment) and records the result for /admin.
+async function sendConfirmation(env, b, receivedNow) {
+  let ok = false;
+  try { ok = !!(await emailCustomerConfirmed(env, b, receivedNow)); } catch (e) { console.error('Confirmation email failed', e); }
+  const nb = await getBooking(env, b.ref);
+  await env.DB.prepare('UPDATE bookings SET details = ? WHERE ref = ?').bind(JSON.stringify({ ...nb.d, confirmEmail: { at: now(), ok } }), b.ref).run();
+  return getBooking(env, b.ref);
+}
 async function emailCustomerConfirmed(env, b, receivedNow) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
   const balance = Math.max(0, b.total - b.paid_amount);
-  const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : 'Paid in full'}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment.</p></div>`;
+  const paidText = SERVICES[b.service]?.monthly && !(b.q.months > 1) ? 'First month paid' : 'Paid in full';
+  const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : paidText}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment.</p></div>`;
   const done = b.status === 'completed';
-  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. Our crew will message you the day before.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : extrasBlock(env, b)}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
+  return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. We'll contact you before we arrive.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : extrasBlock(env, b)}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });
 }
 async function alertAdmin(env, b, headline, { sms = true } = {}) {
   const d = b.d;
@@ -373,7 +384,7 @@ async function admin(req, env, ctx, url) {
     const ok = await postSheet(env, { rows: all.map(sheetRow) });
     return adminPage('Google Sheet', `<div class="card">${ok ? `Sent ${all.length} booking(s) to the Google Sheet.` : 'The Google Sheet is not connected yet, or it did not answer. Check SHEET_WEBHOOK_URL and SHEET_TOKEN.'}</div><p><a href="/admin">Back to bookings</a></p>`);
   }
-  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note|thanks))?$/);
+  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note|thanks|resend))?$/);
   if (!m) return new Response('Not found', { status: 404 });
   const ref = m[1];
   let b = await getBooking(env, ref);
@@ -388,18 +399,30 @@ async function admin(req, env, ctx, url) {
       if (amount < 1) return new Response('Enter the amount you received.', { status: 400 });
       const paid = b.paid_amount + amount;
       await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, pay_confirmed_at = ?, updated_at = ?, pay_method = COALESCE(?, pay_method), pay_reference = COALESCE(?, pay_reference) WHERE ref = ?')
-        .bind(paid >= b.total ? 'completed' : 'confirmed', paid, now(), now(), clean(form.get('method'), 30) || null, clean(form.get('reference'), 60) || null, ref).run();
+        .bind('confirmed', paid, now(), now(), clean(form.get('method'), 30) || null, clean(form.get('reference'), 60) || null, ref).run();
       b = await getBooking(env, ref);
       await ensureVisit(env, b);
-      ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, amount), syncSheet(env, b, 'Payment verified, booking confirmed', amount)]));
+      // Paid in full or not, the booking is now confirmed: the customer gets the confirmation right away.
+      // "Completed" is set only when the job is done.
+      b = await sendConfirmation(env, b, amount);
+      ctx.waitUntil(syncSheet(env, b, `Payment verified, booking confirmed${b.d.confirmEmail.ok ? '' : ' (confirmation email NOT sent)'}`, amount));
+    } else if (m[3] === 'resend') {
+      if (!['confirmed', 'completed'].includes(b.status) || !b.paid_amount) return new Response('Only for paid bookings.', { status: 400 });
+      // Older paid-in-full bookings were marked completed before the visit: put them back to confirmed.
+      if (b.status === 'completed' && !b.d.doneAt && b.job_date >= manilaToday()) {
+        await D.prepare('UPDATE bookings SET status = ?, updated_at = ? WHERE ref = ?').bind('confirmed', now(), ref).run();
+        b = await getBooking(env, ref);
+      }
+      b = await sendConfirmation(env, b, b.paid_amount);
+      ctx.waitUntil(syncSheet(env, b, b.d.confirmEmail.ok ? 'Confirmation emailed again' : 'Confirmation email NOT sent', 0));
     } else if (m[3] === 'complete') {
       const received = amount || Math.max(0, b.total - b.paid_amount);
-      await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, updated_at = ? WHERE ref = ?').bind('completed', b.paid_amount + received, now(), ref).run();
+      await D.prepare('UPDATE bookings SET status = ?, paid_amount = ?, details = ?, updated_at = ? WHERE ref = ?').bind('completed', b.paid_amount + received, JSON.stringify({ ...b.d, doneAt: now() }), now(), ref).run();
       b = await getBooking(env, ref);
       await ensureVisit(env, b);
-      // Balance is paid on the job day, so the job is done: receipt, then the thank-you (one-time home jobs).
+      // The job is done: receipt if a balance was paid, then the thank-you (one-time home jobs).
       const thanks = thanksApplies(b.service) && !b.d.upsellSentAt;
-      ctx.waitUntil(Promise.all([emailCustomerConfirmed(env, b, received), syncSheet(env, b, 'Balance received, paid in full', received),
+      ctx.waitUntil(Promise.all([received ? emailCustomerConfirmed(env, b, received) : null, syncSheet(env, b, received ? 'Balance received, paid in full' : 'Job done', received),
         thanks ? emailCustomerThanks(env, b).then(() => markThanksSent(env, ref)) : null]));
     } else if (m[3] === 'thanks') {
       if (b.status !== 'completed' || !thanksApplies(b.service)) return new Response('Only for completed one-time home bookings.', { status: 400 });
@@ -420,7 +443,11 @@ async function admin(req, env, ctx, url) {
   const actions = [];
   if (['awaiting_payment', 'payment_submitted'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/confirm"><b>Payment checked in GCash/bank app?</b> Amount received ₱<input name="amount" type="number" min="1" value="${b.due_now}" style="width:110px"><input name="reference" placeholder="Reference no." value="${esc(b.pay_reference || '')}" style="width:150px"><select name="method"><option ${b.pay_method === 'GCash' ? 'selected' : ''}>GCash</option><option ${b.pay_method === 'Bank transfer' ? 'selected' : ''}>Bank transfer</option></select><button>Mark as paid and confirm</button></form>`);
   if (b.status === 'confirmed' && balance) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/complete">Balance received ₱<input name="amount" type="number" min="1" value="${balance}" style="width:110px"><button>Mark balance paid</button></form>`);
-  // Jobs paid in full up front are already "completed" before the visit: send the thank-you once the job is done.
+  if (b.status === 'confirmed' && !balance) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/complete" onsubmit="return confirm('Mark ${esc(ref)} as finished?')"><b>Paid in full.</b> ${SERVICES[b.service]?.monthly ? 'Click only when the whole plan is finished.' : 'Click after the visit.'} <button>${SERVICES[b.service]?.monthly ? 'Mark plan finished' : 'Mark job done'}</button></form>`);
+  if (['confirmed', 'completed'].includes(b.status) && b.paid_amount) {
+    const ce = d.confirmEmail;
+    actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/resend" onsubmit="return confirm('Email the confirmation to ${esc(b.email).replace(/'/g, '')}?')"><span>${ce ? (ce.ok ? `Confirmation emailed to ${esc(b.email)} on ${esc(manila(ce.at))}.` : `<b style="color:#B3261E">The confirmation email to ${esc(b.email)} was NOT sent.</b>`) : `Confirmation email: ${esc(b.email)}`}</span> <button class="btn2" style="color:#0E4F4A;border-color:#0E4F4A">${ce && !ce.ok ? 'Try again' : 'Send confirmation again'}</button></form>`);
+  }
   if (b.status === 'completed' && thanksApplies(b.service) && !d.upsellSentAt) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/thanks"><b>Job done?</b><button>Send thank-you</button></form>`);
   if (b.status === 'completed' && d.upsellSentAt) actions.push(`<span style="font-size:13px;color:#4A5F5C">Thank-you emailed ${esc(manila(d.upsellSentAt))}.</span>`);
   if (!['cancelled', 'completed'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/cancel" onsubmit="return confirm('Cancel ${esc(ref)}?')"><button class="btn2">Cancel booking</button></form>`);
