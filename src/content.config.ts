@@ -25,7 +25,7 @@ const services = defineCollection({
     related: z.array(z.string()).default([]),
     book: z.string(),                      // pricing.js SERVICES id for the "Book online" button: /book/?service=<book>
     bookQuery: z.string().optional(),      // extra query string for the button, e.g. "tier=Fresh"
-    planBox: z.boolean().default(false),   // show the "Save with a plan" box (home cleaning pages)
+    planBox: z.boolean().default(false),   // groups the page under home cleaning on the home and prices pages
     gallery: z.array(z.string()).default([]), // extra image slots (src/data/images.json) shown after the copy
   }),
 });

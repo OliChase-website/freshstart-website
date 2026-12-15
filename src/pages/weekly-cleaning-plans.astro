@@ -108,8 +108,8 @@ const jsonLd = [
             <p class="plan-for">For {p.for.toLowerCase()}.</p>
             {p.id === 'home' && (
               <div class="callout" id="offer">
-                <p><strong>Free deep clean when you commit to 3 months.</strong> Choose Tidy or Fresh for 3 months (or pay 6 or 12 months ahead) and your first visit is a free deep clean for the same home size. Spotless already includes a deep clean in month 1.</p>
-                <p class="muted" style="margin-top:6px">Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month.</p>
+                <p><strong>Free deep clean when you pay 3 months up front.</strong> Choose Tidy or Fresh and pay 3, 6 or 12 months up front, and your first visit is a free deep clean for the same home size. Spotless already includes a deep clean in month 1.</p>
+                <p class="muted" style="margin-top:6px">Home Tidy or Fresh. One free deep clean per home, done in your first month.</p>
               </div>
             )}
             {p.survey && (
@@ -157,7 +157,7 @@ const jsonLd = [
                   <p class="muted">{p.aboveBands}</p>
                 </details>
                 <p class="tier-term">{t.term}</p>
-                {p.id === 'home' && t.name !== 'Spotless' && <p class="tier-term"><strong>Free deep clean</strong> with a 3-month commitment</p>}
+                {p.id === 'home' && t.name !== 'Spotless' && <p class="tier-term"><strong>Free deep clean</strong> when you pay 3 months up front</p>}
                 {p.id === 'home' && t.name === 'Spotless' && <p class="tier-term"><strong>Deep clean included</strong> in month 1</p>}
                 <p class="tier-cta">
                   <a class={`btn ${t.popular ? 'btn-primary' : 'btn-secondary'}`} href={bookFor(p.id, t.name)} data-track="click_book">
@@ -228,12 +228,12 @@ const jsonLd = [
       <h2>How weekly cleaning plans work</h2>
       <ol class="steps">
         <li><strong>Book online.</strong> Pick your plan, home size and preferred weekday.</li>
-        <li><strong>Pay your first month by GCash or bank transfer.</strong> Pay 6 months ahead to save 5%, or 12 months to save 10%.</li>
+        <li><strong>Pay your first month by GCash or bank transfer.</strong> Pay 3 months up front for a free deep clean, 6 months to save 5%, or 12 months to save 10%.</li>
         <li><strong>We clean.</strong> Same crew, same day, Monday to Friday, 7 AM to 9 PM, with a photo report every visit.</li>
       </ol>
       <ul class="muted">
         <li>Skip or move a visit free with 24 hours' notice. Later changes, or no access on arrival, cost ₱300 and the visit counts as used.</li>
-        <li>Home Tidy and Fresh are month to month (3 months if you take the free deep clean). Home Spotless, Business and Custom have a 3-month minimum, Industrial 6 months.</li>
+        <li>Home Tidy and Fresh are month to month (or 3 months paid up front with the free deep clean). Home Spotless starts with 3 months paid up front. Business and Custom have a 3-month minimum, Industrial 6 months.</li>
       </ul>
     </section>
 
@@ -252,7 +252,7 @@ const jsonLd = [
   <section class="band">
     <div class="wrap">
       <h2>Start your weekly cleaning plan</h2>
-      <p>Book online in a few minutes. Commit to 3 months on Tidy or Fresh and your first visit is a free deep clean.</p>
+      <p>Book online in a few minutes. Pay 3 months up front on Tidy or Fresh and your first visit is a free deep clean.</p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>

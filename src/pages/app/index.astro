@@ -15,7 +15,7 @@ const services: [string, string, string, string][] = [
     <header class="hero">
       <div class="brand"><img src="/icons/icon-192.png" width="28" height="28" alt="" />FreshStart</div>
       <h1 data-greet>A clean home, booked in a minute.</h1>
-      <a class="btn btn-primary btn-block home-book" href="/app/book/">Book a cleaning</a>
+      <a class="btn btn-primary btn-block home-book" href="/app/book/">Book a one-time cleaning</a>
     </header>
 
     <a class="live-card" href="#" data-live hidden>
@@ -24,15 +24,15 @@ const services: [string, string, string, string][] = [
       <span set:html={icons.chevron} />
     </a>
 
-    <h2 class="section-h">Best value</h2>
+    <h2 class="section-h">Cleaning plan</h2>
     <a class="plan-tile" href="/app/book/?service=membership_home">
       <span class="tag"><small>from</small>{peso(HOME_PLAN_FROM)}<small>a month</small></span>
       <h2>Weekly cleaning plan</h2>
-      <p>Same day every week or every 2 weeks. Stay 3 months and your first deep clean is free 🎁</p>
+      <p>Same day every week or every 2 weeks. Pay 3 months up front and get a free deep clean 🎁</p>
       <span class="go">Start a plan <span set:html={icons.chevron} /></span>
     </a>
 
-    <h2 class="section-h">Just once</h2>
+    <h2 class="section-h">One-time cleaning</h2>
     <div class="svc-list">
       {services.map(([id, label, sub, href]) => (
         <a class="svc-row" href={href}><i set:html={icons[id]} /><span><b>{label}</b><small>{sub} · from {peso((SERVICES as any)[id].min)}</small></span><span set:html={icons.chevron} /></a>

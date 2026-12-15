@@ -43,18 +43,10 @@ const MORE: [string, string, string, boolean][] = [
     <div class="bk-bar" aria-hidden="true"><i data-progress></i></div>
 
     <form id="bk" novalidate>
-      <!-- 1. What do you need? (one tap moves on) -->
+      <!-- 1. One-time cleaning only (one tap moves on). Plans start from the app home screen: /app/book/?service=membership_home -->
       <section data-step="service">
         <h1>What do you need?</h1>
-        <label class="pick plan">
-          <input type="radio" name="service" value="membership_home" />
-          <span>
-            <em class="flag">Most popular</em>
-            <b>Weekly cleaning plan</b>
-            <small>Same day every week or every 2 weeks. From <strong data-plan-from></strong> a month.</small>
-            <small class="gift">🎁 Free deep clean when you stay 3 months</small>
-          </span>
-        </label>
+        <input type="radio" name="service" value="membership_home" hidden />
         {MAIN.map(([id, label, sub, ic]) => (
           <label class="pick">
             <input type="radio" name="service" value={id} />
@@ -92,10 +84,11 @@ const MORE: [string, string, string, boolean][] = [
           <label class="opt"><input type="radio" name="tier" value="Fresh" /><span><b><i class="pop">Most popular</i>Every week</b><small>4 visits a month</small><em data-tier-price="Fresh"></em></span></label>
           <label class="opt"><input type="radio" name="tier" value="Spotless" /><span><b>Every week + deep clean</b><small>4 visits a month, a deep clean every 3 months</small><em data-tier-price="Spotless"></em></span></label>
           <div data-commit hidden>
-            <h2>Get a free deep clean</h2>
-            <label class="opt"><input type="radio" name="commit" value="3" /><span><b>Stay 3 months 🎁</b><small data-gift-worth>Free deep clean in your first month</small><em>Free</em></span></label>
-            <label class="opt"><input type="radio" name="commit" value="0" /><span><b>Month to month</b><small>Cancel anytime</small><em></em></span></label>
+            <h2>How long?</h2>
+            <label class="opt"><input type="radio" name="commit" value="0" /><span><b>Month to month</b><small>Pay 1 month now. Cancel anytime.</small><em data-commit-price="0"></em></span></label>
+            <label class="opt"><input type="radio" name="commit" value="3" /><span><b>3 months + free deep clean 🎁</b><small data-gift-worth></small><em data-commit-price="3"></em></span></label>
           </div>
+          <p class="note" data-spotless hidden></p>
         </div>
 
         <!-- Airbnb extras -->
@@ -104,7 +97,7 @@ const MORE: [string, string, string, boolean][] = [
           <label class="check"><input type="checkbox" name="backToBack" /><span>Back-to-back check-out and check-in (+₱200)</span></label>
         </div>
 
-        <!-- One-time home extras + the plan offer -->
+        <!-- One-time home extras -->
         <div data-k="extras" hidden>
           <details class="more">
             <summary>Add extras (optional)</summary>
@@ -112,11 +105,6 @@ const MORE: [string, string, string, boolean][] = [
               ? <label class="addon"><span>{a.label}<small>₱{a.price} each</small></span><input type="number" min="0" max={a.max} value="0" inputmode="numeric" data-addon={a.id} /></label>
               : <label class="check"><input type="checkbox" data-addon={a.id} /><span>{a.label} (+₱{a.price})</span></label>)}
           </details>
-          <button type="button" class="upsell" data-upsell hidden>
-            <b>Want it every week instead?</b>
-            <span data-upsell-text></span>
-            <u>Switch to a weekly plan</u>
-          </button>
         </div>
       </section>
 
@@ -213,12 +201,6 @@ const MORE: [string, string, string, boolean][] = [
   .pick b{font-size:18px}
   .pick small{display:block;font-size:14px;color:var(--ink-muted);margin-top:2px}
   .pick input:checked + span,.pick input:focus-visible + span{box-shadow:inset 0 0 0 3px var(--lagoon)}
-  .pick.plan > span{display:block;background:var(--lagoon);color:#fff;box-shadow:none;padding:18px}
-  .pick.plan b{font-family:var(--display);font-size:22px;display:block;margin:6px 0 4px}
-  .pick.plan small{color:var(--mint);font-size:15px}
-  .pick.plan .gift{display:inline-block;margin-top:10px;background:var(--apricot);color:var(--ink);font-weight:700;padding:6px 12px;border-radius:999px;font-size:14px}
-  .pick.plan input:checked + span{box-shadow:inset 0 0 0 3px var(--apricot)}
-  .flag{display:inline-block;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px}
   .more{margin:14px 0 0}
   .more summary{font-weight:700;font-size:16px;color:var(--lagoon);padding:12px 2px;cursor:pointer;list-style:none}
   .more summary::after{content:' +'}
@@ -244,10 +226,6 @@ const MORE: [string, string, string, boolean][] = [
   .addon{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;font-size:15px}
   .addon small{display:block;color:var(--ink-muted)}
   .addon input{width:76px;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:12px;text-align:center}
-  .upsell{display:block;width:100%;text-align:left;margin:18px 0 0;padding:16px;border:0;border-radius:18px;background:var(--lagoon-soft);color:var(--ink);font:inherit;cursor:pointer}
-  .upsell b{display:block;font-size:17px;margin-bottom:4px}
-  .upsell span{display:block;font-size:15px;margin-bottom:8px}
-  .upsell u{font-weight:700;color:var(--lagoon)}
   .days{margin-left:-16px;margin-right:-16px;padding-left:16px}
   .bk .hint{font-size:14px;color:var(--ink-muted);margin:8px 0}
   .bk .note{background:var(--lagoon-soft);padding:10px 14px;border-radius:14px;font-size:15px;margin:0 0 14px}
@@ -283,7 +261,7 @@ const MORE: [string, string, string, boolean][] = [
 
 <script>
 import 'leaflet/dist/leaflet.css';
-import { quote, SERVICES, OTHER_QC, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, HOME_PLAN_FROM, homeBandFor, deepCleanWorth, worthText, planUpsellApplies } from '../../lib/pricing.js';
+import { quote, SERVICES, OTHER_QC, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, homeBandFor, deepCleanWorth, worthText } from '../../lib/pricing.js';
 import { session, place, saved, trackUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
@@ -328,8 +306,8 @@ function data(over: Record<string, any> = {}) {
     const band = sqm ? homeBandFor(sqm) : -1;
     d.band = band >= 0 ? String(band) : '';
     d.tier = over.tier ?? radio('tier');
-    d.term = 'm';
-    d.commit3 = MEMBER_OFFER.tiers.includes(d.tier) && (over.commit3 ?? radio('commit') === '3');
+    // 3 months are always paid up front; Spotless has a 3-month minimum.
+    d.term = d.tier === 'Spotless' || (over.commit ?? radio('commit')) === '3' ? '3' : 'm';
   } else if (s?.kind === 'sqm') {
     d.sqm = sqm;
     d.isClinic = service === 'office_visit' && checked('isClinic');
@@ -340,9 +318,9 @@ function data(over: Record<string, any> = {}) {
   return d;
 }
 const priceOf = (over: Record<string, any>) => { const q = quote({ ...data(over), date: '' }); return q.errors.length ? 0 : q.total; };
+const monthlyOf = (over: Record<string, any> = {}) => { const d = data(over); return plan.tiers.find((t: any) => t.name === d.tier)?.prices[d.band === '' ? -1 : Number(d.band)]?.[0] || 0; };
 
 // ---- static "from" prices on step 1 ----
-$('[data-plan-from]').textContent = peso(HOME_PLAN_FROM);
 for (const e of $$('[data-from]')) e.textContent = peso((SERVICES as any)[e.dataset.from!].min);
 
 // ---- dates: weekdays by default; weekends only when asked (+30%) ----
@@ -374,7 +352,7 @@ function render() {
   $$('[data-step]').forEach((x) => (x.hidden = x.dataset.step !== step));
   $('[data-stepno]').textContent = `Step ${i + 1} of ${STEPS.length}`;
   $('[data-progress]').style.width = `${((i + 1) / STEPS.length) * 100}%`;
-  $('[data-title]').textContent = !s ? 'Book a cleaning' : d.service === 'membership_home' ? 'Weekly cleaning plan' : s.label;
+  $('[data-title]').textContent = !s ? 'One-time cleaning' : d.service === 'membership_home' ? 'Weekly cleaning plan' : s.label;
   $('[data-foot]').hidden = step === 'service';
 
   // Step 2 parts
@@ -387,25 +365,21 @@ function render() {
   $('[data-k="airbnb"]').hidden = k !== 'airbnb';
   $('[data-k="extras"]').hidden = !(k === 'sqm' && s.addons);
   for (const e of $$('[data-size-price]')) {
-    const p = k === 'membership' ? priceOf({ size: e.dataset.sizePrice, sqm: String(SQM[e.dataset.sizePrice!]), tier: radio('tier') || 'Tidy', commit3: false }) : priceOf({ size: e.dataset.sizePrice, sqm: String(SQM[e.dataset.sizePrice!]), noAddons: true });
+    const p = k === 'membership' ? monthlyOf({ size: e.dataset.sizePrice, sqm: String(SQM[e.dataset.sizePrice!]), tier: radio('tier') || 'Tidy' }) : priceOf({ size: e.dataset.sizePrice, sqm: String(SQM[e.dataset.sizePrice!]), noAddons: true });
     e.textContent = p ? (k === 'membership' ? `${radio('tier') ? '' : 'from '}${peso(p)}/mo` : peso(p)) : '';
   }
   if (k === 'membership') {
-    for (const e of $$('[data-tier-price]')) { const p = priceOf({ tier: e.dataset.tierPrice, commit3: false }); e.textContent = p ? `${peso(p)}/mo` : ''; }
+    for (const e of $$('[data-tier-price]')) { const p = monthlyOf({ tier: e.dataset.tierPrice }); e.textContent = p ? `${peso(p)}/mo` : ''; }
     const offer = MEMBER_OFFER.tiers.includes(d.tier);
     $('[data-commit]').hidden = !offer;
     const band = d.band !== '' ? Number(d.band) : -1;
-    $('[data-gift-worth]').textContent = band >= 0 ? `Free deep clean in your first month (${worthText(deepCleanWorth(plan.bands[band]))})` : 'Free deep clean in your first month';
+    const m = monthlyOf();
+    $('[data-gift-worth]').textContent = band >= 0 && m ? `Pay all 3 months now (3 × ${peso(m)}). Deep clean ${worthText(deepCleanWorth(plan.bands[band]))}.` : 'Pay all 3 months now.';
+    for (const e of $$('[data-commit-price]')) e.textContent = m ? peso(priceOf({ commit: e.dataset.commitPrice })) : '';
+    const sp = $('[data-spotless]');
+    sp.hidden = d.tier !== 'Spotless';
+    sp.textContent = `This plan starts with 3 months, paid up front${m ? ` (3 × ${peso(m)})` : ''}. A deep clean is included in month 1.`;
   }
-  // Plan offer on one-time home cleans
-  const up = $('[data-upsell]');
-  const canUp = planUpsellApplies(d.service) && d.service !== 'airbnb' && !!d.sqm && homeBandFor(d.sqm) >= 0;
-  up.hidden = !canUp;
-  if (canUp) {
-    const p = priceOf({ service: 'membership_home', tier: 'Tidy', commit3: false });
-    up.querySelector('[data-upsell-text]')!.textContent = `Every 2 weeks from ${peso(p)}/mo, plus a free deep clean when you stay 3 months.`;
-  }
-
   // Step 3 text
   $('[data-when-h]').textContent = s?.monthly ? 'When is the first visit?' : 'When should we come?';
   $('[data-when-hint]').textContent = s?.monthly ? 'Your visits then repeat on the same weekday. We confirm the exact time.' : 'We confirm your booking by text or email. For a same-day clean, call or message us.';
@@ -417,8 +391,8 @@ function render() {
   const q = quote(d);
   const price = $('[data-price]'), sub = $('[data-price-sub]');
   if (q.total) {
-    price.textContent = s.monthly ? `${peso(q.total)}/mo` : peso(q.total);
-    sub.textContent = q.memberOffer ? '+ free deep clean 🎁' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} down payment` : (PAY_LABEL as any)[q.payType] || '';
+    price.textContent = s.monthly && !(q.months > 1) ? `${peso(q.total)}/mo` : peso(q.total);
+    sub.textContent = q.months > 1 ? `for ${q.months} months, paid now` : s.kind === 'membership' ? 'Pay 1 month now' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} down payment` : (PAY_LABEL as any)[q.payType] || '';
   } else { price.textContent = '—'; sub.textContent = k === 'membership' && !d.tier && d.band !== '' ? 'Choose how often' : 'Choose your size'; }
 
   // Review
@@ -433,9 +407,9 @@ function render() {
       [s.monthly ? 'First visit' : 'When', `${fmtDate(d.date)}, ${fmtTime(d.time)}`],
       ['Address', addr], ['Name', d.name], ['Mobile', d.mobile],
     ];
-    if (d.service === 'membership_home' && MEMBER_OFFER.tiers.includes(d.tier)) rows.splice(2, 0, ['Commitment', d.commit3 ? '3 months, free deep clean' : 'Month to month']);
+    if (d.service === 'membership_home') rows.splice(2, 0, ['Plan length', q.months > 1 ? `${q.months} months, paid now` : 'Month to month']);
     $('[data-review]').innerHTML = rows.filter(([, b]) => b).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
-    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>${s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
+    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>${q.months > 1 ? `Total for ${q.months} months` : s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
     const notes = [...q.notes];
     if (d.date && isWeekend(d.date) && !s.monthly) notes.push('Weekend dates are by appointment; we confirm the time.');
     $('[data-notes]').innerHTML = notes.map((n: string) => `<li>${esc(n)}</li>`).join('');
@@ -453,7 +427,7 @@ function check(): string {
     if (s.kind === 'membership') {
       if (d.band === '') return exactSize && val('sqm') ? 'For homes over 200 sqm, please message us for a price.' : 'Choose your home size.';
       if (!d.tier) return 'Choose how often.';
-      if (MEMBER_OFFER.tiers.includes(d.tier) && !radio('commit')) return 'Choose 3 months (free deep clean) or month to month.';
+      if (MEMBER_OFFER.tiers.includes(d.tier) && !radio('commit')) return 'Choose month to month or 3 months.';
     } else if (s.kind === 'airbnb') { if (!d.unit) return 'Choose the unit size.'; }
     else if (!d.sqm) return exactSize || !HOME_SIZED.includes(d.service) ? 'Enter the floor area in sqm.' : 'Choose your home size.';
     if (q.errors.length) return q.errors[0];
@@ -482,25 +456,18 @@ function go(to: Step, push = true) {
   render();
   scrollTo(0, 0);
 }
-$('[data-back]').addEventListener('click', () => { if (step !== 'service') history.back(); else location.href = '/app/'; });
+$('[data-back]').addEventListener('click', () => { if (step !== 'service' && !(step === 'size' && sid() === 'membership_home')) history.back(); else location.href = '/app/'; });
 window.addEventListener('popstate', (e) => go((e.state?.step as Step) || 'service', false));
 
 // One tap on a service moves straight to step 2.
 f.addEventListener('change', (e) => {
+  err.hidden = true;
   const t = e.target as HTMLInputElement;
   if (t.name === 'service' && step === 'service') { if (t.value === 'airbnb' || HOME_SIZED.includes(t.value)) exactSize = false; else exactSize = true; go('size'); return; }
-  if (t.name === 'tier' && MEMBER_OFFER.tiers.includes(t.value) && !radio('commit')) setRadio('commit', '3');
   render();
 });
 f.addEventListener('input', () => render());
 $('[data-exact-open]').addEventListener('click', () => { exactSize = true; render(); (el('sqm') as HTMLInputElement).focus(); });
-$('[data-upsell]').addEventListener('click', () => {
-  const size = radio('size');
-  setRadio('service', 'membership_home'); setRadio('tier', 'Tidy'); setRadio('commit', '3');
-  if (size) setRadio('size', size);
-  render(); scrollTo({ top: 0, behavior: 'smooth' });
-});
-
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = check();
@@ -576,7 +543,8 @@ if (qService && f.querySelector(`input[name=service][value="${qService}"]`)) {
   setRadio('service', qService);
   exactSize = !(qService === 'airbnb' || HOME_SIZED.includes(qService));
   if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
-  go('size');
+  // Plans have no service list to go back to: Back returns to the app home screen.
+  if (qService === 'membership_home') { history.replaceState({ step: 'size' }, '', location.href); go('size', false); } else go('size');
 } else if (qService && (SERVICES as any)[qService]) {
   location.replace(`/book/?service=${encodeURIComponent(qService)}&source=app`);
 } else render();

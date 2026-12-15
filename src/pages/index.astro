@@ -29,7 +29,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
     <div class={hasHero ? 'wrap phero-body' : 'wrap'}>
       <h1>House cleaning plans in Quezon City</h1><AppStrip light />
       <p class="phero-lede">A fixed day and the same trained crew when available, every week or every two weeks, for one monthly price. Serving {biz.areas.join(', ')}.</p>
-      <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· free deep clean when you commit to 3 months</small></p>
+      <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· free deep clean when you pay 3 months up front</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>
@@ -51,8 +51,8 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
         ))}
       </div>
       <div class="callout">
-        <p><strong>Free deep clean when you commit to 3 months.</strong></p>
-        <p class="muted" style="margin-top:6px">Home memberships, Tidy or Fresh, 3-month minimum. One free deep clean per home, done in your first month. Spotless already includes a deep clean.</p>
+        <p><strong>Free deep clean when you pay 3 months up front.</strong></p>
+        <p class="muted" style="margin-top:6px">Home Tidy or Fresh. One free deep clean per home, done in your first month. Spotless already includes a deep clean.</p>
       </div>
       <p><a class="btn btn-primary" href="/book/?service=membership_home" data-track="click_book">Book online</a> <a href="/weekly-cleaning-plans/">Compare all plans</a></p>
       <p class="muted">Offices, clinics and shops: see <a href="/weekly-cleaning-plans/#business">Business plans</a> from ₱8,990/mo.</p>
@@ -90,7 +90,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
         <h2>How booking works</h2>
         <ol class="steps">
           <li><strong>Book online.</strong> Choose a plan or a one-time clean and see your price as you go.</li>
-          <li><strong>Pay by GCash or bank transfer.</strong> Plans pay the first month; one-time jobs under ₱3,000 pay in full, ₱3,000 and up pay 50% down.</li>
+          <li><strong>Pay by GCash or bank transfer.</strong> Plans pay monthly, or 3 months up front with a free deep clean; one-time jobs under ₱3,000 pay in full, ₱3,000 and up pay 50% down.</li>
           <li><strong>We clean.</strong> Our crew arrives with all supplies and sends you a photo report.</li>
         </ol>
         <BookCta href="/book/" message={msg} />

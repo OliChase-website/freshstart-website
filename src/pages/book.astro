@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SERVICES, AREAS, OTHER_QC, HOME_ADDONS, CAR, AIRBNB, VHC, PAY_AHEAD, MEMBER_OFFER, membershipPlan } from '../lib/pricing.js';
-// One-time services for the "Just once" picker (memberships live under "Regular plan").
+// Services for the one-time picker. Monthly car and property plans are dropped from it unless the link asks for one.
 const groups = {};
-for (const [id, s] of Object.entries(SERVICES)) if (s.kind !== 'membership') (groups[s.group] ??= []).push([id, s.label]);
+for (const [id, s] of Object.entries(SERVICES)) if (s.kind !== 'membership') (groups[s.group] ??= []).push([id, s.label, !!s.monthly]);
 const home = membershipPlan('home');
 const business = membershipPlan('business');
 const times = [['07:00', '7 AM'], ['08:00', '8 AM'], ['09:00', '9 AM'], ['10:00', '10 AM'], ['11:00', '11 AM'], ['13:00', '1 PM'], ['14:00', '2 PM'], ['15:00', '3 PM'], ['16:00', '4 PM'], ['17:00', '5 PM'], ['18:00', '6 PM']];
@@ -12,7 +12,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 <Base title="Book Cleaning Online in Quezon City | FreshStart" description="Book a FreshStart cleaning plan or one-time clean online in 3 short steps. See your price as you go and pay by GCash or bank transfer." flow>
   <div class="bk-app">
     <div class="bk-head wrap">
-      <h1>Book online</h1>
+      <h1 data-h1>Book online</h1>
       <ol class="bk-progress" aria-label="Booking steps">
         <li data-prog="1" aria-current="step"><span>1</span> What</li>
         <li data-prog="2"><span>2</span> When</li>
@@ -24,12 +24,12 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
       <!-- STEP 1 -->
       <section data-step="1" aria-labelledby="s1h">
         <h2 id="s1h" tabindex="-1">What do you need?</h2>
-        <div class="seg" role="radiogroup" aria-label="Booking type">
-          <label><input type="radio" name="mode" value="plan" checked><span>Regular plan</span></label>
-          <label><input type="radio" name="mode" value="once"><span>Just once</span></label>
+        <div class="seg" role="radiogroup" aria-label="Booking type" data-mode-pick>
+          <label><input type="radio" name="mode" value="once"><span>One-time cleaning</span></label>
+          <label><input type="radio" name="mode" value="plan"><span>Cleaning plan</span></label>
         </div>
 
-        <div data-mode="plan">
+        <div data-mode="plan" hidden>
           <div class="seg seg-sm" role="radiogroup" aria-label="Plan for">
             <label><input type="radio" name="planFor" value="membership_home" checked><span>Home</span></label>
             <label><input type="radio" name="planFor" value="membership_business"><span>Business</span></label>
@@ -59,26 +59,22 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
           <p class="hint">{home.aboveBands} <a href="/weekly-cleaning-plans/">Compare plans</a></p>
 
           <p class="q">Payment</p>
-          <div class="seg seg-sm seg-3" role="radiogroup" aria-label="Payment term">
-            {PAY_AHEAD.map((p) => <label><input type="radio" name="term" value={p.key} checked={p.months === 1}><span>{p.label}{p.note && <small>{p.note}</small>}</span></label>)}
+          <div class="seg seg-sm seg-4" role="radiogroup" aria-label="Payment term">
+            {PAY_AHEAD.map((p) => <label data-term={p.key}><input type="radio" name="term" value={p.key} checked={p.months === 1}><span>{p.label}{p.note && <small>{p.note}</small>}</span></label>)}
           </div>
 
           <div class="offer" data-offer>
-            <label class="check">
-              <input type="checkbox" name="commit3" checked>
-              <span><b>Commit to 3 months – get a free deep clean</b><small data-offer-worth></small></span>
-            </label>
-            <p class="fine" data-offer-auto hidden>Included with your pay-ahead term.</p>
+            <p style="margin:0"><b data-offer-title></b> <span data-offer-worth></span></p>
             <p class="fine">{MEMBER_OFFER.finePrint}</p>
           </div>
-          <p class="offer offer-note" data-spotless hidden><b>Deep clean included in month 1.</b></p>
+          <p class="offer offer-note" data-spotless hidden><b>Starts with 3 months, paid up front.</b> Deep clean included in month 1.</p>
         </div>
 
         <div data-mode="once" hidden>
           <label>Service
             <select name="onceService">
               <option value="">Choose a service</option>
-              {Object.entries(groups).map(([g, items]) => <optgroup label={g}>{items.map(([id, label]) => <option value={id}>{label}</option>)}</optgroup>)}
+              {Object.entries(groups).map(([g, items]) => <optgroup label={g}>{items.map(([id, label, monthly]) => <option value={id} data-monthly={monthly ? '1' : undefined}>{label}</option>)}</optgroup>)}
             </select>
           </label>
           <p class="hint" data-note></p>
@@ -200,6 +196,8 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 .seg input:checked + span{background:var(--lagoon);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg input:checked + span small{color:var(--mint)}
 .seg input:focus-visible + span{outline:3px solid var(--apricot)}
+.seg-4{flex-wrap:wrap;border-radius:26px}.seg-4 label{flex:1 1 40%}
+@media(min-width:600px){.seg-4{flex-wrap:nowrap;border-radius:var(--pill)}.seg-4 label{flex:1}}
 .seg-sm span{min-height:44px;font-size:15px}
 /* Option cards */
 .tiers-pick,.list-pick{display:grid;gap:8px}
@@ -257,7 +255,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 </style>
 
 <script>
-import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth } from '../lib/pricing.js';
+import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm } from '../lib/pricing.js';
 const f = document.getElementById('bk') as HTMLFormElement;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => f.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...f.querySelectorAll(s)] as T[];
@@ -276,6 +274,14 @@ const qp = new URLSearchParams(location.search);
 const source = (qp.get('source') || sessionStorage.getItem('fs-source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 if (source) sessionStorage.setItem('fs-source', source);
 const svcParam = qp.get('service') || '';
+const monthlyLink = !!SERVICES[svcParam]?.monthly;
+// One-time jobs and monthly plans are never listed together.
+for (const o of $$('[name=onceService] option[value]:not([value=""])')) if (!!o.dataset.monthly !== (monthlyLink && SERVICES[svcParam].kind !== 'membership')) o.remove();
+for (const g of $$('[name=onceService] optgroup')) if (!g.children.length) g.remove();
+if (SERVICES[svcParam]) {
+  $('[data-mode-pick]').hidden = true;
+  document.querySelector('[data-h1]')!.textContent = monthlyLink ? 'Start a plan' : 'Book a one-time service';
+}
 if (SERVICES[svcParam]?.kind === 'membership') {
   setRadio('mode', 'plan'); setRadio('planFor', svcParam);
 } else if (SERVICES[svcParam]) {
@@ -297,20 +303,21 @@ function addCar(type = 'sedan') {
 $('[data-add-car]').addEventListener('click', () => addCar());
 carList.addEventListener('click', (e) => { const t = e.target as HTMLElement; if (t.matches('[data-remove-car]')) { t.closest('.car-row')!.remove(); update(); } });
 
-const mode = () => radio('mode') || 'plan';
-const serviceId = () => mode() === 'plan' ? (radio('planFor') || 'membership_home') : $<HTMLSelectElement>('[name=onceService]').value;
+const mode = () => radio('mode');
+const serviceId = () => mode() === 'plan' ? (radio('planFor') || 'membership_home') : mode() !== 'once' ? '' : $<HTMLSelectElement>('[name=onceService]').value;
 
 // The request body, in the same shape the booking API has always accepted.
 function data() {
   const fd = new FormData(f);
   const d: Record<string, any> = {};
-  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandHome', 'bandBusiness', 'commit3'].includes(k)) d[k] = v;
+  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandHome', 'bandBusiness'].includes(k)) d[k] = v;
   for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'consent']) d[k] = !!fd.get(k);
   d.service = serviceId();
   const s = SERVICES[d.service];
   if (s?.kind === 'membership') {
     d.band = radio(s.plan === 'business' ? 'bandBusiness' : 'bandHome');
-    d.commit3 = s.plan === 'home' && ['Tidy', 'Fresh'].includes(d.tier) && ($<HTMLInputElement>('[name=commit3]').checked || (PAY_AHEAD.find((p) => p.key === d.term)?.months || 1) >= MEMBER_OFFER.minMonths);
+    // 3 months are always paid up front; Home Spotless has a 3-month minimum.
+    d.term = planTerm(d).key;
   } else {
     delete d.tier; delete d.term; d.band = '';
   }
@@ -343,13 +350,13 @@ function update() {
     const tier = plan.tiers.find((t: any) => t.name === d.tier) || plan.tiers[1];
     for (const el of $$(`[data-bands="${s.plan}"] [data-band-price]`)) { const pr = tier.prices[Number(el.dataset.bandPrice)]; el.textContent = pr ? `${peso(pr[0])}/mo` : ''; }
     const offerTier = s.plan === 'home' && MEMBER_OFFER.tiers.includes(d.tier);
-    const ahead = (PAY_AHEAD.find((p) => p.key === d.term)?.months || 1) >= MEMBER_OFFER.minMonths;
+    const months = planTerm(d).months;
+    const homePlan = s.plan === 'home';
+    // Business has no 3-month option; Home Spotless has no monthly option.
+    for (const p of PAY_AHEAD) $(`[data-term="${p.key}"]`).hidden = (p.homeOnly && !homePlan) || (p.months === 1 && homePlan && d.tier === 'Spotless');
     $('[data-offer]').hidden = !offerTier;
-    const c = $<HTMLInputElement>('[name=commit3]');
-    if (ahead) c.checked = true;
-    c.disabled = ahead;
-    $('[data-offer-auto]').hidden = !ahead;
-    $('[data-offer-worth]').textContent = offerTier ? `Normally ${worthText(deepCleanWorth(plan.bands[band])).replace(/^worth /, '')} for this home size` : '';
+    $('[data-offer-title]').textContent = months >= MEMBER_OFFER.minMonths ? 'Free deep clean included.' : 'Pay 3 months up front, get a free deep clean.';
+    $('[data-offer-worth]').textContent = offerTier ? `Normally ${worthText(deepCleanWorth(plan.bands[band])).replace(/^worth /, '')} for this home size.` : '';
     $('[data-spotless]').hidden = !(s.plan === 'home' && d.tier === 'Spotless');
   }
 
@@ -395,17 +402,24 @@ function update() {
 
   const price = $('[data-bar-price]'), sub = $('[data-bar-sub]');
   if (q.quoteOnly) { price.textContent = 'Free quote'; sub.textContent = 'We reply with a fixed price'; }
-  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${PAY_AHEAD.find((p) => p.key === d.term)?.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.memberOffer ? '+ free deep clean' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
+  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
   else { price.textContent = '—'; sub.textContent = s ? (q.errors[0] || '') : 'Choose a service'; }
   const btn = $<HTMLButtonElement>('[data-submit]');
   if (!btn.disabled) btn.textContent = step < 3 ? 'Next' : q.quoteOnly ? 'Send request' : 'Book now';
   return { d, q, s };
 }
 
+// Keep the payment choice valid when the plan or property type changes.
+function fixTerm() {
+  const home = serviceId() === 'membership_home';
+  if (!home && PAY_AHEAD.find((p) => p.key === radio('term'))?.homeOnly) setRadio('term', 'm');
+  if (home && radio('tier') === 'Spotless' && radio('term') === 'm') setRadio('term', '3');
+}
+
 function checkStep(n: number): string {
   const { d, q, s } = update();
   if (n === 1) {
-    if (!s) return 'Choose a service.';
+    if (!s) return mode() ? 'Choose a service.' : 'Choose one-time cleaning or a cleaning plan.';
     if (q.errors.length) return q.errors[0];
   }
   if (n === 2 && s?.kind !== 'quote') {
@@ -447,7 +461,8 @@ window.addEventListener('popstate', (e) => { if (e.state?.step) go(e.state.step,
 $('[data-back]').addEventListener('click', () => history.back());
 
 f.addEventListener('input', () => update());
-f.addEventListener('change', () => update());
+f.addEventListener('change', () => { $('[data-err]').hidden = true; fixTerm(); update(); });
+fixTerm();
 update();
 
 f.addEventListener('submit', async (e) => {
@@ -465,7 +480,7 @@ f.addEventListener('submit', async (e) => {
     const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again or message us.');
-    try { (window as any).gtag?.('event', 'booking_submitted', { service: body.service, member_offer: !!body.commit3, source: body.source || '' }); } catch {}
+    try { (window as any).gtag?.('event', 'booking_submitted', { service: body.service, plan_term: body.term || '', source: body.source || '' }); } catch {}
     sessionStorage.removeItem('fs-source');
     location.href = `${out.link}&new=1`;
   } catch (ex: any) {
