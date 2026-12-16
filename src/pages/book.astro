@@ -294,6 +294,9 @@ if (SERVICES[svcParam]?.kind === 'membership') {
   setRadio('mode', 'once'); $<HTMLSelectElement>('[name=onceService]').value = svcParam;
 }
 if (Number(qp.get('sqm')) > 0) { $<HTMLInputElement>('[name=planSqm]').value = qp.get('sqm')!; $<HTMLInputElement>('[name=sqm]').value = qp.get('sqm')!; }
+// From the price calculator: bathrooms and payment term.
+if (/^[1-6]$/.test(qp.get('baths') || '')) for (const n of ['planBaths', 'bathrooms']) $<HTMLSelectElement>(`[name=${n}]`).value = qp.get('baths')!;
+if (qp.get('term')) setRadio('term', qp.get('term')!);
 if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
 if (qp.get('band') !== null && qp.get('band') !== '') { setRadio('bandBusiness', qp.get('band')!); }
 

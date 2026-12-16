@@ -29,6 +29,10 @@ npm run build    # checks every page's SEO fields, then builds to dist/
 
 The build fails on purpose if a service or area page title is over 60 characters or a meta description is over 155 (guides: 70 and 165), so a bad SEO edit never goes live.
 
+## Prices and the calculator
+
+All home prices come from `src/lib/pricing.js` (rates for one-time cleans) and `src/data/membership.json` (`rate` of each Home plan). The price calculator (`src/components/PriceCalc.astro`: home, prices, plans and home cleaning pages, and `/app/prices/`), both booking forms and the booking API all use `quote()` from that file, so change a price there and it changes everywhere. The example tables in `src/content/services/*.md` are typed by hand: update them too.
+
 ## Service page frontmatter
 
 ```yaml
@@ -38,10 +42,10 @@ title: "Deep Cleaning Service in Quezon City | FreshStart"   # 60 characters max
 description: "Meta description, 155 characters max."
 h1: "Deep cleaning service in Quezon City"
 hero: "One-line promise under the H1."
-priceFrom: "From ₱3,490"
+priceFrom: "From ₱3,290"
 gbp: "Deep cleaning (House cleaning service)"   # the GBP item this page mirrors
 serviceType: "Deep cleaning"                     # schema.org Service type
-offerPrice: 3490                                 # lowest price, for structured data
+offerPrice: 3290                                 # lowest price, for structured data
 book: "deep"                                     # src/lib/pricing.js SERVICES id: the Book online button opens /book/?service=deep
 planBox: true                                    # home cleaning pages: show the "Save with a plan" box
 gallery: []                                      # extra image slots from images.json shown after the copy

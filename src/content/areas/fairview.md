@@ -2,7 +2,7 @@
 name: "Fairview"
 slug: "fairview"
 title: "Cleaning Services in Fairview, Quezon City | FreshStart"
-description: "House, condo, rental and clinic cleaning in Fairview, Quezon City. Fixed prices with transport included, photo report on every job. From ₱999."
+description: "House, condo, rental and clinic cleaning in Fairview, Quezon City. Fixed prices with transport included, photo report on every job. From ₱1,690."
 h1: "Cleaning services in Fairview, Quezon City"
 hero: "Local, trained crews for houses, townhouses, rentals, clinics and shops in Fairview, with fixed prices and transport included."
 services: ["deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "rental-turnover-cleaning-quezon-city", "office-cleaning-quezon-city"]

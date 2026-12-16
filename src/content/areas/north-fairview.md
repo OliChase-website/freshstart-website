@@ -2,7 +2,7 @@
 name: "North Fairview"
 slug: "north-fairview"
 title: "Cleaning Services in North Fairview, QC | FreshStart"
-description: "Regular, deep and move-out cleaning for houses, townhouses and rentals in North Fairview, Quezon City. Fixed prices, transport included. From ₱999."
+description: "Regular, deep and move-out cleaning for houses, townhouses and rentals in North Fairview, Quezon City. Fixed prices, transport included. From ₱1,690."
 h1: "Cleaning services in North Fairview, Quezon City"
 hero: "Trained, NBI-cleared cleaners for North Fairview houses, townhouses and rentals, with fixed prices and transport included."
 services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "rental-turnover-cleaning-quezon-city"]

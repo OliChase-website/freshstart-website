@@ -1,0 +1,195 @@
+---
+// Price calculator: floor area + bathrooms in, final amount out. Used on the website (home, prices,
+// plans and home cleaning pages) and in the app (/app/prices/). Every number comes from quote() in
+// src/lib/pricing.js, the same calculator the booking forms and the booking API charge with.
+import { PAY_AHEAD, membershipPlan } from '../lib/pricing.js';
+
+interface Props {
+  pick?: string;   // preselected price: Tidy | Fresh | Spotless | standard | deep | moveout
+  app?: boolean;   // inside the app: book in the app (month to month or 3 months)
+  heading?: string;
+}
+const { pick = 'Tidy', app = false, heading = 'Price calculator' } = Astro.props;
+const home = membershipPlan('home')!;
+const plans = home.tiers.map((t: any) => [t.name, `${t.name} plan`, t.visits]);
+const once = [
+  ['standard', 'Standard clean', 'One visit'],
+  ['deep', 'Deep clean', 'One visit, top to bottom'],
+  ['moveout', 'Move-in / move-out', 'One visit, empty home'],
+];
+const sizes = [[25, 'Studio'], [40, '1 bedroom'], [55, '2 bedrooms'], [85, 'Townhouse'], [120, 'House']];
+const terms = app ? PAY_AHEAD.filter((p: any) => p.months <= 3) : PAY_AHEAD;
+---
+<section class="pc" id="calculator" data-pc data-app={app ? '1' : undefined} data-max={home.maxSqm} aria-labelledby="pc-h">
+  <h2 id="pc-h">{heading}</h2>
+  <p class="pc-lede">Enter your floor area and bathrooms. Every price updates right away.</p>
+
+  <div class="pc-grid">
+    <div>
+      <div class="pc-size">
+        <label class="pc-f">Floor area in sqm
+          <input type="number" min="1" max="1000" step="1" value="25" inputmode="numeric" data-pc-sqm />
+        </label>
+        <label class="pc-f">Bathrooms
+          <select data-pc-baths>{[1, 2, 3, 4, 5, 6].map((n) => <option value={n}>{n}</option>)}</select>
+        </label>
+      </div>
+      <input type="range" min="20" max="200" step="1" value="25" data-pc-range aria-label="Floor area slider, in sqm" />
+      <div class="pc-chips">
+        {sizes.map(([n, l]) => <button type="button" data-pc-size={n}>{l} <small>{n} sqm</small></button>)}
+      </div>
+      <p class="pc-hint">Not sure? Tap the closest size. Count every floor. Homes under 20 sqm are priced as 20 sqm.</p>
+
+      <fieldset>
+        <legend>Cleaning plan, per month</legend>
+        {plans.map(([id, label, sub]: string[]) => (
+          <label class="pc-opt"><input type="radio" name="pc-pick" value={id} checked={id === pick} /><span><b>{label}</b><small>{sub}</small></span><em data-pc-price={id}></em></label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>One-time cleaning</legend>
+        {once.map(([id, label, sub]) => (
+          <label class="pc-opt"><input type="radio" name="pc-pick" value={id} checked={id === pick} /><span><b>{label}</b><small>{sub}</small></span><em data-pc-price={id}></em></label>
+        ))}
+      </fieldset>
+    </div>
+
+    <div class="pc-out">
+      <div data-pc-plan>
+        <label class="pc-f">How do you want to pay?
+          <select data-pc-term>{terms.map((p: any) => <option value={p.key}>{p.months === 1 ? 'Month to month' : `${p.months} months up front${p.discount ? ` (save ${Math.round(p.discount * 100)}%)` : ' (free deep clean)'}`}</option>)}</select>
+        </label>
+      </div>
+      <div data-pc-once hidden>
+        <label class="pc-check"><input type="checkbox" data-pc-weekend /> Saturday or Sunday (+30%)</label>
+        <label class="pc-check"><input type="checkbox" data-pc-far /> Outside our six areas (+₱200)</label>
+      </div>
+      <div aria-live="polite">
+        <p class="pc-k" data-pc-k></p>
+        <p class="pc-total" data-pc-total></p>
+        <p class="pc-sub" data-pc-sub></p>
+        <table class="pc-lines" data-pc-lines></table>
+      </div>
+      <a class="btn btn-primary pc-book" href={app ? '/app/book/' : '/book/'} data-pc-book data-track="click_book">Book this price</a>
+      <p class="pc-hint">Supplies included. Transport included in Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pc { background: var(--surface); border-radius: 22px; box-shadow: 0 0 0 1px var(--line); padding: 20px 16px; margin: 28px 0; }
+  .pc h2 { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+  .pc-lede { margin: 0 0 14px; }
+  .pc-grid { display: grid; gap: 20px; }
+  .pc-grid > * { min-width: 0; }
+  .pc-size { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+  .pc-f { display: block; font-weight: 700; font-size: 15px; }
+  .pc-f input, .pc-f select { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 12px; min-height: 52px; padding: 10px 12px; }
+  .pc-f select { font-size: 16px; }
+  .pc input[type='range'] { width: 100%; margin: 14px 0 6px; accent-color: var(--lagoon); height: 28px; }
+  .pc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pc-chips button { font: inherit; font-size: 14px; font-weight: 700; color: var(--lagoon); background: var(--lagoon-soft); border: 0; border-radius: 99px; padding: 0 14px; min-height: 44px; cursor: pointer; }
+  .pc-chips button[aria-pressed='true'] { background: var(--lagoon); color: #fff; }
+  .pc-chips small { font-weight: 500; font-size: 13px; }
+  .pc-hint { font-size: 14px; color: var(--ink-muted); margin: 10px 0 0; }
+  .pc fieldset { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+  .pc legend { font-weight: 700; padding: 0; margin: 0 0 8px; }
+  .pc-opt { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin: 0 0 8px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; min-height: 56px; }
+  .pc-opt input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--lagoon); }
+  .pc-opt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--lagoon); background: var(--lagoon-soft); }
+  .pc-opt span { flex: 1; min-width: 0; line-height: 1.3; }
+  .pc-opt b, .pc-opt small { display: block; }
+  .pc-opt b { font-size: 16px; }
+  .pc-opt small { font-size: 14px; color: var(--ink-muted); }
+  .pc-opt em { font-style: normal; font-family: var(--display); font-weight: 700; white-space: nowrap; }
+  .pc-out { background: var(--tile); border-radius: 18px; padding: 16px; align-self: start; }
+  .pc-check { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .pc-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--lagoon); }
+  .pc-k { margin: 14px 0 0; font-weight: 700; font-size: 15px; }
+  .pc-total { margin: 0; font-family: var(--display); font-weight: 800; font-size: 2.5rem; line-height: 1.1; color: var(--lagoon); }
+  .pc-total :global(small) { font-size: 1.15rem; font-weight: 700; }
+  .pc-sub { margin: 4px 0 10px; font-size: 15px; }
+  .pc-lines { width: 100%; border-collapse: collapse; font-size: 14px; background: none; box-shadow: none; border-radius: 0; }
+  .pc-lines :global(td) { padding: 7px 0; border: 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .pc-lines :global(td:last-child) { text-align: right; white-space: nowrap; font-weight: 700; padding-left: 12px; }
+  .pc-lines :global(tr.due td) { font-size: 16px; font-weight: 700; }
+  .pc-book { width: 100%; margin-top: 14px; }
+  .pc [hidden] { display: none; }
+  @media (min-width: 900px) {
+    .pc { padding: 28px; }
+    .pc-grid { grid-template-columns: 1.25fr 1fr; gap: 32px; }
+    .pc-out { position: sticky; top: 88px; padding: 22px; }
+  }
+</style>
+
+<script>
+import { quote, peso, OTHER_QC, worthText } from '../lib/pricing.js';
+
+const PLANS = ['Tidy', 'Fresh', 'Spotless'];
+for (const root of document.querySelectorAll<HTMLElement>('[data-pc]')) {
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector(s) as T;
+  const app = root.dataset.app === '1';
+  const max = Number(root.dataset.max);
+  const sqmEl = $<HTMLInputElement>('[data-pc-sqm]'), range = $<HTMLInputElement>('[data-pc-range]');
+  const baths = $<HTMLSelectElement>('[data-pc-baths]'), term = $<HTMLSelectElement>('[data-pc-term]');
+  const weekend = $<HTMLInputElement>('[data-pc-weekend]'), far = $<HTMLInputElement>('[data-pc-far]');
+  const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+
+  // The booking request for one price option.
+  const req = (id: string, extras = false) => PLANS.includes(id)
+    ? { service: 'membership_home', tier: id, sqm: sqmEl.value, bathrooms: baths.value, term: term.value }
+    // 2026-01-03 is a Saturday: any weekend date gives the weekend price.
+    : { service: id, sqm: sqmEl.value, bathrooms: baths.value, date: extras && weekend.checked ? '2026-01-03' : '', barangay: extras && far.checked ? OTHER_QC : '' };
+
+  function draw() {
+    const n = Math.floor(Number(sqmEl.value)) || 0;
+    if (n) range.value = String(Math.min(200, Math.max(20, n)));
+    for (const b of root.querySelectorAll<HTMLElement>('[data-pc-size]')) b.setAttribute('aria-pressed', String(Number(b.dataset.pcSize) === n));
+    for (const e of root.querySelectorAll<HTMLElement>('[data-pc-price]')) {
+      const id = e.dataset.pcPrice!, q = quote(req(id));
+      e.textContent = !n ? '' : q.errors.length ? 'Ask us' : PLANS.includes(id) ? `${peso(q.perMonth)}/mo` : peso(q.total);
+    }
+    const id = (root.querySelector('input[name="pc-pick"]:checked') as HTMLInputElement).value;
+    const isPlan = PLANS.includes(id);
+    $('[data-pc-plan]').hidden = !isPlan;
+    // Spotless has a 3-month minimum, paid up front.
+    const monthly = term.querySelector('option[value="m"]') as HTMLOptionElement;
+    monthly.disabled = id === 'Spotless';
+    if (id === 'Spotless' && term.value === 'm') term.value = '3';
+    $('[data-pc-once]').hidden = isPlan;
+    const q = quote(req(id, true));
+    const k = $('[data-pc-k]'), total = $('[data-pc-total]'), sub = $('[data-pc-sub]'), lines = $('[data-pc-lines]'), book = $<HTMLAnchorElement>('[data-pc-book]');
+    if (q.errors.length) {
+      k.textContent = ''; total.textContent = '—'; lines.innerHTML = '';
+      sub.textContent = n > max ? `Homes over ${max} sqm get a Custom plan price. Message us your size and we will reply with it.` : 'Enter your floor area to see the price.';
+      book.hidden = true;
+      return;
+    }
+    book.hidden = false;
+    if (isPlan) {
+      k.textContent = `${id} plan, ${n} sqm`;
+      total.innerHTML = `${esc(peso(q.perMonth))}<small>/month</small>`;
+      sub.textContent = q.firstFee ? `First payment ${peso(q.total)}, then ${peso(q.perMonth)} a month.` : `${peso(q.total)} for ${q.months} months, paid before the first visit.`;
+    } else {
+      k.textContent = `Total, ${n} sqm`;
+      total.textContent = peso(q.total);
+      sub.textContent = q.dueNow < q.total ? `Pay ${peso(q.dueNow)} now and the balance on the day.` : 'Paid in full when you book.';
+    }
+    lines.innerHTML = q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? ` (${esc(worthText(l.worth))})` : ''}</td><td>${l.worth ? 'Free' : esc(peso(l.amount).replace('₱-', '−₱'))}</td></tr>`).join('')
+      + `<tr class="due"><td>${isPlan ? 'First payment' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>`;
+    const p = new URLSearchParams(isPlan ? { service: 'membership_home', tier: id, term: term.value } : { service: id });
+    p.set('sqm', String(n)); p.set('baths', baths.value);
+    const base = app ? '/app/book/' : '/book/';
+    book.href = `${base}?${p}`;
+  }
+
+  range.addEventListener('input', () => { sqmEl.value = range.value; draw(); });
+  root.addEventListener('input', (e) => { if (e.target !== range) draw(); });
+  root.addEventListener('change', draw);
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pc-size]');
+    if (b) { sqmEl.value = b.dataset.pcSize!; baths.value = { 85: '2', 120: '3' }[Number(b.dataset.pcSize)] || '1'; draw(); }
+  });
+  draw();
+}
+</script>

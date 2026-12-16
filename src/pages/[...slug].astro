@@ -1,4 +1,5 @@
 ---
+import PriceCalc from '../components/PriceCalc.astro';
 import AppStrip from '../components/AppStrip.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
@@ -102,6 +103,7 @@ const msg = `Hi FreshStart! I have a question about ${label.toLowerCase()}.`;
   </section>
 
   <div class="wrap">
+    {['standard', 'deep', 'moveout'].includes(d.book) && <PriceCalc heading="Compute your price" pick={d.book} />}
     <article class="content">
       <Content />
     </article>

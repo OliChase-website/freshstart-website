@@ -1,0 +1,16 @@
+---
+// Price calculator in the app. Same component as the website; the button opens the in-app booking.
+import AppShell from '../../layouts/AppShell.astro';
+import PriceCalc from '../../components/PriceCalc.astro';
+import { icons } from '../../app/icons';
+---
+<AppShell title="Price calculator | FreshStart" tab="home">
+  <div class="shell">
+    <div class="topbar"><a class="icon-btn" href="/app/" aria-label="Back" set:html={icons.back} /><h1>Prices</h1></div>
+    <div class="pad"><PriceCalc app heading="Compute your price" /></div>
+  </div>
+</AppShell>
+
+<style is:global>
+  .pad > .pc{margin:4px 0 20px}
+</style>

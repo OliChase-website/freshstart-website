@@ -27,7 +27,7 @@ function row(b: BookingSummary) {
   const when = v ? `${b.monthly ? 'Next visit ' : ''}${fmtDate(v.date)}, ${fmtTime(v.time)}` : b.date ? `${fmtDate(b.date)}, ${fmtTime(b.time)}` : b.ref;
   return `<a class="row" href="${esc(trackUrl(b.ref, b.token))}">
     <span class="r-main"><b>${esc(b.service)}</b><small>${esc(when)}${v?.crew?.length ? `, ${esc(crewNames(v.crew))}` : ''}</small><span class="status ${cls}">${esc(label)}</span></span>
-    <span class="r-side">${esc(peso(b.total))}${b.monthly ? '<small>a month</small>' : ''}</span></a>`;
+    <span class="r-side">${esc(peso(b.total))}${b.monthly ? '<small>plan payment</small>' : ''}</span></a>`;
 }
 const isUpcoming = (b: BookingSummary) => b.live || (!!b.next && b.next.date >= today) || (!['cancelled', 'completed'].includes(b.status) && (!b.date || b.date >= today));
 const sortKey = (b: BookingSummary) => (b.next?.date || b.date || '9999') + (b.next?.time || b.time || '');

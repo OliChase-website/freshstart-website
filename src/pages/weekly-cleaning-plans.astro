@@ -1,4 +1,5 @@
 ---
+import PriceCalc from '../components/PriceCalc.astro';
 import AppStrip from '../components/AppStrip.astro';
 // /weekly-cleaning-plans/: THE membership page (Home, Business, Industrial, Custom). All plan data lives in
 // src/data/membership.json. Plan buttons deep-link into /book/ (?service=membership_home&tier=Fresh etc.).
@@ -86,11 +87,12 @@ const jsonLd = [
 
   <nav class="plan-nav" aria-label="Membership plans">
     <div class="wrap">
-      <a href="#home">Home</a><a href="#offer">Free deep clean</a><a href="#business">Business</a><a href="#industrial">Industrial</a><a href="#custom">Custom</a><a href="#compare">Compare perks</a>
+      <a href="#calculator">Calculator</a><a href="#home">Home</a><a href="#offer">Free deep clean</a><a href="#business">Business</a><a href="#industrial">Industrial</a><a href="#custom">Custom</a><a href="#compare">Compare perks</a>
     </div>
   </nav>
 
   <div class="wrap">
+    <PriceCalc heading="Compute your plan price" pick="Fresh" />
     <div class="bill-toggle" role="group" aria-label="Billing" hidden>
       <span class="bill-label">Pay</span>
       {m.payAhead.map((o, i) => (

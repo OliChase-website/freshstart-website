@@ -24,6 +24,8 @@ const services: [string, string, string, string][] = [
       <span set:html={icons.chevron} />
     </a>
 
+    <a class="svc-row calc-row" href="/app/prices/"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></i><span><b>Price calculator</b><small>Enter your size, see the final amount</small></span><span set:html={icons.chevron} /></a>
+
     <h2 class="section-h">Cleaning plan</h2>
     <a class="plan-tile" href="/app/book/?service=membership_home">
       <span class="tag"><small>from</small>{peso(HOME_PLAN_FROM)}<small>a month</small></span>
@@ -102,6 +104,7 @@ findActive().then((a) => {
 <style>
   .home-book{margin-top:16px;font-size:17px}
   .svc-list{display:grid;gap:8px;margin:0 18px 16px}
+  .calc-row{margin:18px 18px 0}
   .svc-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);text-decoration:none;color:var(--ink);min-height:72px}
   .svc-row > i{width:44px;height:44px;border-radius:14px;background:var(--lagoon-soft);color:var(--lagoon);display:grid;place-items:center;flex:none}
   .svc-row > span:nth-child(2){flex:1;min-width:0}

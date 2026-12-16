@@ -551,6 +551,10 @@ if (qService && f.querySelector(`input[name=service][value="${qService}"]`)) {
   setRadio('service', qService);
   exactSize = !(qService === 'airbnb' || HOME_SIZED.includes(qService));
   if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
+  // From the price calculator: exact size, bathrooms and payment term.
+  if (Number(qp.get('sqm')) > 0) { exactSize = true; setVal('sqm', Math.floor(Number(qp.get('sqm')))); }
+  if (/^[1-6]$/.test(qp.get('baths') || '')) setVal('bathrooms', qp.get('baths'));
+  if (qp.get('term')) setRadio('commit', qp.get('term') === '3' ? '3' : '0');
   // Plans have no service list to go back to: Back returns to the app home screen.
   if (qService === 'membership_home') { history.replaceState({ step: 'size' }, '', location.href); go('size', false); } else go('size');
 } else if (qService && (SERVICES as any)[qService]) {
