@@ -51,7 +51,7 @@ Two quotes with the same headline price can be very different jobs. Ask each com
 4. **What is on the checklist?** Ask for it in writing.
 5. **Are the cleaners screened?** Ask about NBI and barangay clearance, and whether they are employees or freelancers.
 6. **What happens if something is missed or broken?** Look for a re-clean guarantee and a clear damage policy.
-7. **How do you pay?** Paying the company by GCash or bank transfer, with an official invoice, is safer than paying cash to the crew.
+7. **How do you pay?** Paying the company by GCash or bank transfer is safer than paying cash to the crew.
 
 ## How to keep your cleaning bill down
 
