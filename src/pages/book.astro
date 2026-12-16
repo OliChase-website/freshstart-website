@@ -50,13 +50,17 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
           </div>
 
           <p class="q" data-band-q>Home size</p>
-          <div class="list-pick" role="radiogroup" aria-label="Home size" data-bands="home">
-            {home.bands.map((b, i) => <label class="opt opt-row"><input type="radio" name="bandHome" value={i} checked={i === 0}><span class="opt-body"><span class="opt-title">{b}</span></span><span class="opt-price" data-band-price={i}></span></label>)}
+          <div data-bands="home">
+            <div class="size-row">
+              <label>Floor area in sq m <input name="planSqm" type="number" min="1" max={home.maxSqm} inputmode="numeric" placeholder="e.g. 25"></label>
+              <label>Bathrooms <select name="planBaths">{[1, 2, 3, 4, 5, 6].map((n) => <option value={n}>{n}</option>)}</select></label>
+            </div>
+            <p class="hint">Count every floor. A studio is about 25 sq m, a 1-bedroom about 40, a 2-bedroom condo about 55. The exact size is on your contract or floor plan.</p>
           </div>
           <div class="list-pick" role="radiogroup" aria-label="Floor area" data-bands="business" hidden>
             {business.bands.map((b, i) => <label class="opt opt-row"><input type="radio" name="bandBusiness" value={i} checked={i === 0}><span class="opt-body"><span class="opt-title">{b}</span></span><span class="opt-price" data-band-price={i}></span></label>)}
           </div>
-          <p class="hint">{home.aboveBands} <a href="/weekly-cleaning-plans/">Compare plans</a></p>
+          <p class="hint">Above 200 sqm, build a Custom plan. <a href="/weekly-cleaning-plans/">Compare plans</a></p>
 
           <p class="q">Payment</p>
           <div class="seg seg-sm seg-4" role="radiogroup" aria-label="Payment term">
@@ -83,6 +87,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
             <label><span data-sqm-label>Floor area in sq m</span> <input name="sqm" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 60"></label>
             <p class="hint" data-sqm-hint>Count every floor. A studio is about 25 sq m, a 2-bedroom condo about 55 sq m.</p>
           </div>
+          <label data-show="baths">Bathrooms <select name="bathrooms">{[1, 2, 3, 4, 5, 6].map((n) => <option value={n}>{n}</option>)}</select></label>
           <label data-show="clinic" class="check"><input type="checkbox" name="isClinic"> This is a clinic (₱30 per sq m a visit)</label>
 
           <div data-show="airbnb">
@@ -231,6 +236,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 .car-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 0 0 1px var(--line)}
 .car-row select{width:auto!important;display:inline-block!important;margin:0!important}
 .car-row .check{margin:0!important}
+.size-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
 /* Summary */
 .sum{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin:20px 0 0}
 .sum-title{font-weight:700;margin:0 0 6px}
@@ -255,7 +261,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 </style>
 
 <script>
-import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm } from '../lib/pricing.js';
+import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm, homePlanPrice } from '../lib/pricing.js';
 const f = document.getElementById('bk') as HTMLFormElement;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => f.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...f.querySelectorAll(s)] as T[];
@@ -269,7 +275,7 @@ const dateEl = $<HTMLInputElement>('[name=date]');
 dateEl.min = new Date(Date.now() + 8 * 3600e3 + 864e5).toISOString().slice(0, 10);
 dateEl.max = new Date(Date.now() + 8 * 3600e3 + 120 * 864e5).toISOString().slice(0, 10);
 
-// Deep links: ?service=<id>&tier=Tidy|Fresh|Spotless&band=<index>&source=facebook
+// Deep links: ?service=<id>&tier=Tidy|Fresh|Spotless&sqm=<floor area>&source=facebook
 const qp = new URLSearchParams(location.search);
 const source = (qp.get('source') || sessionStorage.getItem('fs-source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 if (source) sessionStorage.setItem('fs-source', source);
@@ -287,8 +293,9 @@ if (SERVICES[svcParam]?.kind === 'membership') {
 } else if (SERVICES[svcParam]) {
   setRadio('mode', 'once'); $<HTMLSelectElement>('[name=onceService]').value = svcParam;
 }
+if (Number(qp.get('sqm')) > 0) { $<HTMLInputElement>('[name=planSqm]').value = qp.get('sqm')!; $<HTMLInputElement>('[name=sqm]').value = qp.get('sqm')!; }
 if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
-if (qp.get('band') !== null && qp.get('band') !== '') { setRadio('bandHome', qp.get('band')!); setRadio('bandBusiness', qp.get('band')!); }
+if (qp.get('band') !== null && qp.get('band') !== '') { setRadio('bandBusiness', qp.get('band')!); }
 
 function addCar(type = 'sedan') {
   const row = document.createElement('div');
@@ -310,16 +317,18 @@ const serviceId = () => mode() === 'plan' ? (radio('planFor') || 'membership_hom
 function data() {
   const fd = new FormData(f);
   const d: Record<string, any> = {};
-  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandHome', 'bandBusiness'].includes(k)) d[k] = v;
+  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandBusiness', 'planSqm', 'planBaths'].includes(k)) d[k] = v;
   for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'consent']) d[k] = !!fd.get(k);
   d.service = serviceId();
   const s = SERVICES[d.service];
   if (s?.kind === 'membership') {
-    d.band = radio(s.plan === 'business' ? 'bandBusiness' : 'bandHome');
+    if (s.plan === 'home') { d.sqm = String(fd.get('planSqm') || ''); d.bathrooms = String(fd.get('planBaths') || '1'); d.band = ''; }
+    else { d.band = radio('bandBusiness'); d.sqm = ''; d.bathrooms = ''; }
     // 3 months are always paid up front; Home Spotless has a 3-month minimum.
     d.term = planTerm(d).key;
   } else {
     delete d.tier; delete d.term; d.band = '';
+    if (!s?.base) d.bathrooms = '';
   }
   d.addons = {};
   if (s?.addons) for (const el of $$<HTMLInputElement>('[data-addon]')) d.addons[el.dataset.addon!] = el.type === 'checkbox' ? el.checked : Number(el.value) || 0;
@@ -343,20 +352,22 @@ function update() {
     $$('[data-bands]').forEach((el) => { el.hidden = el.dataset.bands !== s.plan; });
     $('[data-band-q]').textContent = plan.sizeLabel;
     const band = Number(d.band) || 0;
+    const homePlan = s.plan === 'home';
+    const sqm = Number(d.sqm) || 0;
+    const known = homePlan && sqm > 0 && sqm <= plan.maxSqm;
     for (const t of plan.tiers) {
       const v = f.querySelector(`[data-visits="${t.name}"]`); if (v) v.textContent = t.visits;
-      const p = f.querySelector(`[data-tier-price="${t.name}"]`); if (p) p.textContent = t.prices[band] ? `${peso(t.prices[band][0])}/mo` : '';
+      const p = f.querySelector(`[data-tier-price="${t.name}"]`); if (p) p.textContent = homePlan ? (known ? `${peso(homePlanPrice(t, sqm, d.bathrooms))}/mo` : `from ${peso(t.prices[0][0])}/mo`) : t.prices[band] ? `${peso(t.prices[band][0])}/mo` : '';
     }
     const tier = plan.tiers.find((t: any) => t.name === d.tier) || plan.tiers[1];
     for (const el of $$(`[data-bands="${s.plan}"] [data-band-price]`)) { const pr = tier.prices[Number(el.dataset.bandPrice)]; el.textContent = pr ? `${peso(pr[0])}/mo` : ''; }
     const offerTier = s.plan === 'home' && MEMBER_OFFER.tiers.includes(d.tier);
     const months = planTerm(d).months;
-    const homePlan = s.plan === 'home';
     // Business has no 3-month option; Home Spotless has no monthly option.
     for (const p of PAY_AHEAD) $(`[data-term="${p.key}"]`).hidden = (p.homeOnly && !homePlan) || (p.months === 1 && homePlan && d.tier === 'Spotless');
     $('[data-offer]').hidden = !offerTier;
     $('[data-offer-title]').textContent = months >= MEMBER_OFFER.minMonths ? 'Free deep clean included.' : 'Pay 3 months up front, get a free deep clean.';
-    $('[data-offer-worth]').textContent = offerTier ? `Normally ${worthText(deepCleanWorth(plan.bands[band])).replace(/^worth /, '')} for this home size.` : '';
+    $('[data-offer-worth]').textContent = offerTier && known ? `Normally ${worthText(deepCleanWorth(sqm, d.bathrooms)).replace(/^worth /, '')} for this home size.` : '';
     $('[data-spotless]').hidden = !(s.plan === 'home' && d.tier === 'Spotless');
   }
 
@@ -366,6 +377,7 @@ function update() {
   show('sqm', !!s && ['sqm', 'pw', 'lotcut', 'lotplan', 'vhc'].includes(k) || d.service === 'postreno');
   $('[data-sqm-label]').textContent = k === 'pw' ? 'Area to wash in sq m' : lot ? 'Lot size in sq m' : k === 'vhc' ? 'Floor area in sq m (over 150 sq m +25%)' : d.service === 'postreno' ? 'Floor area in sq m (for an estimate)' : 'Floor area in sq m';
   $('[data-sqm-hint]').hidden = k === 'pw' || lot;
+  show('baths', !!s?.base);
   show('clinic', d.service === 'office_visit');
   show('addons', !!s?.addons);
   show('airbnb', k === 'airbnb');
@@ -402,7 +414,7 @@ function update() {
 
   const price = $('[data-bar-price]'), sub = $('[data-bar-sub]');
   if (q.quoteOnly) { price.textContent = 'Free quote'; sub.textContent = 'We reply with a fixed price'; }
-  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
+  else if (q.total) { price.textContent = s?.monthly && !q.firstFee ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.firstFee ? `first month, then ${peso(q.perMonth!)}/mo` : q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
   else { price.textContent = '—'; sub.textContent = s ? (q.errors[0] || '') : 'Choose a service'; }
   const btn = $<HTMLButtonElement>('[data-submit]');
   if (!btn.disabled) btn.textContent = step < 3 ? 'Next' : q.quoteOnly ? 'Send request' : 'Book now';

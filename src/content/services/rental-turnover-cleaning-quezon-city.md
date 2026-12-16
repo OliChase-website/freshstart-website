@@ -27,15 +27,18 @@ draft: false
 
 ## Rental turnover cleaning prices in Quezon City
 
-Units are priced at ₱50 per sqm of floor area (every floor counted), minimum ₱2,990.
+Units are priced by floor area (every floor counted) and number of bathrooms.
 
 | Unit | Price | Landlord Plan |
 |---|---|---|
 | Room or bedspace | ₱690 | ₱590 |
-| Studio or 1 bedroom, up to 59 sqm | ₱2,990 | ₱2,690 |
-| 80 sqm townhouse | ₱3,990 | ₱3,590 |
-| 120 sqm house | ₱5,990 | ₱5,390 |
-| 200 sqm house | ₱9,990 | ₱8,990 |
+| Small studio, up to 20 sqm | ₱2,790 | ₱2,490 |
+| 25 sqm studio | ₱2,990 | ₱2,690 |
+| 40 sqm condo | ₱3,590 | ₱3,190 |
+| 55 sqm condo | ₱4,190 | ₱3,690 |
+| 80 sqm townhouse, 2 bathrooms | ₱5,490 | ₱4,890 |
+| 120 sqm house, 3 bathrooms | ₱7,390 | ₱6,590 |
+| 180 sqm house, 4 bathrooms | ₱10,090 | ₱8,990 |
 
 **Landlord Plan:** 10% off every turnover for 3 or more turnovers a year, or 3 or more units.
 

@@ -4,16 +4,16 @@ level: "primary"
 order: 2
 menuLabel: "Deep cleaning"
 title: "Deep Cleaning Service in Quezon City | FreshStart"
-description: "Deep cleaning for homes and condos in Fairview, Lagro and Novaliches, QC: grout, cabinets, fixtures, behind furniture. ₱60 per sqm, from ₱3,490."
+description: "Deep cleaning for homes and condos in Fairview, Lagro and Novaliches, QC: grout, cabinets, fixtures, behind furniture. Priced per sqm, from ₱3,290."
 h1: "Deep cleaning service in Quezon City"
 hero: "A full reset: grout, cabinets, fixtures and the corners a regular clean misses."
-priceFrom: "From ₱3,490"
+priceFrom: "From ₱3,290"
 gbp: "Deep cleaning (House cleaning service)"
 serviceType: "Deep cleaning"
-offerPrice: 3490
+offerPrice: 3290
 book: "deep"
 planBox: true
-faqs: [{"q": "How long does a deep clean take?", "a": "About 8 sqm per cleaner-hour: a 40 sqm condo takes 2 cleaners about 2.5 hours, a 120 sqm house 3 cleaners about 5 hours."}, {"q": "Can you remove all stains?", "a": "Most. Old stains on grout, tiles or fabric may lighten rather than disappear; we tell you before we start."}, {"q": "How often should I deep clean?", "a": "Every 3 to 6 months, or once before starting a regular plan."}, {"q": "Can I get a deep clean free?", "a": "Yes, once. Pay for a Home Tidy or Fresh plan 3 months up front and we do a free deep clean in your first month, for the same home size. Home Spotless already includes a deep clean in month 1."}]
+faqs: [{"q": "How long does a deep clean take?", "a": "A 40 sqm condo takes 2 cleaners about 2.5 hours, a 120 sqm house with 3 bathrooms 3 cleaners about 4 hours. Heavy build-up takes longer."}, {"q": "Can you remove all stains?", "a": "Most. Old stains on grout, tiles or fabric may lighten rather than disappear; we tell you before we start."}, {"q": "How often should I deep clean?", "a": "Every 3 to 6 months, or once before starting a regular plan."}, {"q": "Can I get a deep clean free?", "a": "Yes, once. Pay for a Home Tidy or Fresh plan 3 months up front and your first visit is a free deep clean, for the same home size. Home Spotless already includes a deep clean in month 1."}]
 related: ["house-cleaning-quezon-city", "move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city"]
 draft: false
 ---
@@ -30,16 +30,17 @@ Everything in a [standard house cleaning](/house-cleaning-quezon-city/), plus:
 
 ## Deep cleaning prices in Quezon City
 
-**₱60 per sqm of indoor floor area (every floor counted), minimum ₱3,490.** Supplies and transport included.
+Priced by indoor floor area (every floor counted) and number of bathrooms. Supplies and transport included. Enter your size when you [book online](/book/?service=deep) to see the exact price.
 
 | Home size | Crew and time | Price |
 |---|---|---|
-| Condo or studio, up to 58 sqm | 2 cleaners, 2–3.5 h | ₱3,490 |
-| 60 sqm | 2 cleaners, about 4 h | ₱3,590 |
-| 80 sqm townhouse | 3 cleaners, about 3.5 h | ₱4,790 |
-| 120 sqm house | 3 cleaners, about 5 h | ₱7,190 |
-| 150 sqm house | 4 cleaners, about 4.5 h | ₱8,990 |
-| 200 sqm house | 4 cleaners, about 6 h | ₱11,990 |
+| Small studio, up to 20 sqm | 2 cleaners, about 2 h | ₱3,290 |
+| 25 sqm studio | 2 cleaners, about 2.5 h | ₱3,490 |
+| 40 sqm condo | 2 cleaners, about 2.5 h | ₱4,190 |
+| 55 sqm condo | 2 cleaners, about 3 h | ₱4,790 |
+| 80 sqm townhouse, 2 bathrooms | 3 cleaners, about 3 h | ₱6,390 |
+| 120 sqm house, 3 bathrooms | 3 cleaners, about 4 h | ₱8,590 |
+| 180 sqm house, 4 bathrooms | 4 cleaners, about 4 h | ₱11,690 |
 
 ### Who books a deep clean
 

@@ -4,13 +4,13 @@ level: "primary"
 order: 1
 menuLabel: "House cleaning"
 title: "House Cleaning Service in Quezon City | FreshStart"
-description: "House, condo and apartment cleaning in Fairview, Lagro and Novaliches, QC. Trained, NBI-cleared crew, priced per sqm, transport included. From ₱1,490."
+description: "House, condo and apartment cleaning in Fairview, Lagro and Novaliches, QC. Trained, NBI-cleared crew, priced per sqm, transport included. From ₱1,690."
 h1: "House cleaning service in Quezon City"
 hero: "A trained crew cleans your house, condo or apartment to a written checklist and sends you photos."
-priceFrom: "From ₱1,490"
+priceFrom: "From ₱1,690"
 gbp: "House cleaning service (primary category)"
 serviceType: "House cleaning service"
-offerPrice: 1490
+offerPrice: 1690
 book: "standard"
 planBox: true
 faqs: [{"q": "Do I need to provide cleaning supplies?", "a": "No. We bring all equipment and cleaning products. We only need water and electricity."}, {"q": "Do I need to be home?", "a": "For the first visit, yes, so we can agree on priorities. After that you can leave a key with your guard or admin, or let us in with a smart lock."}, {"q": "What if something gets damaged?", "a": "Tell us right away. We report breakage with photos and repair or reimburse it."}, {"q": "Can I cancel or move a booking?", "a": "Yes, free up to 24 hours before. Later cancellations cost ₱300."}, {"q": "How do I pay?", "a": "GCash or bank transfer to FreshStart Cleaning Co. when you book online. Our cleaners never collect cash."}]
@@ -29,15 +29,17 @@ We clean houses, townhouses, condos and apartments in Fairview, North Fairview, 
 
 ## House cleaning prices in Quezon City
 
-Priced per sqm of indoor floor area, every floor counted (a 2-story townhouse with 40 sqm per floor is 80 sqm). Supplies, equipment and transport included.
+Priced by indoor floor area and bathrooms, every floor counted (a 2-story townhouse with 40 sqm per floor is 80 sqm). Supplies, equipment and transport included.
 
-| Service | Per sqm | Minimum | 40 sqm condo | 80 sqm townhouse | 120 sqm house |
+| Service | 25 sqm studio | 40 sqm condo | 55 sqm condo | 80 sqm townhouse, 2 baths | 120 sqm house, 3 baths |
 |---|---|---|---|---|---|
-| Standard clean | ₱35 | ₱1,490 | ₱1,490 | ₱2,790 | ₱4,190 |
-| [Deep clean](/deep-cleaning-quezon-city/) | ₱60 | ₱3,490 | ₱3,490 | ₱4,790 | ₱7,190 |
-| [Move-in / move-out](/move-out-cleaning-quezon-city/) (empty home) | ₱50 | ₱2,990 | ₱2,990 | ₱3,990 | ₱5,990 |
-| [Post-renovation](/post-renovation-cleaning-quezon-city/) | ₱80 | ₱5,990 | ₱5,990 | ₱6,390 | ₱9,590 |
-| [After-party](/after-party-cleaning-quezon-city/) | ₱45 | ₱2,490 | ₱2,490 | ₱3,590 | ₱5,390 |
+| Standard clean | ₱1,790 | ₱2,190 | ₱2,590 | ₱3,490 | ₱4,890 |
+| [Deep clean](/deep-cleaning-quezon-city/) | ₱3,490 | ₱4,190 | ₱4,790 | ₱6,390 | ₱8,590 |
+| [Move-in / move-out](/move-out-cleaning-quezon-city/) (empty home) | ₱2,990 | ₱3,590 | ₱4,190 | ₱5,490 | ₱7,390 |
+| [Post-renovation](/post-renovation-cleaning-quezon-city/) | ₱5,990 | ₱5,990 | ₱5,990 | ₱6,390 | ₱9,590 |
+| [After-party](/after-party-cleaning-quezon-city/) | ₱2,490 | ₱2,490 | ₱2,490 | ₱3,590 | ₱5,390 |
+
+Other sizes: enter your floor area and bathrooms when you [book online](/book/?service=standard) and see the exact price. The smallest price is for homes up to 20 sqm.
 
 **Add-ons:** inside fridge ₱390 · inside oven ₱490 · inside windows ₱290 per room · laundry folding ₱290 per load · extra cleaner-hour ₱450.
 

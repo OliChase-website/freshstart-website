@@ -95,7 +95,7 @@ function paymentDetails(env) {
 }
 
 // ---------- validation ----------
-// Optional details the customer can add after booking (access, instructions, property). None affect the price.
+// Optional details the customer can add after booking (access, instructions, property). Bathrooms is set at booking and prices the home; editing it later does not change the price.
 const EXTRA_FIELDS = ['propertyType', 'floors', 'bedrooms', 'bathrooms', 'condition', 'landmark', 'someoneHome', 'onsiteName', 'onsiteMobile', 'access', 'accessOther', 'buildingRules', 'parking', 'utilities', 'pets', 'focus', 'avoid', 'instructions', 'heardFrom', 'company'];
 const LONG_FIELDS = ['instructions', 'focus', 'avoid', 'buildingRules', 'access', 'accessOther'];
 const PIN_RE = /\b(pin|code|passcode|password)\b\D{0,12}\d{3,}/i;
@@ -325,7 +325,7 @@ async function sendConfirmation(env, b, receivedNow) {
 async function emailCustomerConfirmed(env, b, receivedNow) {
   const link = `${site(env)}/booking/?ref=${b.ref}&t=${b.token}`;
   const balance = Math.max(0, b.total - b.paid_amount);
-  const paidText = SERVICES[b.service]?.monthly && !(b.q.months > 1) ? 'First month paid' : 'Paid in full';
+  const paidText = SERVICES[b.service]?.monthly && !(b.q.months > 1) ? (b.q.firstFee ? 'First month and first-visit fee paid' : 'First month paid') : 'Paid in full';
   const ack = `<div style="border:1px solid #D6E2DD;border-radius:12px;padding:16px;margin:16px 0"><p style="margin:0 0 6px;font-size:13px;color:#4A5F5C;text-transform:uppercase;letter-spacing:.05em">Payment acknowledgment</p><p style="margin:0 0 4px">Received: <b>${esc(peso(receivedNow))}</b> via ${esc(b.pay_method || 'GCash/bank transfer')}${b.pay_reference ? `, ref ${esc(b.pay_reference)}` : ''}</p><p style="margin:0 0 4px">Date received: ${esc(fmtDate((b.pay_confirmed_at || now()).slice(0, 10)))}</p><p style="margin:0 0 4px">Total paid so far: ${esc(peso(b.paid_amount))} of ${esc(peso(b.total))}</p><p style="margin:0"><b>${balance ? `Balance due on the day: ${esc(peso(balance))}` : paidText}</b></p><p style="margin:10px 0 0;font-size:12px;color:#4A5F5C">This is an acknowledgment of payment.</p></div>`;
   const done = b.status === 'completed';
   return sendEmail(env, { to: b.email, subject: done ? `Receipt for ${b.ref}: paid in full` : `Confirmed: ${b.ref} on ${fmtDate(b.job_date)}`, html: shell(done ? 'Paid in full, thank you' : 'Your booking is confirmed', `<p>Hi ${esc(b.customer_name)},</p><p>${done ? 'Thank you! We received your final payment.' : `Your payment is verified and your booking is confirmed. We'll contact you before we arrive.`}</p>${jobSummary(b)}${linesTable(b)}${ack}${done ? '' : extrasBlock(env, b)}${done ? '' : `<p>If you use a gate code or lockbox, please send it on the job day only, on Viber or Messenger. Need to change something? Message us on Viber at 0927 937 3886 or reply to this email.</p>`}<p><a href="${link}" style="color:#0E4F4A">View your booking</a></p>`) });

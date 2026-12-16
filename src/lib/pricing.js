@@ -2,7 +2,7 @@
 // and the booking API (Cloudflare Worker), so the price a customer sees is the price
 // the server charges. Source: FreshStart Price Book v3 (Dec 2026) and membership.json.
 // Change a price here and both the form and the server use it.
-import membership from '../data/membership.json';
+import raw from '../data/membership.json';
 
 export const AREAS = ['Fairview', 'North Fairview', 'Greater Lagro', 'Kaligayahan', 'Pasong Putik', 'Novaliches'];
 export const OTHER_QC = 'Elsewhere in Quezon City';
@@ -16,6 +16,8 @@ export function r90(x) {
   if (x < 90) return x;
   return x - ((((x - 90) % 100) + 100) % 100);
 }
+// Round to the nearest ₱x90 (per-sqm home prices, Dec 2026).
+export const near90 = (x) => Math.floor((x + 60) / 100) * 100 - 10;
 export const peso = (n) => '₱' + Math.round(n).toLocaleString('en-PH');
 
 export const HOME_ADDONS = [
@@ -37,9 +39,9 @@ export const VHC = { basic: ['Basic, 2 visits a month', 1990], weekly: ['Weekly,
 
 // Service catalog. kind decides which questions the form asks and how the price is built.
 export const SERVICES = {
-  standard: { group: 'Home cleaning', label: 'Standard home clean', kind: 'sqm', rate: 35, min: 1490, addons: true, car: true },
-  deep: { group: 'Home cleaning', label: 'Deep clean', kind: 'sqm', rate: 60, min: 3490, addons: true, car: true },
-  moveout: { group: 'Home cleaning', label: 'Move-in / move-out clean (empty home)', kind: 'sqm', rate: 50, min: 2990, addons: true, car: true },
+  standard: { group: 'Home cleaning', label: 'Standard home clean', kind: 'sqm', base: 1150, rate: 26, bath: 300, addons: true, car: true },
+  deep: { group: 'Home cleaning', label: 'Deep clean', kind: 'sqm', base: 2350, rate: 45, bath: 400, addons: true, car: true },
+  moveout: { group: 'Home cleaning', label: 'Move-in / move-out clean (empty home)', kind: 'sqm', base: 2000, rate: 40, bath: 300, addons: true, car: true },
   afterparty: { group: 'Home cleaning', label: 'After-party clean-up', kind: 'sqm', rate: 45, min: 2490, car: true, note: 'Garbage bagging included; hauling it away is quoted separately.' },
   postreno: { group: 'Home cleaning', label: 'Post-renovation clean', kind: 'quote', rate: 80, min: 5990, note: 'Quoted from photos: ₱80 per sqm, minimum ₱5,990. Debris hauling is quoted separately.' },
   membership_home: { group: 'Memberships (monthly)', label: 'Home membership', kind: 'membership', plan: 'home', monthly: true },
@@ -64,6 +66,31 @@ export const SERVICES = {
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
 };
 
+// Home prices: a base amount, a rate per sqm and an amount for each extra bathroom.
+// Homes under 20 sqm are priced as 20 sqm.
+export const MIN_SQM = 20;
+const homeSqm = (sqm) => Math.max(MIN_SQM, Math.floor(Number(sqm)) || 0);
+const extraBaths = (baths) => Math.max(0, Math.min(20, Math.floor(Number(baths)) || 1) - 1);
+const rawOneTime = (s, sqm, baths) => s.base + s.rate * homeSqm(sqm) + s.bath * extraBaths(baths);
+export const oneTimePrice = (id, sqm, baths = 1) => near90(rawOneTime(SERVICES[id], sqm, baths));
+for (const id of ['standard', 'deep', 'moveout']) SERVICES[id].min = oneTimePrice(id, MIN_SQM);
+// Monthly price of a Home plan tier (its rate is in membership.json).
+export function homePlanPrice(tier, sqm, baths = 1) {
+  const r = tier.rate, n = homeSqm(sqm);
+  const visit = r.base + r.sqm * Math.min(n, 60) + r.over60 * Math.max(0, n - 60) + r.bath * extraBaths(baths);
+  return near90(r.visits * visit + r.deep * rawOneTime(SERVICES.deep, n, baths));
+}
+// membership.json with the Home prices filled in for each example size. Pages import this, not the file.
+export const membership = {
+  ...raw,
+  plans: raw.plans.map((p) => p.id !== 'home' ? p : {
+    ...p, tiers: p.tiers.map((t) => ({ ...t, prices: p.bandSizes.map(([sqm, baths], i) => [homePlanPrice(t, sqm, baths), t.hours[i]]) })),
+  }),
+};
+// One-time fee for the longer first clean on Home Tidy and Fresh plans paid month to month.
+export const firstVisitFee = (sqm) => (sqm <= 45 ? 990 : sqm <= 80 ? 1490 : 1990);
+const bathText = (b) => { const n = extraBaths(b) + 1; return `${n} bathroom${n > 1 ? 's' : ''}`; };
+
 // Member offer: a free one-time deep clean for Home Tidy or Fresh members who pay
 // 3, 6 or 12 months up front. A 3-month plan is always paid in full before the first visit. Spotless already includes a deep clean in month 1.
 export const MEMBER_OFFER = {
@@ -71,7 +98,7 @@ export const MEMBER_OFFER = {
   plan: 'home',
   tiers: ['Tidy', 'Fresh'],
   minMonths: 3,
-  finePrint: 'Home Tidy or Fresh, when you pay 3 months or more up front. One free deep clean per home, done in your first month.',
+  finePrint: 'Home Tidy or Fresh, when you pay 3 months or more up front. One free deep clean per home. It is your first visit.',
 };
 export const SPOTLESS_DEEP_NOTE = 'Deep clean included in month 1.';
 
@@ -81,28 +108,13 @@ export function thanksApplies(serviceId) {
   const s = SERVICES[serviceId];
   return !!s && THANKS_GROUPS.includes(s.group) && !s.monthly && s.kind !== 'quote';
 }
-// Lowest monthly Home plan price (₱1,990 today), read from membership.json.
+// Lowest monthly Home plan price (a 20 sqm studio on Tidy).
 export const HOME_PLAN_FROM = Math.min(...membership.plans.find((p) => p.id === 'home').tiers.flatMap((t) => t.prices.map((x) => x[0])));
-// Index of the Home size band a floor area falls in, or -1 when there is no clear match.
-export function homeBandFor(sqm) {
-  const n = Math.floor(Number(sqm));
-  if (!Number.isFinite(n) || n < 1) return -1;
-  const bands = membership.plans.find((p) => p.id === 'home').bands;
-  return bands.findIndex((label) => {
-    const nums = String(label).replace(/,/g, '').match(/\d+(?=\s*(?:–|-|sqm))/g)?.map(Number) || [];
-    if (!nums.length) return false;
-    const lo = nums.length > 1 ? Math.min(...nums) : 1;
-    return n >= lo && n <= Math.max(...nums);
-  });
-}
-const deepPrice = (sqm) => { const d = SERVICES.deep; const raw = d.rate * sqm; return raw <= d.min ? d.min : r90(raw); };
-// What the free deep clean would normally cost for a home size band, at the one-time deep clean rate.
-// Returns [low, high] from the smallest and largest sqm in the band label.
-export function deepCleanWorth(bandLabel) {
-  const nums = String(bandLabel || '').replace(/,/g, '').match(/\d+(?=\s*(?:–|-|sqm))/g)?.map(Number) || [];
-  if (!nums.length) return null;
-  const lo = nums.length > 1 ? Math.min(...nums) : 1;
-  return [deepPrice(lo), deepPrice(Math.max(...nums))];
+// What the free deep clean would normally cost for this home, as [low, high].
+export function deepCleanWorth(sqm, baths = 1) {
+  if (!(Number(sqm) > 0)) return null;
+  const p = oneTimePrice('deep', sqm, baths);
+  return [p, p];
 }
 export const worthText = (w) => !w ? '' : w[0] === w[1] ? `worth ${peso(w[1])}` : `worth ${peso(w[0])}–${peso(w[1])}`;
 // True when the member offer applies to a membership request.
@@ -146,12 +158,15 @@ export function quote(b = {}) {
   if (!s) { out.errors.push('Choose a service.'); return out; }
   out.monthly = !!s.monthly;
   const add = (label, amount) => { if (amount) out.lines.push({ label, amount: Math.round(amount) }); };
-  const sqm = int(b.sqm, 0, 100000);
+  let sqm = int(b.sqm, 0, 100000);
+  // Older copies of the form send a Home size band instead of the sqm.
+  if (!sqm && b.service === 'membership_home' && b.band !== '' && b.band != null) sqm = [25, 40, 55, 100, 160][int(b.band, 0, 4)];
   let base = 0;
 
   switch (s.kind) {
     case 'sqm': {
       if (!sqm) { out.errors.push('Enter the floor area in sqm.'); break; }
+      if (s.base) { base = oneTimePrice(b.service, sqm, b.bathrooms); add(`${s.label}: ${sqm} sqm, ${bathText(b.bathrooms)}`, base); break; }
       const rate = b.isClinic && s.clinicRate ? s.clinicRate : s.rate;
       const raw = rate * sqm;
       base = raw <= s.min ? s.min : r90(raw);
@@ -228,27 +243,37 @@ export function quote(b = {}) {
     case 'membership': {
       const plan = membershipPlan(s.plan);
       const tier = plan && plan.tiers.find((t) => t.name === b.tier);
+      const home = plan?.id === 'home';
       const band = int(b.band, -1, 10);
       if (!tier) { out.errors.push('Choose Tidy, Fresh or Spotless.'); break; }
-      if (band < 0 || !tier.prices[band]) { out.errors.push(`Choose the ${plan.sizeLabel.toLowerCase()}.`); break; }
-      const monthly = tier.prices[band][0];
+      if (home && !sqm) { out.errors.push('Enter the floor area in sqm.'); break; }
+      if (home && sqm > plan.maxSqm) { out.errors.push(`For homes over ${plan.maxSqm} sqm, message us for a Custom plan price.`); break; }
+      if (!home && (band < 0 || !tier.prices[band])) { out.errors.push(`Choose the ${plan.sizeLabel.toLowerCase()}.`); break; }
+      const monthly = home ? homePlanPrice(tier, sqm, b.bathrooms) : tier.prices[band][0];
+      const size = home ? `${sqm} sqm, ${bathText(b.bathrooms)}` : plan.bands[band];
       const term = planTerm(b);
       out.months = term.months;
-      add(`${s.label} ${tier.name}: ${plan.bands[band]} (${tier.visits})`, monthly);
+      out.perMonth = monthly;
+      add(`${s.label} ${tier.name}: ${size} (${tier.visits})`, monthly);
       base = monthly;
       if (term.months > 1) {
         const full = monthly * term.months;
-        out.lines = [{ label: `${s.label} ${tier.name}: ${plan.bands[band]} (${tier.visits}), ${term.months} months × ${peso(monthly)}`, amount: full }];
+        out.lines = [{ label: `${s.label} ${tier.name}: ${size} (${tier.visits}), ${term.months} months × ${peso(monthly)}`, amount: full }];
         const disc = term.discount ? full - r90(full * (1 - term.discount)) : 0;
         if (disc) out.lines.push({ label: `Pay-ahead discount (${Math.round(term.discount * 100)}%)`, amount: -disc });
         out.notes.push(`All ${term.months} months are paid before the first visit.`);
         base = full - disc;
       }
       if (offerApplies(b)) {
-        const worth = deepCleanWorth(plan.bands[band]);
+        const worth = deepCleanWorth(sqm, b.bathrooms);
         out.lines.push({ label: MEMBER_OFFER.label, amount: 0, worth });
         out.memberOffer = { label: MEMBER_OFFER.label, worth };
       } else if (plan.id === 'home' && tier.name === 'Spotless') out.notes.push(SPOTLESS_DEEP_NOTE);
+      else if (home) {
+        out.firstFee = firstVisitFee(sqm);
+        add('First-visit fee (one time)', out.firstFee); base += out.firstFee;
+        out.notes.push(`Then ${peso(monthly)} a month. No first-visit fee when you pay 3 months up front.`);
+      }
       break;
     }
   }

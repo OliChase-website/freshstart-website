@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
 import biz from '../data/business.json';
-import m from '../data/membership.json';
+import { membership as m } from '../lib/pricing.js';
 const all = (await getCollection('services', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const homeServices = all.filter((s) => s.data.planBox);
 const otherServices = all.filter((s) => !s.data.planBox);
@@ -16,7 +16,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
 <Base title={`Cleaning Prices in Quezon City (${biz.pricesUpdated.replace(/^(\w{3})\w*/, '$1')}) | FreshStart`} description="Cleaning prices in Fairview, Lagro and Novaliches, QC: weekly plans first, then house, deep, move-out, Airbnb and office cleaning and more.">
   <section class="hero"><div class="wrap">
     <h1>Cleaning prices in Quezon City</h1><AppStrip light />
-    <p>Fixed prices, updated {biz.pricesUpdated}. One-time cleaning is priced per sqm of indoor floor area, every floor counted. {biz.transportNote}</p>
+    <p>Fixed prices, updated {biz.pricesUpdated}. One-time cleaning is priced by indoor floor area (every floor counted) and number of bathrooms. {biz.transportNote}</p>
     <BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." light />
   </div></section>
   <div class="wrap">
@@ -37,8 +37,9 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
     ))}
     <div class="callout">
       <p><strong>Free deep clean when you pay 3 months up front.</strong></p>
-      <p class="muted" style="margin-top:6px">Home Tidy or Fresh. One free deep clean per home, done in your first month.</p>
+      <p class="muted" style="margin-top:6px">Home Tidy or Fresh. One free deep clean per home, as your first visit.</p>
     </div>
+    <p class="muted">Home plan prices follow your exact floor area and number of bathrooms. Month-to-month Tidy and Fresh plans have a one-time first-visit fee: ₱990 up to 45 sqm, ₱1,490 for 46 to 80 sqm, ₱1,990 above.</p>
     <p class="muted">Pay 6 months ahead to save 5%, or 12 months to save 10%. Industrial sites and Custom plans: <a href="/weekly-cleaning-plans/#industrial">see the plans page</a>.</p>
 
     <h2>One-time home cleaning prices</h2>

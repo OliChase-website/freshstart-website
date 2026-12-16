@@ -45,7 +45,7 @@ Homes over 150 sqm +25%.
 | [Rented-unit inspection](/book/?service=inspection) (tenant living there) | ₱790 a visit |
 | [Vacant lot grass cutting](/grass-cutting-quezon-city/), up to 100 sqm | ₱1,490 + ₱12 per sqm above 100 |
 | Lot Care Plan, up to 200 sqm | ₱2,990 a month |
-| [Turnover cleaning between tenants](/rental-turnover-cleaning-quezon-city/) | ₱50 per sqm, from ₱2,990 |
+| [Turnover cleaning between tenants](/rental-turnover-cleaning-quezon-city/) | Priced per sqm, from ₱2,790 |
 | [Airbnb turnover](/airbnb-cleaning-quezon-city/) | From ₱990 |
 | Bill or RPT payment errand (your funds) | ₱300 each |
 | Repair coordination | At cost + 10% disclosed handling fee, or you pay the supplier |

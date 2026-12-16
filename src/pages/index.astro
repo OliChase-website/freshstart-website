@@ -10,7 +10,7 @@ import TrustStrip from '../components/TrustStrip.astro';
 import Faqs from '../components/Faqs.astro';
 import biz from '../data/business.json';
 import { findImage } from '../lib/images';
-import membership from '../data/membership.json';
+import { membership } from '../lib/pricing.js';
 const live = (await getCollection('services', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const homeServices = live.filter(({ data }) => data.planBox);
 const otherServices = live.filter(({ data }) => !data.planBox);
@@ -23,7 +23,7 @@ const fromOf = (t: any) => Math.min(...t.prices.map((x: any) => x[0]));
 const tidyFrom = fromOf(homePlan.tiers[0]);
 const msg = "Hi FreshStart! I have a question about your cleaning plans.";
 ---
-<Base title="Cleaning Services in Quezon City | Weekly Plans | FreshStart" description="Weekly house cleaning plans and one-time cleaning in Fairview, Lagro and Novaliches, QC. Same crew, fixed day, book online. Home Tidy from ₱1,990/mo." ogSlot="og-default" ctaMessage={msg}>
+<Base title="Cleaning Services in Quezon City | Weekly Plans | FreshStart" description="Weekly house cleaning plans and one-time cleaning in Fairview, Lagro and Novaliches, QC. Same crew, fixed day, book online. Home Tidy from ₱2,190/mo." ogSlot="og-default" ctaMessage={msg}>
   <section class={hasHero ? 'phero' : 'hero'}>
     {hasHero && <div class="phero-media"><SiteImage slot="home-hero" priority sizes="(min-width: 900px) 50vw, 100vw" /></div>}
     <div class={hasHero ? 'wrap phero-body' : 'wrap'}>
@@ -52,7 +52,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
       </div>
       <div class="callout">
         <p><strong>Free deep clean when you pay 3 months up front.</strong></p>
-        <p class="muted" style="margin-top:6px">Home Tidy or Fresh. One free deep clean per home, done in your first month. Spotless already includes a deep clean.</p>
+        <p class="muted" style="margin-top:6px">Home Tidy or Fresh. One free deep clean per home, as your first visit. Spotless already includes a deep clean.</p>
       </div>
       <p><a class="btn btn-primary" href="/book/?service=membership_home" data-track="click_book">Book online</a> <a href="/weekly-cleaning-plans/">Compare all plans</a></p>
       <p class="muted">Offices, clinics and shops: see <a href="/weekly-cleaning-plans/#business">Business plans</a> from ₱8,990/mo.</p>
