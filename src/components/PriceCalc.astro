@@ -169,7 +169,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-pc]')) {
     if (isPlan) {
       k.textContent = `${id} plan, ${n} sqm`;
       total.innerHTML = `${esc(peso(q.perMonth))}<small>/month</small>`;
-      sub.textContent = q.firstFee ? `First payment ${peso(q.total)}, then ${peso(q.perMonth)} a month.` : `${peso(q.total)} for ${q.months} months, paid before the first visit.`;
+      sub.textContent = q.months > 1 ? `${peso(q.total)} for ${q.months} months, paid before the first visit.` : 'Pay 1 month now, then the same price every month.';
     } else {
       k.textContent = `Total, ${n} sqm`;
       total.textContent = peso(q.total);

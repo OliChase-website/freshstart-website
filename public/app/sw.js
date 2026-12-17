@@ -3,7 +3,7 @@
 // - App pages: network first, cached copy only when offline.
 // - Fingerprinted files (/_astro/*), icons and fonts: cached copy first.
 // Bump VERSION to drop old caches.
-const VERSION = 'fs-app-v3'; // v3: per-sqm prices and price calculator (Dec 2026)
+const VERSION = 'fs-app-v4'; // v4: first-visit fee removed (Dec 2026)
 const SHELL = ['/app/', '/app/prices/', '/app/activity/', '/app/account/', '/app/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

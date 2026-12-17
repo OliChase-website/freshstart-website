@@ -417,7 +417,7 @@ function update() {
 
   const price = $('[data-bar-price]'), sub = $('[data-bar-sub]');
   if (q.quoteOnly) { price.textContent = 'Free quote'; sub.textContent = 'We reply with a fixed price'; }
-  else if (q.total) { price.textContent = s?.monthly && !q.firstFee ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.firstFee ? `first month, then ${peso(q.perMonth!)}/mo` : q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
+  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
   else { price.textContent = '—'; sub.textContent = s ? (q.errors[0] || '') : 'Choose a service'; }
   const btn = $<HTMLButtonElement>('[data-submit]');
   if (!btn.disabled) btn.textContent = step < 3 ? 'Next' : q.quoteOnly ? 'Send request' : 'Book now';
