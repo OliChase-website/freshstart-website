@@ -1,15 +1,12 @@
 ---
-title: "How Much Does House Cleaning Cost in Quezon City? (2026)"
-description: "House cleaning, deep cleaning and move-out prices in Quezon City in 2026, what affects the price, and how to compare quotes fairly."
-h1: "How much does house cleaning cost in Quezon City in 2026?"
-date: 2026-11-01
-draft: true
+title: "How Much Does House Cleaning Cost in Quezon City?"
+description: "House cleaning, deep cleaning and move-out prices in Quezon City by home size, what changes the price, and how to compare quotes fairly."
+h1: "How much does house cleaning cost in Quezon City?"
+date: 2026-12-17
+draft: false
 services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city"]
 ---
-<!-- Draft for Jaypee's review. Prices are FreshStart's published December 2026 rates. Before publishing:
-     add 2-3 anonymised real quotes or jobs, and if you cite other companies' or apps' prices, link the page you took them from. -->
-
-A one-time house cleaning in Quezon City costs **₱1,690 to ₱4,890** with FreshStart for homes of 20 to 120 sqm. A deep clean costs **₱3,290 to ₱8,590**, a move-out clean **₱2,790 to ₱7,390**, and a regular plan every two weeks starts at **₱2,190 a month**. These are fixed prices with transport, supplies and equipment included in Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches, as of December 2026.
+A one-time house cleaning in Quezon City costs **₱1,690 to ₱4,890** with FreshStart for homes of 20 to 120 sqm. A deep clean costs **₱3,290 to ₱8,590**, a move-out clean **₱2,790 to ₱7,390**, and a regular plan every two weeks starts at **₱2,190 a month**. These are fixed prices with transport and cleaning supplies included in Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches, as of December 2026.
 
 Below are the full price tables, what changes the price, and the questions to ask so you compare quotes fairly.
 
@@ -33,10 +30,14 @@ Enter your own size in the [price calculator](/prices/#calculator) to see the ex
 | Post-renovation cleaning | ₱80 per sqm, minimum ₱5,990 |
 | After-party clean-up | ₱45 per sqm, minimum ₱2,490 |
 
+## What a first visit looks like
+
+Our first clean of a studio condo in [Pasong Putik](/areas/pasong-putik/) in December 2026 took two people 2 hours and 15 minutes. The [before-and-after photo](/areas/pasong-putik/) shows the kitchen. Allow about that long for a small unit on a first visit.
+
 ## What makes a cleaning cost more or less
 
 - **Size of the home.** Price follows floor area and the number of bathrooms, because that sets how many cleaners come and for how long.
-- **Type of clean.** A regular clean keeps a home tidy; a deep clean goes inside cabinets, scrubs grout and tiles, cleans window tracks and moves furniture, so it takes two to three times longer.
+- **Type of clean.** A regular clean keeps a home tidy; a deep clean goes inside cabinets, scrubs grout and tiles, cleans window tracks and moves furniture, so it takes about twice as long.
 - **How often.** Weekly and every-two-weeks plans cost less per visit than one-time cleans, because the home never gets far behind.
 - **Day and time.** Weekends and special non-working days usually cost more (FreshStart adds 30%), regular holidays more again (100%), and late-night work extra (15% after 10 PM).
 - **Add-ons.** Inside the fridge, inside the oven, inside windows and laundry folding are usually priced separately.

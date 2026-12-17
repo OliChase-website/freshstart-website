@@ -266,6 +266,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 <script>
 import { mountPicker } from '../lib/photos';
 import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm, homePlanPrice } from '../lib/pricing.js';
+import { isClosed, CLOSED_MSG } from '../lib/closed.js';
 const f = document.getElementById('bk') as HTMLFormElement;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => f.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...f.querySelectorAll(s)] as T[];
@@ -415,6 +416,7 @@ function update() {
   notes.innerHTML = '';
   const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; notes.append(li); };
   q.notes.forEach(note);
+  if (d.date && isClosed(d.date)) note(CLOSED_MSG);
   if (d.date && isWeekend(d.date) && s && !s.monthly) note('Weekend dates are by appointment; we confirm the slot.');
   if (!d.barangay && q.total) note('Transport included in our six areas; elsewhere in QC +₱250 a visit.');
   $('[data-sum-empty]').hidden = !!q.lines.length || q.quoteOnly;
@@ -448,6 +450,7 @@ function checkStep(n: number): string {
     if (!d.date) return 'Choose a date.';
     if (d.date < dateEl.min) return 'Choose a date from tomorrow. For same-day jobs, call or message us.';
     if (d.date > dateEl.max) return 'Choose a date within the next 4 months.';
+    if (isClosed(d.date)) return CLOSED_MSG;
     if (!d.time) return 'Choose a start time.';
   }
   if (n === 2 && d.date && !d.time) return 'Choose a start time, or clear the date.';

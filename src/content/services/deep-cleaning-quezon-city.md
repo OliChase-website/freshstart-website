@@ -13,6 +13,7 @@ serviceType: "Deep cleaning"
 offerPrice: 3290
 book: "deep"
 planBox: true
+gallery: ["real-before-after"]
 faqs: [{"q": "How long does a deep clean take?", "a": "A 40 sqm condo takes 2 cleaners about 2.5 hours, a 120 sqm house with 3 bathrooms 3 cleaners about 4 hours. Heavy build-up takes longer."}, {"q": "Can you remove all stains?", "a": "Most. Old stains on grout, tiles or fabric may lighten rather than disappear; we tell you before we start."}, {"q": "How often should I deep clean?", "a": "Every 3 to 6 months, or once before starting a regular plan."}, {"q": "Can I get a deep clean free?", "a": "Yes, once. Pay for a Home Tidy or Fresh plan 3 months up front and your first visit is a free deep clean, for the same home size. Home Spotless already includes a deep clean in month 1."}]
 related: ["house-cleaning-quezon-city", "move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city"]
 draft: false

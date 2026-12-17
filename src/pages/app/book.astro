@@ -85,7 +85,7 @@ const MORE: [string, string, string, boolean][] = [
         <div data-k="plan" hidden>
           <h2>How often?</h2>
           <label class="opt"><input type="radio" name="tier" value="Tidy" /><span><b>Every 2 weeks</b><small>2 visits a month</small><em data-tier-price="Tidy"></em></span></label>
-          <label class="opt"><input type="radio" name="tier" value="Fresh" /><span><b><i class="pop">Most popular</i>Every week</b><small>4 visits a month</small><em data-tier-price="Fresh"></em></span></label>
+          <label class="opt"><input type="radio" name="tier" value="Fresh" /><span><b><i class="pop">Recommended</i>Every week</b><small>4 visits a month</small><em data-tier-price="Fresh"></em></span></label>
           <label class="opt"><input type="radio" name="tier" value="Spotless" /><span><b>Every week + deep clean</b><small>4 visits a month, a deep clean every 3 months</small><em data-tier-price="Spotless"></em></span></label>
           <div data-commit hidden>
             <h2>How long?</h2>
@@ -270,6 +270,7 @@ const MORE: [string, string, string, boolean][] = [
 import 'leaflet/dist/leaflet.css';
 import { mountPicker } from '../../lib/photos';
 import { quote, SERVICES, OTHER_QC, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
+import { isClosed } from '../../lib/closed.js';
 import { session, place, saved, trackUrl, payUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
@@ -340,7 +341,7 @@ function drawDays() {
   const out: string[] = [];
   for (let i = 1; out.length < 14 && i < 40; i++) {
     const d = iso(i); const wk = isWeekend(d);
-    if (wk && !showWeekend) continue;
+    if ((wk && !showWeekend) || isClosed(d)) continue;
     const dt = new Date(d + 'T00:00:00Z');
     out.push(`<label class="day"><input type="radio" name="day" value="${d}"${d === keep ? ' checked' : ''}><span>${i === 1 ? 'Tmrw' : dt.toLocaleDateString('en-PH', { weekday: 'short', timeZone: 'UTC' })}<b>${dt.getUTCDate()}</b>${dt.toLocaleDateString('en-PH', { month: 'short', timeZone: 'UTC' })}<i>${wk ? '+30%' : ''}</i></span></label>`);
   }

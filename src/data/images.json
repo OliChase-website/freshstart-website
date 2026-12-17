@@ -1,5 +1,5 @@
 {
-  "_readme": "Every image slot on the site. To fill a slot, save the image in src/assets/images/ with the slot's file name (any of .jpg .jpeg .png .webp .avif); the site resizes and converts it at build time. A slot with no file shows nothing. Supply at least minWidth pixels wide at the given aspect ratio. status 'now' = page is live; 'later' = page is still a draft. realPhotoOnly = must be a real photo from a FreshStart job (Google and customers treat these as proof).",
+  "_readme": "Every image slot on the site. To fill a slot, save the image in src/assets/images/ with the slot's file name (any of .jpg .jpeg .png .webp .avif); the site resizes and converts it at build time. A slot with no file shows nothing. Supply at least minWidth pixels wide at the given aspect ratio. status 'now' = page is live; 'later' = page is still a draft. realPhotoOnly = must be a real photo from a FreshStart job (Google and customers treat these as proof). real = a real FreshStart photo; every other photo is AI-made and the site labels it \"Illustration\".",
   "_brand": "Crew wear a deep teal (#0E4F4A) polo or shirt with a small apricot (#FF9A5C) accent and a plain cap or hairnet; no other company logos, no readable house numbers, gate numbers or plate numbers.",
   "slots": {
     "home-hero": {
@@ -31,17 +31,30 @@
       "alt": "The FreshStart cleaning crew with their equipment outside a house in northern Quezon City",
       "scene": "A real photo of the FreshStart crew (with their permission)",
       "status": "now",
-      "realPhotoOnly": true
+      "realPhotoOnly": true,
+      "real": true
     },
-    "about-training": {
-      "file": "cleaner-training-checklist-quezon-city",
-      "page": "/about/ (How we hire and train)",
+    "about-cleaner": {
+      "file": "freshstart-cleaner-mopping-quezon-city",
+      "page": "/about/ (Who cleans your home)",
       "use": "section",
-      "aspect": "3:2",
-      "minWidth": 1200,
-      "alt": "A team lead showing a new cleaner the bathroom checklist during training",
-      "scene": "A Filipina team lead in a teal polo holds a clipboard checklist and points at a bathroom sink while a younger Filipino trainee in the same uniform listens and takes notes. Clean white-tiled bathroom in a Quezon City home.",
-      "status": "now"
+      "aspect": "6:5",
+      "minWidth": 1080,
+      "alt": "A FreshStart cleaner mopping the floor of a condo in Quezon City",
+      "scene": "Real photo from the first FreshStart job, December 2026",
+      "status": "now",
+      "real": true
+    },
+    "real-before-after": {
+      "file": "real-before-after-kitchen-pasong-putik",
+      "page": "/, /house-cleaning-quezon-city/, /deep-cleaning-quezon-city/, /areas/pasong-putik/",
+      "use": "section",
+      "aspect": "2:1",
+      "minWidth": 1900,
+      "alt": "Condo cooktop in Pasong Putik before cleaning, with grease and food scraps (left), and after cleaning (right)",
+      "scene": "Real before and after from the first FreshStart job, December 2026, shared with the customer's permission",
+      "status": "now",
+      "real": true
     },
     "book-hero": {
       "file": "cleaner-arriving-home-novaliches",
@@ -322,7 +335,8 @@
       "alt": "FreshStart crew at a job in Fairview, Quezon City",
       "scene": "A real FreshStart job in Fairview (crew from behind or the side, client's permission).",
       "status": "later",
-      "realPhotoOnly": true
+      "realPhotoOnly": true,
+      "real": true
     },
     "area-north-fairview": {
       "file": "cleaning-services-north-fairview-quezon-city",
@@ -333,7 +347,8 @@
       "alt": "FreshStart crew at a job in North Fairview, Quezon City",
       "scene": "A real FreshStart job in North Fairview.",
       "status": "later",
-      "realPhotoOnly": true
+      "realPhotoOnly": true,
+      "real": true
     },
     "area-greater-lagro": {
       "file": "cleaning-services-greater-lagro-quezon-city",
@@ -344,7 +359,8 @@
       "alt": "FreshStart crew at a job in Greater Lagro, Quezon City",
       "scene": "A real FreshStart job in Greater Lagro.",
       "status": "later",
-      "realPhotoOnly": true
+      "realPhotoOnly": true,
+      "real": true
     },
     "area-kaligayahan": {
       "file": "cleaning-services-kaligayahan-quezon-city",
@@ -355,18 +371,20 @@
       "alt": "FreshStart crew at a job in Kaligayahan, Quezon City",
       "scene": "A real FreshStart job in Kaligayahan.",
       "status": "later",
-      "realPhotoOnly": true
+      "realPhotoOnly": true,
+      "real": true
     },
     "area-pasong-putik": {
       "file": "cleaning-services-pasong-putik-quezon-city",
-      "page": "/areas/pasong-putik/ (draft)",
+      "page": "/areas/pasong-putik/",
       "use": "hero",
       "aspect": "4:3",
       "minWidth": 1600,
-      "alt": "FreshStart crew at a job in Pasong Putik, Quezon City",
+      "alt": "A FreshStart cleaner mopping the kitchen floor of a condo in Pasong Putik, Quezon City",
       "scene": "A real FreshStart job in Pasong Putik.",
-      "status": "later",
-      "realPhotoOnly": true
+      "status": "now",
+      "realPhotoOnly": true,
+      "real": true
     },
     "area-novaliches": {
       "file": "cleaning-services-novaliches-quezon-city",
@@ -377,7 +395,8 @@
       "alt": "FreshStart crew at a job in Novaliches, Quezon City",
       "scene": "A real FreshStart job in Novaliches.",
       "status": "later",
-      "realPhotoOnly": true
+      "realPhotoOnly": true,
+      "real": true
     }
   }
 }

@@ -25,6 +25,7 @@ npm run build    # checks every page's SEO fields, then builds to dist/
 | Social media posts (planning and automation; not published on the site) | `src/content/social/*.md` |
 | Colors and fonts | `src/styles/global.css` |
 | Home, weekly cleaning plans (membership), prices, book, about pages | `src/pages/*.astro` (plans page: `src/pages/weekly-cleaning-plans.astro`, plan data in `src/data/membership.json`) |
+| Closed dates (holidays): blocks the booking forms and API | `closedDates` in `src/data/business.json`; keep Google's holiday hours in step |
 | Old URLs (301 redirects) | `public/_redirects` |
 
 The build fails on purpose if a service or area page title is over 60 characters or a meta description is over 155 (guides: 70 and 165), so a bad SEO edit never goes live.
@@ -82,6 +83,8 @@ Every old URL (/house-cleaning/deep-cleaning/, /membership/ and so on) 301-redir
 ## Images
 
 `src/data/images.json` lists every image slot: the file name to use, the page, the aspect ratio, the alt text and a description of the scene. Save an image in `src/assets/images/` with that file name (any of .jpg, .png, .webp, .avif) and push: the build resizes it, converts it to AVIF and WebP, lazy-loads everything except the hero, and uses it for that page's link preview and schema. A slot with no file shows nothing. `public/og-default.png` is the fallback link-preview image.
+
+AI-made pictures are labelled "Illustration" on the page. Set `"real": true` on a slot once it holds a real FreshStart photo.
 
 Area pages and before-and-after photos must be real FreshStart job photos (no client faces, house numbers or plate numbers).
 

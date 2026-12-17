@@ -43,7 +43,7 @@ const steps = [
   monthly
     ? ['Pay your first month by GCash or bank transfer.', 'Pay 6 or 12 months ahead to save 5% or 10%.']
     : ['Pay the deposit by GCash or bank transfer.', 'Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.'],
-  ['We clean.', 'Our crew arrives with the equipment and sends you a photo report.'],
+  ['We clean.', 'Our crew arrives with the supplies for your job and sends you a photo report.'],
 ];
 
 const crumbs = [
@@ -110,7 +110,8 @@ const msg = `Hi FreshStart! I have a question about ${label.toLowerCase()}.`;
 
     {gallery.length > 0 && (
       <div class="gallery">
-        {gallery.map((g) => <SiteImage slot={g} class="section-img" sizes="(min-width: 900px) 360px, 100vw" />)}
+        {gallery.map((g) => <SiteImage slot={g} class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />)}
+        {gallery.includes('real-before-after') && <p class="muted">Before and after: a real FreshStart job in Pasong Putik, Quezon City, December 2026. Shared with the customer's permission.</p>}
       </div>
     )}
 

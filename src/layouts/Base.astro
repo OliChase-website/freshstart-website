@@ -35,6 +35,7 @@ const localBusiness = {
   currenciesAccepted: 'PHP',
   paymentAccepted: biz.paymentAccepted,
   openingHours: biz.openingHours,
+  ...(biz.closedDates.length ? { specialOpeningHoursSpecification: biz.closedDates.map((d) => ({ '@type': 'OpeningHoursSpecification', validFrom: d, validThrough: d, opens: '00:00', closes: '00:00' })) } : {}),
   address: { '@type': 'PostalAddress', addressLocality: biz.city, addressRegion: 'Metro Manila', addressCountry: 'PH' },
   areaServed: [
     ...biz.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${biz.city}` })),
@@ -164,6 +165,8 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
           {contact.messenger && <><a href={contact.messenger} data-track="click_messenger">Messenger</a> · </>}
           <a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a>
           {isSet(biz.facebook) && <> · <a href={biz.facebook} rel="noopener">Facebook</a></>}
+          {contact.gbp && <> · <a href={contact.gbp} rel="noopener">Google Maps</a></>}
+          {isSet(biz.gbpReviewUrl) && <> · <a href={biz.gbpReviewUrl} rel="noopener" data-track="click_review">Review us on Google</a></>}
         </p>
         <p><a href="/weekly-cleaning-plans/">Plans</a> · <a href="/prices/">Prices</a> · <a href="/about/">About</a> · <a href="/blog/">Guides</a> · <a href="/book/">Book online</a> · <a href="/app/" data-track="click_app">Get the app</a> · <a href="/privacy/">Privacy</a></p>
       </div>

@@ -180,6 +180,11 @@ dialog.sheet::backdrop{background:rgba(10,30,28,.45)}
 @media (min-width:900px){.split{grid-template-columns:1fr 1fr;gap:48px}.split-rev > :first-child{order:2}}
 img.section-img,.section-img img{display:block;width:100%;height:auto;border-radius:var(--r-lg)}
 
+/* AI-made pictures carry a small label (SiteImage.astro) */
+.site-img{display:block;position:relative}
+.phero-media .site-img,.tile-media .site-img{height:100%}
+.img-label{position:absolute;right:10px;bottom:10px;background:rgba(10,40,37,.78);color:#fff;font-size:12px;line-height:1;padding:6px 9px;border-radius:999px}
+
 /* Sections */
 .section{padding:8px 0}
 .section-head p{max-width:640px;color:var(--ink-muted);margin-top:-.2em}

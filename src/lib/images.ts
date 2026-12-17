@@ -13,8 +13,11 @@ for (const [path, meta] of Object.entries(files)) {
   byStem.set(stem, meta);
 }
 
-type Slot = { file: string; alt: string };
+type Slot = { file: string; alt: string; real?: boolean };
 const slots = manifest.slots as Record<string, Slot>;
+
+/** False for AI-made pictures, which the site labels "Illustration" so nobody takes them for our real crew. */
+export const isRealPhoto = (slot: string) => !!slots[slot]?.real;
 
 /** The image for a slot, or null while its file has not been added yet. */
 export function findImage(slot: string): { src: ImageMetadata; alt: string } | null {

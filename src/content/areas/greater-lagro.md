@@ -14,7 +14,7 @@ jobs: []
 
 Greater Lagro is a large, established subdivision of single houses with garages and gates, home to many long-time owners and OFW families. Bigger houses mean more rooms, more windows and more outdoor surfaces, so a dependable regular plan or a seasonal deep clean saves owners a lot of weekend work.
 
-What Greater Lagro clients book most:
+How we can help in Greater Lagro:
 
 - **Regular cleaning plans** for houses, with the same team every visit.
 - **Deep cleaning** of kitchens, bathrooms, cabinets and window tracks.

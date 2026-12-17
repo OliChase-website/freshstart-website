@@ -7,22 +7,22 @@ import BookCta from '../components/BookCta.astro';
 import biz from '../data/business.json';
 import { findImage } from '../lib/images';
 const hasTeam = findImage('about-team') !== null;
-const hasTraining = findImage('about-training') !== null;
+const hasTraining = findImage('about-cleaner') !== null;
 ---
-<Base title="About FreshStart Cleaning Co. | Trained, Local Crews in QC" description="How FreshStart hires, trains and pays its cleaners, and the promises behind every job: fixed prices, photo reports, a damage guarantee, a 48-hour re-clean." ogSlot="about-team">
+<Base title="About FreshStart Cleaning Co. | Trained, Local Crews in QC" description="Who FreshStart is, how we work in North Quezon City, and the promises behind every job: fixed prices, photo reports and a free 48-hour re-clean." ogSlot="about-team">
   <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><AppStrip light /><p>{biz.tagline} We are a northern Quezon City team cleaning homes, rentals and small businesses in {biz.areas.join(', ')}.</p></div></section>
   <div class="wrap">
     {hasTeam && <SiteImage slot="about-team" class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />}
     <section class={`section${hasTraining ? ' split' : ''}`}>
       <div>
-        <h2>How we hire and train</h2>
-        <p>Every cleaner passes an interview, a paid practical test, NBI and barangay clearance and a medical check, then three days of paid training on our checklists, chemical safety and client privacy.</p>
+        <h2>Who cleans your home</h2>
+        <p>Our cleaners are trained and NBI-cleared. They work from a written checklist, so every room gets the same attention, and they send photos when the job is done.</p>
       </div>
-      {hasTraining && <SiteImage slot="about-training" class="section-img" sizes="(min-width: 900px) 540px, 100vw" />}
+      {hasTraining && <SiteImage slot="about-cleaner" class="section-img" sizes="(min-width: 900px) 540px, 100vw" />}
     </section>
     <div class="content">
-    <h2>How we treat our team</h2>
-    <p>Our cleaners are employees, paid above the NCR minimum wage with SSS, PhilHealth, Pag-IBIG and 13th month pay. Stable, fairly paid crews do better work, and you get the same faces every visit.</p>
+    <h2>A young, local company</h2>
+    <p>FreshStart opened in October 2026 and is based in northern Quezon City. We keep the team small, so you deal with people who know your booking. On weekly and every-two-weeks plans you get the same crew when available.</p>
     <h2>Our promises</h2>
     <ul class="checks">
       <li>Fixed prices with transport included in our service areas.</li>

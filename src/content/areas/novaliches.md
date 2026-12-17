@@ -14,7 +14,7 @@ jobs: []
 
 Novaliches Bayan is a busy commercial center with markets, malls such as SM City Novaliches and Robinsons Novaliches, clinics, schools and boarding houses. Many small businesses here still have staff clean after hours; a reliable cleaning team on a fixed monthly price frees them to focus on customers.
 
-What Novaliches clients book most:
+How we can help in Novaliches:
 
 - **Office cleaning** on scheduled visits, 2 to 6 times a week.
 - **Clinic cleaning** with high-touch disinfection.

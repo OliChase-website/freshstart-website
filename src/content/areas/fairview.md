@@ -16,11 +16,11 @@ jobs: []
 
 Fairview has older house-and-lot subdivisions with wide driveways, rows of townhouses, rental apartments, and busy clinics, schools and shops along Regalado Avenue and Quirino Highway, near SM City Fairview and Ayala Malls Fairview Terraces. FreshStart's crews live nearby, so we arrive on time and never add a transport fee here.
 
-What Fairview clients book most:
+How we can help in Fairview:
 
 - **Deep cleaning** before a family visit, after a long dry season, or when a house has gone months without a thorough clean.
 - **Move-in and move-out cleaning** for tenants and owners, finished within 48 hours with dated photos.
 - **Turnover cleaning for landlords** who rent out apartments and townhouses and want units ready for the next tenant fast.
 - **Clinic and shop cleaning** on a fixed monthly plan, before or after business hours.
 
-Every job comes with a written checklist, all supplies and equipment, a before-and-after photo report and a free re-clean within 48 hours if we missed anything.
+Every job comes with a written checklist, cleaning supplies, a before-and-after photo report and a free re-clean within 48 hours if we missed anything.
