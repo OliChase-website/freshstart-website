@@ -80,7 +80,7 @@ const jsonLd = [
       <p class="crumbs"><a href="/">Home</a> › Weekly cleaning plans</p>
       <h1>Weekly cleaning plans in Quezon City</h1><AppStrip light />
       <p>A fixed day and the same crew when available, every week or every two weeks, for one monthly price. Supplies and transport included in {biz.areas.join(', ')}.</p>
-      <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· Fresh is our most popular plan</small></p>
+      <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· we recommend Fresh for weekly upkeep</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
     </div>
   </section>
@@ -127,7 +127,7 @@ const jsonLd = [
             const a = from ? ahead(from) : null;
             return (
               <article class={`tier${t.popular ? ' tier-popular' : ''}`}>
-                {t.popular && <p class="tier-badge">Most popular</p>}
+                {t.popular && <p class="tier-badge">Recommended</p>}
                 <h3 class="tier-name">{p.name} {t.name}</h3>
                 <p class="tier-visits">{t.visits}</p>
                 {a ? (

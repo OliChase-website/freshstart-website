@@ -17,6 +17,7 @@
 import { appApi, adminApp, adminVisitsCard, ensureVisit, inPH } from './app.js';
 import { photosApi, photoIds, photoUrl, photoGrid, photoLinks } from './photos.js';
 import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
+import { isClosed, CLOSED_MSG } from '../src/lib/closed.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -150,6 +151,7 @@ function validate(body) {
       const max = new Date(Date.now() + 8 * 3600e3 + 120 * 864e5).toISOString().slice(0, 10);
       if (d.date <= today) e.push('Choose a date from tomorrow onwards. For same-day jobs, please call or message us.');
       if (d.date > max) e.push('Choose a date within the next 4 months.');
+      if (isClosed(d.date)) e.push(CLOSED_MSG);
     }
     if (!TIMES.includes(d.time)) e.push('Choose a start time.');
   }

@@ -14,7 +14,7 @@ jobs: []
 
 North Fairview is a mix of house-and-lot subdivisions, townhouse rows and rental apartments, many of them owned by families who work long hours or live abroad. FreshStart gives these homes a dependable routine: the same trained team on a fixed schedule, at a fixed monthly price.
 
-What North Fairview clients book most:
+How we can help in North Fairview:
 
 - **Regular cleaning plans**, weekly or every two weeks, so the house stays on top of dust and laundry-day mess.
 - **Deep cleaning** for kitchens, bathrooms and the spots a regular clean does not reach.

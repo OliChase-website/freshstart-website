@@ -29,7 +29,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
         <tr><th>{p.name} plan</th><th>Visits</th><th>From</th><th></th></tr>
         {p.tiers.map((t: any) => (
           <tr>
-            <td>{p.name} {t.name}{t.popular && <strong> · most popular</strong>}</td>
+            <td>{p.name} {t.name}{t.popular && <strong> · recommended</strong>}</td>
             <td>{t.visits}</td>
             <td class="p">{peso(fromOf(t))}/mo</td>
             <td><a href={`/book/?service=membership_${p.id}&tier=${t.name}`} data-track="click_book">Book online</a></td>
@@ -67,6 +67,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
       <li>Landlord Plan: 10% off every turnover for 3+ turnovers a year. Plans: pay 6 months ahead 5% off, 12 months ahead 10% off.</li>
       <li>One discount per booking. Our cleaners never collect cash.</li>
     </ul>
+    <p>Comparing quotes? Read <a href="/blog/house-cleaning-prices-quezon-city/">how much house cleaning costs in Quezon City</a>.</p>
     <h2>Payment and cancellation</h2>
     <ul>
       <li>Book online and pay by GCash or bank transfer to FreshStart Cleaning Co.</li>

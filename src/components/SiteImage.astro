@@ -3,7 +3,7 @@
 // fallback. Renders nothing at all until the slot's file exists in src/assets/images/.
 // With `fallback`, a sub-service without its own photo borrows its parent service's photo.
 import { Picture } from 'astro:assets';
-import { findImage, findImageOrParent } from '../lib/images';
+import { findImage, findImageOrParent, isRealPhoto } from '../lib/images';
 
 interface Props {
   slot: string;
@@ -16,8 +16,11 @@ const { slot, priority = false, fallback = false, sizes = '(min-width: 900px) 52
 const img = fallback ? findImageOrParent(slot) : findImage(slot);
 const widths = img ? [400, 640, 960, 1280].filter((w) => w < img.src.width) : [];
 if (img) widths.push(img.src.width);
+// Service tiles (fallback) stay unlabelled: they are small and link to the page with the labelled photo.
+const label = img && !fallback && !isRealPhoto(slot);
 ---
 {img && (
+  <span class="site-img">
   <Picture
     src={img.src}
     alt={img.alt}
@@ -30,4 +33,6 @@ if (img) widths.push(img.src.width);
     fetchpriority={priority ? 'high' : 'auto'}
     class={className}
   />
+  {label && <span class="img-label">Illustration</span>}
+  </span>
 )}

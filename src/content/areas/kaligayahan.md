@@ -14,7 +14,7 @@ jobs: []
 
 Kaligayahan is one of the most populous barangays in Metro Manila, a dense neighborhood of townhouses, apartments and small businesses along Quirino Highway. Tenants move often, and landlords lose rent for every day a unit sits uncleaned between them.
 
-What Kaligayahan clients book most:
+How we can help in Kaligayahan:
 
 - **Move-out cleaning** for apartments and townhouses, done within 48 hours.
 - **One-time standard cleans** for studios and 1BR units, from ₱1,690.

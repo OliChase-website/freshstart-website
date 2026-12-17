@@ -13,7 +13,8 @@ serviceType: "House cleaning service"
 offerPrice: 1690
 book: "standard"
 planBox: true
-faqs: [{"q": "Do I need to provide cleaning supplies?", "a": "No. We bring all equipment and cleaning products. We only need water and electricity."}, {"q": "Do I need to be home?", "a": "For the first visit, yes, so we can agree on priorities. After that you can leave a key with your guard or admin, or let us in with a smart lock."}, {"q": "What if something gets damaged?", "a": "Tell us right away. We report breakage with photos and repair or reimburse it."}, {"q": "Can I cancel or move a booking?", "a": "Yes, free up to 24 hours before. Later cancellations cost ₱300."}, {"q": "How do I pay?", "a": "GCash or bank transfer to FreshStart Cleaning Co. when you book online. Our cleaners never collect cash."}]
+gallery: ["real-before-after"]
+faqs: [{"q": "Do I need to provide cleaning supplies?", "a": "No. We bring the cleaning supplies and tools for your job. We only need water and electricity."}, {"q": "Do I need to be home?", "a": "For the first visit, yes, so we can agree on priorities. After that you can leave a key with your guard or admin, or let us in with a smart lock."}, {"q": "What if something gets damaged?", "a": "Tell us right away. We report breakage with photos and repair or reimburse it."}, {"q": "Can I cancel or move a booking?", "a": "Yes, free up to 24 hours before. Later cancellations cost ₱300."}, {"q": "How do I pay?", "a": "GCash or bank transfer to FreshStart Cleaning Co. when you book online. Our cleaners never collect cash."}]
 related: ["deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "office-cleaning-quezon-city"]
 draft: false
 ---
@@ -29,7 +30,7 @@ We clean houses, townhouses, condos and apartments in Fairview, North Fairview, 
 
 ## House cleaning prices in Quezon City
 
-Priced by indoor floor area and bathrooms, every floor counted (a 2-story townhouse with 40 sqm per floor is 80 sqm). Supplies, equipment and transport included.
+Priced by indoor floor area and bathrooms, every floor counted (a 2-story townhouse with 40 sqm per floor is 80 sqm). Supplies and transport included.
 
 | Service | 25 sqm studio | 40 sqm condo | 55 sqm condo | 80 sqm townhouse, 2 baths | 120 sqm house, 3 baths |
 |---|---|---|---|---|---|
@@ -39,7 +40,7 @@ Priced by indoor floor area and bathrooms, every floor counted (a 2-story townho
 | [Post-renovation](/post-renovation-cleaning-quezon-city/) | ₱5,990 | ₱5,990 | ₱5,990 | ₱6,390 | ₱9,590 |
 | [After-party](/after-party-cleaning-quezon-city/) | ₱2,490 | ₱2,490 | ₱2,490 | ₱3,590 | ₱5,390 |
 
-Other sizes: enter your floor area and bathrooms when you [book online](/book/?service=standard) and see the exact price. The smallest price is for homes up to 20 sqm.
+Other sizes: enter your floor area and bathrooms when you [book online](/book/?service=standard) and see the exact price. The smallest price is for homes up to 20 sqm. See also [how house cleaning prices work in Quezon City](/blog/house-cleaning-prices-quezon-city/).
 
 **Add-ons:** inside fridge ₱390 · inside oven ₱490 · inside windows ₱290 per room · laundry folding ₱290 per load · extra cleaner-hour ₱450.
 
@@ -48,6 +49,6 @@ Other sizes: enter your floor area and bathrooms when you [book online](/book/?s
 ## Why North QC households book FreshStart
 
 - **Clear per-sqm prices,** transport included.
-- **The same trained team,** paid above minimum wage with full benefits.
-- **NBI-cleared, uniformed crews** with IDs your guard or condo admin can check.
+- **The same trained crew when available,** on weekly and every-two-weeks plans.
+- **NBI-cleared cleaners** for homes, condos and rentals.
 - **Photo report on every job** and a free re-clean within 48 hours.

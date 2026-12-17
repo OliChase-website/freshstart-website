@@ -11,8 +11,8 @@
   "facebook": "https://www.facebook.com/freshstartcleaningcor/",
   "instagram": "https://www.instagram.com/[handle]",
   "tiktok": "https://www.tiktok.com/@[handle]",
-  "gbp": "[Google Maps link once verified]",
-  "gbpReviewUrl": "[Google review link once verified]",
+  "gbp": "https://www.google.com/maps?cid=2549692866648477510",
+  "gbpReviewUrl": "https://g.page/r/CUYP7kInVGIjEBM/review",
   "bookingFormUrl": "[Google Form link]",
   "ga4Id": "G-L7K0TGGLBX",
   "searchConsoleVerification": "",
@@ -20,6 +20,7 @@
   "openingHours": [
     "Mo-Fr 07:00-21:00"
   ],
+  "closedDates": ["2026-12-24", "2026-12-25", "2026-12-30", "2026-12-31", "2027-01-01"],
   "priceRange": "₱300–₱67,090",
   "paymentAccepted": "GCash, bank transfer",
   "city": "Quezon City",

@@ -18,6 +18,7 @@ const otherServices = live.filter(({ data }) => !data.planBox);
 const houseFaqs = (live.find((s) => s.data.url === 'house-cleaning-quezon-city')?.data.faqs ?? []).slice(0, 4);
 const hasHero = findImage('home-hero') !== null;
 const hasBooking = findImage('home-booking') !== null;
+const hasProof = findImage('real-before-after') !== null;
 const homePlan = membership.plans.find((p) => p.id === 'home')!;
 const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 const fromOf = (t: any) => Math.min(...t.prices.map((x: any) => x[0]));
@@ -44,7 +45,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
       <div class="mtiers">
         {homePlan.tiers.map((t: any) => (
           <a class={`mtier${t.popular ? ' tier-popular' : ''}`} href={`/book/?service=membership_home&tier=${t.name}`} data-track="click_book">
-            {t.popular && <p class="tier-badge">Most popular</p>}
+            {t.popular && <p class="tier-badge">Recommended</p>}
             <strong>Home {t.name}</strong>
             <span>{t.visits}</span>
             <b>from {peso(fromOf(t))}/mo</b>
@@ -81,11 +82,19 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
       <h2>Why Quezon City homes choose FreshStart</h2>
       <ul class="checks">
         <li><strong>Fixed prices, transport included</strong> in all six areas we serve.</li>
-        <li><strong>The same trained team</strong> every visit, paid above minimum wage with full benefits.</li>
+        <li><strong>Trained, NBI-cleared cleaners,</strong> with the same crew on your plan when available.</li>
         <li><strong>Photo proof on every job:</strong> before-and-after photos sent to you.</li>
         <li><strong>Free re-clean within 48 hours</strong> if anything on the checklist was missed.</li>
       </ul>
     </section>
+
+    {hasProof && (
+      <section class="section" aria-labelledby="proof-h">
+        <h2 id="proof-h">A real clean, before and after</h2>
+        <SiteImage slot="real-before-after" class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />
+        <p>The cooktop and counter of a studio condo in Pasong Putik, Quezon City, cleaned by FreshStart in December 2026. Shared with the customer's permission. <a href="/areas/pasong-putik/">See our work in Pasong Putik</a>.</p>
+      </section>
+    )}
 
     <section class={`section${hasBooking ? ' split' : ''}`}>
       {hasBooking && <SiteImage slot="home-booking" class="section-img" sizes="(min-width: 900px) 540px, 100vw" />}
@@ -94,7 +103,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
         <ol class="steps">
           <li><strong>Book online.</strong> Choose a plan or a one-time clean and see your price as you go.</li>
           <li><strong>Pay by GCash or bank transfer.</strong> Plans pay monthly, or 3 months up front with a free deep clean; one-time jobs under ₱3,000 pay in full, ₱3,000 and up pay 50% down.</li>
-          <li><strong>We clean.</strong> Our crew arrives with all supplies and sends you a photo report.</li>
+          <li><strong>We clean.</strong> Our crew arrives with the cleaning supplies and sends you a photo report.</li>
         </ol>
         <BookCta href="/book/" message={msg} />
       </div>
