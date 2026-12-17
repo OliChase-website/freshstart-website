@@ -6,7 +6,7 @@ import raw from '../data/membership.json';
 
 export const AREAS = ['Fairview', 'North Fairview', 'Greater Lagro', 'Kaligayahan', 'Pasong Putik', 'Novaliches'];
 export const OTHER_QC = 'Elsewhere in Quezon City';
-export const TRANSPORT_OUTSIDE = 500;
+export const TRANSPORT_OUTSIDE = 250;
 export const DEPOSIT_FROM = 3000;
 export const WEEKEND_SURCHARGE = 0.3;
 
