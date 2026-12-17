@@ -1,0 +1,30 @@
+---
+// "Photos of your place" field. Behaviour: src/lib/photos.ts
+---
+<div class="ph" data-photos>
+  <p class="ph-title">Photos of your place <small>(optional)</small></p>
+  <p class="ph-hint">Add up to 8, for example the kitchen, bathroom and any problem spots, so our crew can plan ahead. Please leave out people and documents.</p>
+  <div class="ph-row">
+    <div class="ph-list" data-ph-list></div>
+    <label class="ph-add" data-ph-add><input type="file" accept="image/*" multiple><span>+ Add photos</span></label>
+  </div>
+  <p class="ph-msg" data-ph-msg role="status" hidden></p>
+</div>
+<style is:global>
+.ph{margin:4px 0 18px}
+.ph p{margin:0}
+.ph .ph-title{font-weight:700;font-size:16px}
+.ph .ph-title small{font-weight:500;color:var(--ink-muted)}
+.ph .ph-hint{font-size:14px;color:var(--ink-muted);margin:4px 0 10px}
+.ph-row,.ph-list{display:flex;flex-wrap:wrap;gap:10px}
+.ph-list{display:contents}
+.ph-item{position:relative;width:88px;height:88px}
+.ph-item img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block;background:var(--lagoon-soft)}
+.ph-item button{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:var(--ink);color:#fff;font-size:18px;line-height:1;padding:0;cursor:pointer}
+.ph label.ph-add{position:relative;display:flex;margin:0;min-width:150px;height:88px;cursor:pointer}
+.ph .ph-add[hidden]{display:none}
+.ph .ph-add input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;opacity:0;cursor:pointer}
+.ph .ph-add span{flex:1;display:grid;place-items:center;padding:0 16px;border:1.5px dashed var(--lagoon);border-radius:14px;background:#fff;color:var(--lagoon);font-weight:700;font-size:16px}
+.ph .ph-add input:focus-visible + span{outline:3px solid var(--apricot);outline-offset:2px}
+.ph .ph-msg{font-size:14px;font-weight:600;color:var(--apricot-ink);margin-top:8px}
+</style>

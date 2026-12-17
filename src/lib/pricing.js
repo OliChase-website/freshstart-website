@@ -6,7 +6,7 @@ import raw from '../data/membership.json';
 
 export const AREAS = ['Fairview', 'North Fairview', 'Greater Lagro', 'Kaligayahan', 'Pasong Putik', 'Novaliches'];
 export const OTHER_QC = 'Elsewhere in Quezon City';
-export const TRANSPORT_OUTSIDE = 200;
+export const TRANSPORT_OUTSIDE = 500;
 export const DEPOSIT_FROM = 3000;
 export const WEEKEND_SURCHARGE = 0.3;
 
@@ -293,7 +293,7 @@ export function quote(b = {}) {
   }
   // Transport outside the six launch areas.
   if (b.barangay === OTHER_QC) {
-    if (s.monthly) { out.quoteOnly = true; out.notes.push('Monthly plans outside our six areas are quoted per visit for transport. Send the request and we will reply with the total.'); return out; }
+    if (s.monthly) { out.quoteOnly = true; out.notes.push(`Outside our six areas, transport is ₱${TRANSPORT_OUTSIDE} a visit on top of the plan. Send the request and we will reply with the total.`); return out; }
     add('Transport outside our six areas', TRANSPORT_OUTSIDE); base += TRANSPORT_OUTSIDE;
   }
 
