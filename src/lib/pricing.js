@@ -87,8 +87,6 @@ export const membership = {
     ...p, tiers: p.tiers.map((t) => ({ ...t, prices: p.bandSizes.map(([sqm, baths], i) => [homePlanPrice(t, sqm, baths), t.hours[i]]) })),
   }),
 };
-// One-time fee for the longer first clean on Home Tidy and Fresh plans paid month to month.
-export const firstVisitFee = (sqm) => (sqm <= 45 ? 990 : sqm <= 80 ? 1490 : 1990);
 const bathText = (b) => { const n = extraBaths(b) + 1; return `${n} bathroom${n > 1 ? 's' : ''}`; };
 
 // Member offer: a free one-time deep clean for Home Tidy or Fresh members who pay
@@ -269,11 +267,7 @@ export function quote(b = {}) {
         out.lines.push({ label: MEMBER_OFFER.label, amount: 0, worth });
         out.memberOffer = { label: MEMBER_OFFER.label, worth };
       } else if (plan.id === 'home' && tier.name === 'Spotless') out.notes.push(SPOTLESS_DEEP_NOTE);
-      else if (home) {
-        out.firstFee = firstVisitFee(sqm);
-        add('First-visit fee (one time)', out.firstFee); base += out.firstFee;
-        out.notes.push(`Then ${peso(monthly)} a month. No first-visit fee when you pay 3 months up front.`);
-      }
+      else if (home) out.notes.push('Pay 3 months up front and your first visit is a free deep clean.');
       break;
     }
   }

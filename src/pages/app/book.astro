@@ -88,7 +88,7 @@ const MORE: [string, string, string, boolean][] = [
           <label class="opt"><input type="radio" name="tier" value="Spotless" /><span><b>Every week + deep clean</b><small>4 visits a month, a deep clean every 3 months</small><em data-tier-price="Spotless"></em></span></label>
           <div data-commit hidden>
             <h2>How long?</h2>
-            <label class="opt"><input type="radio" name="commit" value="0" /><span><b>Month to month</b><small>Pay 1 month now, plus a one-time first-visit fee.</small><em data-commit-price="0"></em></span></label>
+            <label class="opt"><input type="radio" name="commit" value="0" /><span><b>Month to month</b><small>Pay 1 month now, then the same price every month.</small><em data-commit-price="0"></em></span></label>
             <label class="opt"><input type="radio" name="commit" value="3" /><span><b>3 months + free deep clean 🎁</b><small data-gift-worth></small><em data-commit-price="3"></em></span></label>
           </div>
           <p class="note" data-spotless hidden></p>
@@ -397,8 +397,8 @@ function render() {
   const q = quote(d);
   const price = $('[data-price]'), sub = $('[data-price-sub]');
   if (q.total) {
-    price.textContent = s.monthly && !q.firstFee && !(q.months > 1) ? `${peso(q.total)}/mo` : peso(q.total);
-    sub.textContent = q.firstFee ? `first month, then ${peso(q.perMonth)}/mo` : q.months > 1 ? `for ${q.months} months, paid now` : s.kind === 'membership' ? 'Pay 1 month now' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} down payment` : (PAY_LABEL as any)[q.payType] || '';
+    price.textContent = s.monthly && !(q.months > 1) ? `${peso(q.total)}/mo` : peso(q.total);
+    sub.textContent = q.months > 1 ? `for ${q.months} months, paid now` : s.kind === 'membership' ? 'Pay 1 month now' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} down payment` : (PAY_LABEL as any)[q.payType] || '';
   } else { price.textContent = '—'; sub.textContent = k === 'membership' && !d.tier && d.sqm !== '' ? 'Choose how often' : 'Choose your size'; }
 
   // Review
@@ -415,7 +415,7 @@ function render() {
     ];
     if (d.service === 'membership_home') rows.splice(2, 0, ['Plan length', q.months > 1 ? `${q.months} months, paid now` : 'Month to month']);
     $('[data-review]').innerHTML = rows.filter(([, b]) => b).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
-    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>${q.months > 1 ? `Total for ${q.months} months` : q.firstFee ? 'Due now' : s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
+    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>${q.months > 1 ? `Total for ${q.months} months` : s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
     const notes = [...q.notes];
     if (d.date && isWeekend(d.date) && !s.monthly) notes.push('Weekend dates are by appointment; we confirm the time.');
     $('[data-notes]').innerHTML = notes.map((n: string) => `<li>${esc(n)}</li>`).join('');
