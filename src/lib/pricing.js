@@ -293,8 +293,15 @@ export function quote(b = {}) {
   }
   // Transport outside the six launch areas.
   if (b.barangay === OTHER_QC) {
-    if (s.monthly) { out.quoteOnly = true; out.notes.push(`Outside our six areas, transport is ₱${TRANSPORT_OUTSIDE} a visit on top of the plan. Send the request and we will reply with the total.`); return out; }
-    add('Transport outside our six areas', TRANSPORT_OUTSIDE); base += TRANSPORT_OUTSIDE;
+    if (s.kind === 'membership' && s.plan === 'home') {
+      // Home plans: every visit in the months being paid. The pay-ahead discount does not apply to transport.
+      const perMonth = membershipPlan('home').tiers.find((t) => t.name === b.tier).rate.visits;
+      const visits = perMonth * out.months;
+      add(`Transport outside our six areas: ${visits} visits × ${peso(TRANSPORT_OUTSIDE)}`, visits * TRANSPORT_OUTSIDE); base += visits * TRANSPORT_OUTSIDE;
+    } else {
+      if (s.monthly) { out.quoteOnly = true; out.notes.push(`Outside our six areas, transport is ₱${TRANSPORT_OUTSIDE} a visit on top of the plan. Send the request and we will reply with the total.`); return out; }
+      add('Transport outside our six areas', TRANSPORT_OUTSIDE); base += TRANSPORT_OUTSIDE;
+    }
   }
 
   out.total = Math.round(base);
