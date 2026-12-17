@@ -39,6 +39,7 @@ const localBusiness = {
   address: { '@type': 'PostalAddress', addressLocality: biz.city, addressRegion: 'Metro Manila', addressCountry: 'PH' },
   areaServed: [
     ...biz.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${biz.city}` })),
+    { '@type': 'Place', name: 'North Caloocan, Caloocan' },
     { '@type': 'City', name: biz.city },
   ],
   ...(contact.gbp ? { hasMap: contact.gbp } : {}),
