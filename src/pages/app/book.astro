@@ -6,7 +6,7 @@
 import AppShell from '../../layouts/AppShell.astro';
 import { icons } from '../../app/icons';
 import PhotoPicker from '../../components/PhotoPicker.astro';
-import { AREAS, OTHER_QC, HOME_ADDONS, MEMBER_OFFER } from '../../lib/pricing.js';
+import { AREAS, OUTSIDE_AREAS, HOME_ADDONS, MEMBER_OFFER } from '../../lib/pricing.js';
 
 // Home sizes shown as buttons. sqm feeds the per-sqm price. Larger or smaller homes type the exact size.
 const SIZES: { id: string; label: string; hint: string }[] = [
@@ -143,7 +143,7 @@ const MORE: [string, string, string, boolean][] = [
           <select name="barangay">
             <option value="">Choose your area</option>
             {AREAS.map((a) => <option>{a}</option>)}
-            <option>{OTHER_QC}</option>
+            {OUTSIDE_AREAS.map((a) => <option>{a}</option>)}
           </select>
         </label>
         <label class="field" data-otherqc hidden>Barangay<input name="barangayOther" /></label>
@@ -269,7 +269,7 @@ const MORE: [string, string, string, boolean][] = [
 <script>
 import 'leaflet/dist/leaflet.css';
 import { mountPicker } from '../../lib/photos';
-import { quote, SERVICES, OTHER_QC, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
+import { quote, SERVICES, NORTH_CALOOCAN, isOutside, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
 import { isClosed } from '../../lib/closed.js';
 import { session, place, saved, trackUrl, payUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
 
@@ -396,8 +396,8 @@ function render() {
   $('[data-when-h]').textContent = s?.monthly ? 'When is the first visit?' : 'When should we come?';
   $('[data-when-hint]').textContent = s?.monthly ? 'Your visits then repeat on the same weekday. We confirm the exact time.' : 'We confirm your booking by text or email. For a same-day clean, call or message us.';
   // Step 4 bits
-  $('[data-otherqc]').hidden = d.barangay !== OTHER_QC;
-  $('[data-transport]').hidden = d.barangay !== OTHER_QC;
+  $('[data-otherqc]').hidden = !isOutside(d.barangay);
+  $('[data-transport]').hidden = !isOutside(d.barangay);
 
   // Price bar
   const q = quote(d);
@@ -409,7 +409,7 @@ function render() {
 
   // Review
   if (step === 'review') {
-    const addr = [d.street, d.subdivision, d.barangay === OTHER_QC ? `${d.barangayOther}, QC` : d.barangay].filter(Boolean).join(', ');
+    const addr = [d.street, d.subdivision, isOutside(d.barangay) ? `${d.barangayOther}, ${d.barangay === NORTH_CALOOCAN ? 'Caloocan' : 'QC'}` : d.barangay].filter(Boolean).join(', ');
     const sizeLabel = exactSize ? `${d.sqm || val('sqm')} sqm` : ($(`input[name=size][value="${radio('size')}"]`)?.parentElement?.querySelector('b')?.textContent || '');
     const what = d.service === 'membership_home'
       ? `Weekly plan: ${({ Tidy: 'every 2 weeks', Fresh: 'every week', Spotless: 'every week + deep clean' } as any)[d.tier] || ''}`
@@ -455,7 +455,7 @@ function check(): string {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return 'Enter your email so we can send your confirmation.';
     if (!d.street) return 'Enter your house or unit number and street.';
     if (!d.barangay) return 'Choose your area.';
-    if (d.barangay === OTHER_QC && !d.barangayOther) return 'Enter your barangay.';
+    if (isOutside(d.barangay) && !d.barangayOther) return 'Enter your barangay.';
   }
   if (step === 'review' && !d.consent) return 'Tick the box to agree to the booking terms.';
   return '';

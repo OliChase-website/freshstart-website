@@ -6,6 +6,10 @@ import raw from '../data/membership.json';
 
 export const AREAS = ['Fairview', 'North Fairview', 'Greater Lagro', 'Kaligayahan', 'Pasong Putik', 'Novaliches'];
 export const OTHER_QC = 'Elsewhere in Quezon City';
+export const NORTH_CALOOCAN = 'North Caloocan';
+// Places we serve with a transport charge. The customer also types the barangay.
+export const OUTSIDE_AREAS = [NORTH_CALOOCAN, OTHER_QC];
+export const isOutside = (area) => OUTSIDE_AREAS.includes(area);
 export const TRANSPORT_OUTSIDE = 250;
 export const DEPOSIT_FROM = 3000;
 export const WEEKEND_SURCHARGE = 0.3;
@@ -292,7 +296,7 @@ export function quote(b = {}) {
     add('Weekend surcharge (+30%)', w); base += w;
   }
   // Transport outside the six launch areas.
-  if (b.barangay === OTHER_QC) {
+  if (isOutside(b.barangay)) {
     if (s.kind === 'membership' && s.plan === 'home') {
       // Home plans: every visit in the months being paid. The pay-ahead discount does not apply to transport.
       const perMonth = membershipPlan('home').tiers.find((t) => t.name === b.tier).rate.visits;

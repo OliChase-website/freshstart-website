@@ -16,7 +16,7 @@
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
 import { appApi, adminApp, adminVisitsCard, ensureVisit, inPH } from './app.js';
 import { photosApi, photoIds, photoUrl, photoGrid, photoLinks } from './photos.js';
-import { quote, SERVICES, AREAS, OTHER_QC, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
+import { quote, SERVICES, AREAS, OUTSIDE_AREAS, isOutside, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
 import { isClosed, CLOSED_MSG } from '../src/lib/closed.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
@@ -139,7 +139,7 @@ function validate(body) {
   d.addons = body.addons && typeof body.addons === 'object' ? Object.fromEntries(Object.entries(body.addons).slice(0, 10).map(([k, v]) => [clean(k, 20), typeof v === 'boolean' ? v : Number(v) || 0])) : {};
   d.cars = Array.isArray(body.cars) ? body.cars.slice(0, 6).map((c) => ({ type: clean(c?.type, 10), wax: !!c?.wax, engine: !!c?.engine })) : [];
   d.barangay = clean(body.barangay, 60);
-  if (![...AREAS, OTHER_QC].includes(d.barangay)) e.push('Choose your area.');
+  if (![...AREAS, ...OUTSIDE_AREAS].includes(d.barangay)) e.push('Choose your area.');
   d.date = clean(body.date, 10);
   d.time = clean(body.time, 5);
   const s = SERVICES[d.service];
@@ -159,7 +159,7 @@ function validate(body) {
   if (!/^(\+?63|0)9\d{9}$/.test(d.mobile.replace(/[\s-]/g, ''))) e.push('Enter a Philippine mobile number, for example 0917 123 4567.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.push('Enter a valid email address for your confirmation.');
   if (!d.street) e.push('Enter the house or unit number and street.');
-  if (d.barangay === OTHER_QC && !d.barangayOther) e.push('Enter your barangay.');
+  if (isOutside(d.barangay) && !d.barangayOther) e.push('Enter your barangay.');
   if (!body.consent) e.push('Please agree to the booking terms and privacy notice.');
   // Ask people not to send codes; reject obvious PINs in the access fields.
   if (PIN_RE.test(`${d.access} ${d.accessOther} ${d.instructions}`)) e.push('Please remove gate codes or PINs. We ask for those on the job day only.');
@@ -187,7 +187,7 @@ async function api(req, env, ctx, url) {
     const r = await D.prepare(`INSERT INTO bookings (token, created_at, updated_at, status, service, service_label, job_date, job_time, customer_name, mobile, email, barangay, total, due_now, pay_type, details, quote)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
       t, now(), now(), status, d.service, SERVICES[d.service].label, d.date || null, d.time || null, d.name, d.mobile, d.email,
-      d.barangay === OTHER_QC ? `${d.barangayOther} (${OTHER_QC})` : d.barangay, q.total, q.dueNow, q.payType, JSON.stringify(d), JSON.stringify(q),
+      isOutside(d.barangay) ? `${d.barangayOther} (${d.barangay})` : d.barangay, q.total, q.dueNow, q.payType, JSON.stringify(d), JSON.stringify(q),
     ).run();
     const id = r.meta.last_row_id;
     const ref = refOf(id);
