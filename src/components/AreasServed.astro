@@ -16,6 +16,6 @@ const names = biz.areas.filter((a) => a !== exclude);
       const page = pageFor(name);
       const sep = i === 0 ? '' : i === names.length - 1 ? ' and ' : ', ';
       return <>{sep}{page ? <a href={`/areas/${page.data.slug}/`}>{name}</a> : name}</>;
-    })}, {biz.city}. Transport is included in all of these areas; elsewhere in {biz.city} add ₱500 a visit.
+    })}, {biz.city}. Transport is included in all of these areas; elsewhere in {biz.city} add ₱250 a visit.
   </p>
 </section>

@@ -416,7 +416,7 @@ function update() {
   const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; notes.append(li); };
   q.notes.forEach(note);
   if (d.date && isWeekend(d.date) && s && !s.monthly) note('Weekend dates are by appointment; we confirm the slot.');
-  if (!d.barangay && q.total) note('Transport included in our six areas; elsewhere in QC +₱500.');
+  if (!d.barangay && q.total) note('Transport included in our six areas; elsewhere in QC +₱250 a visit.');
   $('[data-sum-empty]').hidden = !!q.lines.length || q.quoteOnly;
   $('[data-sum-empty]').textContent = q.errors[0] && s ? q.errors[0] : 'Choose a service to see your price.';
   lines.hidden = !q.lines.length;
