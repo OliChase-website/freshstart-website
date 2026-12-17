@@ -5,6 +5,7 @@
 // src/lib/pricing.js, the same calculator the website form and the booking API use.
 import AppShell from '../../layouts/AppShell.astro';
 import { icons } from '../../app/icons';
+import PhotoPicker from '../../components/PhotoPicker.astro';
 import { AREAS, OTHER_QC, HOME_ADDONS, MEMBER_OFFER } from '../../lib/pricing.js';
 
 // Home sizes shown as buttons. sqm feeds the per-sqm price. Larger or smaller homes type the exact size.
@@ -146,11 +147,14 @@ const MORE: [string, string, string, boolean][] = [
           </select>
         </label>
         <label class="field" data-otherqc hidden>Barangay<input name="barangayOther" /></label>
-        <p class="hint" data-transport hidden>Outside our main areas we add ₱200 for transport.</p>
+        <p class="hint" data-transport hidden>Outside our main areas we add ₱500 a visit for transport.</p>
         <label class="field">Landmark <small>(optional)</small><input name="landmark" placeholder="e.g. across the chapel, green gate" /></label>
         <button type="button" class="pinbtn" data-pin-open>
           <i set:html={icons.pin} /><span><b data-pin-label>Pin your home on the map</b><small data-pin-sub>Optional. Helps our crew find you.</small></span>
         </button>
+        <h2>Help us plan ahead</h2>
+        <label class="field">Special instructions <small>(optional)</small><textarea name="instructions" rows="3" maxlength="1000" placeholder="e.g. Please focus on the kitchen. We have a dog."></textarea></label>
+        <PhotoPicker />
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
       </section>
 
@@ -264,8 +268,9 @@ const MORE: [string, string, string, boolean][] = [
 
 <script>
 import 'leaflet/dist/leaflet.css';
+import { mountPicker } from '../../lib/photos';
 import { quote, SERVICES, OTHER_QC, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
-import { session, place, saved, trackUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
+import { session, place, saved, trackUrl, payUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as T[];
@@ -302,7 +307,7 @@ function data(over: Record<string, any> = {}) {
   const sqm = over.sqm ?? (exactSize ? val('sqm') : (SQM[size] ? String(SQM[size]) : ''));
   const d: Record<string, any> = {
     service, name: val('name'), mobile: val('mobile'), email: val('email'),
-    street: val('street'), subdivision: val('subdivision'), barangay: val('barangay'), barangayOther: val('barangayOther'), landmark: val('landmark'),
+    street: val('street'), subdivision: val('subdivision'), barangay: val('barangay'), barangayOther: val('barangayOther'), landmark: val('landmark'), instructions: val('instructions'),
     date: chosenDate(), time: radio('time'), consent: checked('consent'), website: val('website'), source: 'app',
     sqm: '', band: '', addons: {}, cars: [], linen: false, backToBack: false, isClinic: false,
   };
@@ -476,6 +481,7 @@ f.addEventListener('change', (e) => {
 });
 f.addEventListener('input', () => render());
 $('[data-exact-open]').addEventListener('click', () => { exactSize = true; render(); (el('sqm') as HTMLInputElement).focus(); });
+const photos = mountPicker($('[data-photos]'));
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const msg = check();
@@ -491,7 +497,8 @@ f.addEventListener('submit', async (e) => {
     saved.add(out.ref, out.token);
     place.set({ street: body.street, subdivision: body.subdivision, barangay: body.barangay, barangayOther: body.barangayOther, landmark: body.landmark, ...(pinned || {}) });
     if (!session.customer) try { localStorage.setItem('fs-app-contact', JSON.stringify({ name: body.name, mobile: body.mobile, email: body.email })); } catch {}
-    location.href = `${trackUrl(out.ref, out.token)}&new=1`;
+    const failed = await photos.upload(out.ref, out.token, (n, total) => { btn.textContent = total > 1 ? `Photo ${n} of ${total}…` : 'Sending photo…'; }).catch(() => 1);
+    location.href = failed ? `${payUrl(out.ref, out.token)}&new=1&photos=retry` : `${trackUrl(out.ref, out.token)}&new=1`;
   } catch (ex: any) {
     err.textContent = ex.message; err.hidden = false; btn.disabled = false; render();
   }

@@ -1,4 +1,5 @@
 ---
+import PhotoPicker from '../components/PhotoPicker.astro';
 import Base from '../layouts/Base.astro';
 import { SERVICES, AREAS, OTHER_QC, HOME_ADDONS, CAR, AIRBNB, VHC, PAY_AHEAD, MEMBER_OFFER, membershipPlan } from '../lib/pricing.js';
 // Services for the one-time picker. Monthly car and property plans are dropped from it unless the link asks for one.
@@ -146,9 +147,11 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
         <label>Full name <input name="name" required maxlength="200" autocomplete="name"></label>
         <label>Mobile <input name="mobile" required type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="0917 123 4567"></label>
         <label>Email <input name="email" required type="email" maxlength="200" autocomplete="email" inputmode="email"></label>
+        <label data-show="extra-note">Special instructions <small>(optional)</small> <textarea name="specialInstructions" rows="3" maxlength="1000" placeholder="e.g. Please focus on the kitchen. We have a dog."></textarea></label>
+        <PhotoPicker />
         <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <label class="check consent"><input type="checkbox" name="consent" required> <span>I agree to the booking terms (GCash or bank transfer; free cancellation up to 24 hours before, ₱300 after) and the <a href="/privacy/" target="_blank">privacy notice</a>.</span></label>
-        <p class="hint">Access details and instructions are optional. You can add them after booking.</p>
+        <p class="hint">You can add how to get in, parking and more photos after booking.</p>
       </section>
 
       <div class="sum" aria-live="polite">
@@ -261,6 +264,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 </style>
 
 <script>
+import { mountPicker } from '../lib/photos';
 import { quote, SERVICES, peso, PAY_LABEL, OTHER_QC, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm, homePlanPrice } from '../lib/pricing.js';
 const f = document.getElementById('bk') as HTMLFormElement;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => f.querySelector(s) as T;
@@ -320,10 +324,11 @@ const serviceId = () => mode() === 'plan' ? (radio('planFor') || 'membership_hom
 function data() {
   const fd = new FormData(f);
   const d: Record<string, any> = {};
-  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandBusiness', 'planSqm', 'planBaths'].includes(k)) d[k] = v;
+  for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandBusiness', 'planSqm', 'planBaths', 'specialInstructions'].includes(k)) d[k] = v;
   for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'consent']) d[k] = !!fd.get(k);
   d.service = serviceId();
   const s = SERVICES[d.service];
+  if (s?.kind !== 'quote') d.instructions = String(fd.get('specialInstructions') || ''); // quote jobs describe the work in step 1
   if (s?.kind === 'membership') {
     if (s.plan === 'home') { d.sqm = String(fd.get('planSqm') || ''); d.bathrooms = String(fd.get('planBaths') || '1'); d.band = ''; }
     else { d.band = radio('bandBusiness'); d.sqm = ''; d.bathrooms = ''; }
@@ -342,6 +347,7 @@ function data() {
 
 function show(key: string, on: boolean) { for (const el of $$(`[data-show="${key}"]`)) el.hidden = !on; }
 
+const photos = mountPicker($('[data-photos]'));
 let step = 1;
 function update() {
   const d = data();
@@ -389,6 +395,7 @@ function update() {
   show('stains', !!s?.stains);
   show('cars', k === 'cars' || !!s?.car);
   show('describe', k === 'quote');
+  show('extra-note', k !== 'quote');
   $('[data-cars-title]').textContent = k === 'cars' ? 'Cars to wash' : 'Add a car wash (optional)';
   $('[data-cars-hint]').textContent = k === 'cars' ? 'One car on its own has a ₱300 call-out fee. Two or more: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
   if (k === 'cars' && !carList.children.length) addCar();
@@ -409,7 +416,7 @@ function update() {
   const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; notes.append(li); };
   q.notes.forEach(note);
   if (d.date && isWeekend(d.date) && s && !s.monthly) note('Weekend dates are by appointment; we confirm the slot.');
-  if (!d.barangay && q.total) note('Transport included in our six areas; elsewhere in QC +₱200.');
+  if (!d.barangay && q.total) note('Transport included in our six areas; elsewhere in QC +₱500.');
   $('[data-sum-empty]').hidden = !!q.lines.length || q.quoteOnly;
   $('[data-sum-empty]').textContent = q.errors[0] && s ? q.errors[0] : 'Choose a service to see your price.';
   lines.hidden = !q.lines.length;
@@ -497,7 +504,8 @@ f.addEventListener('submit', async (e) => {
     if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again or message us.');
     try { (window as any).gtag?.('event', 'booking_submitted', { service: body.service, plan_term: body.term || '', source: body.source || '' }); } catch {}
     sessionStorage.removeItem('fs-source');
-    location.href = `${out.link}&new=1`;
+    const failed = await photos.upload(out.ref, out.token, (n, total) => { btn.textContent = total > 1 ? `Photo ${n} of ${total}…` : 'Sending photo…'; }).catch(() => 1);
+    location.href = `${out.link}&new=1${failed ? '&photos=retry' : ''}`;
   } catch (ex: any) {
     err.textContent = ex.message; err.hidden = false; btn.disabled = false; update();
   }

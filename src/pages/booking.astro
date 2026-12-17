@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PhotoPicker from '../components/PhotoPicker.astro';
 ---
 <Base title="Your Booking | FreshStart Cleaning Co." description="Your FreshStart booking: status, payment details and confirmation." noindex>
   <div class="wrap content bkv">
@@ -28,6 +29,10 @@ import Base from '../layouts/Base.astro';
           <button class="btn btn-primary">Submit payment details</button>
         </form>
       </div>
+
+      <section class="card" id="photos" data-photocard hidden>
+        <PhotoPicker />
+      </section>
 
       <section class="card extras" id="details" data-extras hidden>
         <h2 data-extras-title>Add access details and instructions <small>(2 minutes)</small></h2>
@@ -134,6 +139,7 @@ import Base from '../layouts/Base.astro';
 [hidden]{display:none!important}
 </style>
 <script>
+import { shrink, sendPhoto, removePhoto, photosDone, thumb, MAX_PHOTOS } from '../lib/photos';
 const p = new URLSearchParams(location.search);
 const ref = p.get('ref'), t = p.get('t');
 const $ = (s) => document.querySelector(s);
@@ -151,6 +157,7 @@ function render(b) {
   $('[data-offer-dt]').hidden = $('[data-offer]').hidden = !b.memberOffer;
   if (b.memberOffer) set('[data-offer]', `${b.memberOffer.label}, done in your first month`);
   renderExtras(b);
+  renderPhotos(b.photos || [], b.status);
   $('[data-lines]').innerHTML = (b.lines || []).map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}${l.worth ? `<small>Normally ${l.worth[0] === l.worth[1] ? peso(l.worth[1]) : `${peso(l.worth[0])}–${peso(l.worth[1])}`}</small>` : ''}</td><td>${peso(l.amount)}</td></tr>`).join('') + (b.total ? `<tr><td><b>Total</b></td><td><b>${peso(b.total)}</b></td></tr>` : '');
   set('[data-paid]', b.paid ? `Paid: ${peso(b.paid)}${b.balance ? ` · Balance due on the day: ${peso(b.balance)}` : ' · Paid in full'}` : '');
   const next = {
@@ -158,7 +165,7 @@ function render(b) {
     payment_submitted: `Thanks, we got your payment details (${b.payMethod || ''} ref ${b.payReference || ''}). We're checking it now and will email your confirmation, usually within the hour during business hours.`,
     confirmed: 'Your booking is confirmed. We emailed your confirmation and payment acknowledgment. We will contact you before we arrive.',
     completed: 'All done and paid in full. Thank you for choosing FreshStart!',
-    quote_requested: 'Thanks! We will reply with a fixed price, usually within the hour on weekdays. Sending 3 to 5 photos on Messenger or Viber helps us quote faster.',
+    quote_requested: 'Thanks! We will reply with a fixed price, usually within the hour on weekdays. Adding photos below helps us quote faster.',
     cancelled: 'This booking has been cancelled. Message us if you would like to book again.',
   }[b.status];
   set('[data-next]', next);
@@ -172,6 +179,32 @@ function render(b) {
     $('[data-payform]').hidden = b.status === 'payment_submitted';
   }
 }
+
+// Photos: sent as soon as they are picked.
+const phMsg = $('[data-ph-msg]'), phAdd = $('[data-ph-add]');
+const say = (m) => { phMsg.textContent = m; phMsg.hidden = !m; };
+let shots = [];
+function drawPhotos() {
+  $('[data-ph-list]').replaceChildren(...shots.map((u, i) => thumb(u, i, async () => { try { shots = await removePhoto(ref, t, u); say(''); drawPhotos(); } catch (ex) { say(ex.message); } })));
+  phAdd.hidden = shots.length >= MAX_PHOTOS;
+}
+function renderPhotos(list, status) { shots = list; $('[data-photocard]').hidden = ['cancelled', 'completed'].includes(status); drawPhotos(); }
+$('[data-photos] input').addEventListener('change', async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  e.target.disabled = true;
+  let sent = 0, problem = '';
+  for (const [i, file] of files.entries()) {
+    if (shots.length >= MAX_PHOTOS) { problem = `You can add up to ${MAX_PHOTOS} photos.`; break; }
+    say(`Sending photo ${i + 1} of ${files.length}…`);
+    let blob;
+    try { blob = await shrink(file); } catch { problem = "We couldn't read one of the photos. Try a JPG, or send it to us on Messenger."; continue; }
+    try { shots = await sendPhoto(ref, t, blob); sent++; drawPhotos(); } catch (ex) { problem = ex.message || 'The photo did not upload. Please try again.'; }
+  }
+  if (sent) photosDone(ref, t);
+  say([sent ? `${sent === 1 ? 'Photo' : `${sent} photos`} sent. Thank you!` : '', problem].filter(Boolean).join(' '));
+  e.target.disabled = false;
+});
 
 const xf = $('[data-extrasform]');
 function renderExtras(b) {
@@ -210,7 +243,9 @@ async function load() {
   const res = await fetch(`/api/bookings/${encodeURIComponent(ref)}?t=${encodeURIComponent(t)}`);
   if (!res.ok) throw new Error();
   render(await res.json());
-  if (p.get('new')) { $('[data-booked]').hidden = false; history.replaceState(null, '', location.href.replace(/&new=1/, '')); }
+  if (p.get('new')) { $('[data-booked]').hidden = false; history.replaceState(null, '', location.href.replace(/&new=1|&photos=retry/g, '')); }
+  if (p.get('photos') === 'retry') { say('Your booking is saved, but some photos did not upload. Please add them again here.'); $('[data-photocard]').scrollIntoView({ block: 'center' }); }
+  if (location.hash === '#photos') $('[data-photocard]').scrollIntoView({ block: 'center' });
   if (location.hash === '#details' && !$('[data-extras]').hidden) { $('[data-extras-open]').click(); $('[data-extras]').scrollIntoView(); }
 }
 load().catch(() => { $('[data-loading]').hidden = true; $('[data-error]').hidden = false; });

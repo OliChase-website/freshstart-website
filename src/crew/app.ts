@@ -11,7 +11,7 @@ type Job = {
   customerName: string; customerMobile: string; onsiteName: string; onsiteMobile: string;
   address: string; landmark: string; barangay: string; destination: Pos | null;
   access: string; parking: string; pets: string; someoneHome: string; utilities: string; buildingRules: string;
-  focus: string; avoid: string; instructions: string;
+  focus: string; avoid: string; instructions: string; photos?: string[];
   team: { id: number; name: string }[]; trackingByMe: boolean; balanceDue: number;
 };
 
@@ -384,6 +384,7 @@ function renderJob(id: number) {
       ${j.onsiteMobile && j.onsiteMobile !== j.customerMobile ? contactBlock('On-site contact', j.onsiteName, j.onsiteMobile) : ''}
     </section>
     ${shownNotes.length ? `<section class="sec"><h2>Before you go in</h2><dl class="notes">${shownNotes.map(([k, v, c]) => `<div class="${c || ''}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>` : ''}
+    ${j.photos?.length ? `<section class="sec"><h2>Customer photos</h2><div style="display:flex;flex-wrap:wrap;gap:8px">${j.photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Customer photo ${i + 1}" loading="lazy" style="width:96px;height:96px;object-fit:cover;border-radius:12px;display:block"></a>`).join('')}</div></section>` : ''}
     <section class="sec money"><div><h2 style="margin:0">To collect</h2><p class="team">${j.balanceDue ? 'Cash, GCash or bank transfer on the day' : 'Already paid'}</p></div><b>${j.balanceDue ? esc(peso(j.balanceDue)) : '₱0'}</b></section>
     ${team ? `<section class="sec"><h2 style="margin:0 0 4px">Team</h2><p class="team" style="margin:0">${esc(team)}</p></section>` : ''}`,
     'job-main',
