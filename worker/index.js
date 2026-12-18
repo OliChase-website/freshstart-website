@@ -16,7 +16,7 @@
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
 import { appApi, adminApp, adminVisitsCard, ensureVisit, inPH } from './app.js';
 import { photosApi, photoIds, photoUrl, photoGrid, photoLinks } from './photos.js';
-import { quote, SERVICES, AREAS, OUTSIDE_AREAS, isOutside, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
+import { quote, cityOf, SERVICES, AREAS, OUTSIDE_AREAS, isOutside, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
 import { isClosed, CLOSED_MSG } from '../src/lib/closed.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
@@ -291,7 +291,7 @@ function jobSummary(b) {
 <p style="margin:0 0 4px"><b>Service:</b> ${esc(b.service_label)}</p>
 <p style="margin:0 0 4px"><b>${SERVICES[b.service]?.monthly ? 'First visit' : 'Date and time'}:</b> ${esc(fmtDate(b.job_date))}${b.job_time ? `, ${esc(fmtTime(b.job_time))}` : ''}</p>
 ${offerText(b) ? `<p style="margin:0 0 4px"><b>Member offer:</b> ${esc(offerText(b))}${esc(offerWorth(b))}</p>` : ''}
-<p style="margin:0 0 4px"><b>Address:</b> ${esc([d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}</p>
+<p style="margin:0 0 4px"><b>Address:</b> ${esc([d.street, d.subdivision, b.barangay, cityOf(b.barangay)].filter(Boolean).join(', '))}</p>
 <p style="margin:0 0 16px"><b>Contact:</b> ${esc(b.customer_name)}, ${esc(b.mobile)}</p>`;
 }
 // Invitation to add the optional access details and instructions on the booking page.
@@ -467,7 +467,7 @@ async function admin(req, env, ctx, url) {
   return adminPage(ref, `<h1 style="margin:8px 0">${esc(ref)} <span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></h1>
 <div class="card">${actions.join('') || 'No actions.'}<p style="font-size:13px;color:#4A5F5C;margin:8px 0 0">Always check the payment in the GCash or bank app before marking it paid, never from a screenshot alone. Confirming emails the customer their confirmation and payment acknowledgment.</p></div>
 <div class="card"><dl>${field('Service', b.service_label)}${field('Member offer', offerText(b) && offerText(b) + offerWorth(b))}${field('Date and time', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`)}${field('Total', peso(b.total))}${field('Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote request'})`)}${field('Paid', peso(b.paid_amount))}${field('Balance', peso(balance))}${field('Payment', [b.pay_method, b.pay_reference].filter(Boolean).join(' · '))}${field('Notes', b.admin_note)}</dl></div>
-<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}${field('Source', sourceText(d))}${field('Details added by customer', d.extrasAt && manila(d.extrasAt))}</dl></div>
+<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, cityOf(b.barangay)].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}${field('Source', sourceText(d))}${field('Details added by customer', d.extrasAt && manila(d.extrasAt))}</dl></div>
 ${b.photos.length ? `<div class="card"><h3 style="margin-top:0">Customer photos</h3>${photoGrid(env, b)}</div>` : ''}
 ${await adminVisitsCard(env, b)}
 <div class="card"><h3 style="margin-top:0">Price</h3>${linesTable(b)}${(b.q.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}</div>

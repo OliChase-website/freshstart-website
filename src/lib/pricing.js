@@ -10,6 +10,8 @@ export const NORTH_CALOOCAN = 'North Caloocan';
 // Places we serve with a transport charge. The customer also types the barangay.
 export const OUTSIDE_AREAS = [NORTH_CALOOCAN, OTHER_QC];
 export const isOutside = (area) => OUTSIDE_AREAS.includes(area);
+// City for a stored area, e.g. 'Deparo (North Caloocan)' is in Caloocan.
+export const cityOf = (area) => (String(area || '').includes(NORTH_CALOOCAN) ? 'Caloocan' : 'Quezon City');
 export const TRANSPORT_OUTSIDE = 250;
 export const DEPOSIT_FROM = 3000;
 export const WEEKEND_SURCHARGE = 0.3;

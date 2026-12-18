@@ -6,7 +6,7 @@
 // after 7 days.
 import { json, esc, clean, now, manilaToday, safeEqual, token, site, getBooking, publicView, sendEmail, shell, alertAdmin, fmtDate, fmtTime, adminPage, db, statusLabel } from './index.js';
 import { photoUrl } from './photos.js';
-import { SERVICES, peso } from '../src/lib/pricing.js';
+import { SERVICES, cityOf, peso } from '../src/lib/pricing.js';
 
 const APP_SCHEMA = [
   'CREATE TABLE IF NOT EXISTS customers (email TEXT PRIMARY KEY, name TEXT, mobile TEXT, created_at TEXT, last_login_at TEXT)',
@@ -230,7 +230,7 @@ async function crewJob(env, v, crewId) {
   return {
     visitId: v.id, ref: v.booking_ref, date: v.visit_date, time: v.visit_time, stage: v.stage, stageLabel: STAGE_LABEL[v.stage], service: b?.service_label || '',
     customerName: b?.customer_name || '', customerMobile: b?.mobile || '', onsiteName: d.onsiteName || '', onsiteMobile: d.onsiteMobile || '',
-    address: [d.street, d.subdivision, b?.barangay, 'Quezon City'].filter(Boolean).join(', '), landmark: d.landmark || '', barangay: b?.barangay || '', destination: destOf(b),
+    address: [d.street, d.subdivision, b?.barangay, cityOf(b?.barangay)].filter(Boolean).join(', '), landmark: d.landmark || '', barangay: b?.barangay || '', destination: destOf(b),
     access: [d.access, d.accessOther].filter(Boolean).join('. '), parking: d.parking || '', pets: d.pets || '', someoneHome: d.someoneHome || '', utilities: d.utilities || '',
     buildingRules: d.buildingRules || '', focus: d.focus || '', avoid: d.avoid || '', instructions: d.instructions || '', photos: (b?.photos || []).map(photoUrl),
     team: (v.crew || []).map((c) => ({ id: c.id, name: c.name })), trackingByMe: v.stage === 'on_the_way' && v.tracking_crew_id === crewId,
