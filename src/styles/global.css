@@ -328,6 +328,6 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 @media (max-width:599px){.pricelist{grid-template-columns:minmax(0,1fr)}.pricelist li{min-width:0}.pricelist li > span{white-space:normal;text-align:right}}
 
 /* Keyboard focus on dark green areas */
-:is(.site-header,.hero,.phero,.band,.getapp) :focus-visible{outline-color:var(--apricot)}
+:is(.site-header,.hero,.phero,.band,.getapp,.site-footer) :focus-visible{outline-color:var(--apricot)}
 .svc-pop :focus-visible{outline-color:var(--lagoon)}
 .faq summary h3{display:inline;font:inherit;letter-spacing:inherit;color:inherit;margin:0}

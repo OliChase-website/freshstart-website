@@ -62,6 +62,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex" />}
+  {noAnalytics && <meta name="referrer" content="no-referrer" />}
   {gsc && <meta name="google-site-verification" content={gsc} />}
   <meta property="og:type" content={article ? 'article' : 'website'} />
   <meta property="og:locale" content="en_PH" />

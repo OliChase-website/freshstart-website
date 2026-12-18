@@ -4,7 +4,7 @@ slug: "north-caloocan"
 city: "Caloocan"
 transportFee: 250
 title: "House Cleaning Services in North Caloocan | FreshStart"
-description: "House, condo and move-out cleaning in North Caloocan by a North QC team. A 25 sqm home costs ₱2,040 with ₱250 transport. Trained, NBI-cleared crew."
+description: "House, condo and move-out cleaning in North Caloocan by a North QC team. A 25 sqm home costs ₱2,040, ₱250 transport included. Trained, NBI-cleared crew."
 h1: "House cleaning services in North Caloocan"
 hero: "FreshStart Cleaning Co. is based in North Quezon City and cleans homes across the border in North Caloocan. One-time cleaning costs ₱2,040 for a 25 sqm home and ₱2,440 for 40 sqm, with supplies and ₱250 transport already counted."
 services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city"]

@@ -1,5 +1,4 @@
 ---
-import AppStrip from '../../components/AppStrip.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BookCta from '../../components/BookCta.astro';
@@ -20,7 +19,7 @@ const jsonLd = [
 ];
 ---
 <Base title={post.data.title} description={post.data.description} jsonLd={jsonLd} ogSlot="real-before-after" article>
-  <div class="wrap"><article class="content"><nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Guides</a></nav><h1>{post.data.h1}</h1><p style="color:#4F6461">Updated {(post.data.updated ?? post.data.date).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })} by FreshStart Cleaning Co.</p><Content /></article><BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." /><AppStrip /></div>
+  <div class="wrap"><article class="content"><nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Guides</a></nav><h1>{post.data.h1}</h1><p style="color:#4F6461">Updated {(post.data.updated ?? post.data.date).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })} by FreshStart Cleaning Co.</p><Content /></article><BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." /></div>
 </Base>
 
 <style>

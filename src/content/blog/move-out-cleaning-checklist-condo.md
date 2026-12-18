@@ -20,33 +20,33 @@ If you would rather hand it over, FreshStart Cleaning Co. does move-out cleaning
 
 ## Kitchen
 
-- [ ] Inside and outside of every cabinet and drawer
-- [ ] Stove, range hood and backsplash degreased
-- [ ] Sink and faucet scrubbed
-- [ ] Inside the fridge and oven, if they stay with the unit
-- [ ] Countertops wiped and crumbs cleared from the corners
+- Inside and outside of every cabinet and drawer
+- Stove, range hood and backsplash degreased
+- Sink and faucet scrubbed
+- Inside the fridge and oven, if they stay with the unit
+- Countertops wiped and crumbs cleared from the corners
 
 ## Bathroom
 
-- [ ] Toilet cleaned inside, outside and behind
-- [ ] Tiles, grout and shower glass scrubbed
-- [ ] Mirror, sink and faucet wiped dry
-- [ ] Hair and soap cleared from the drain cover
-- [ ] Exhaust fan cover dusted
+- Toilet cleaned inside, outside and behind
+- Tiles, grout and shower glass scrubbed
+- Mirror, sink and faucet wiped dry
+- Hair and soap cleared from the drain cover
+- Exhaust fan cover dusted
 
 ## Bedroom and living area
 
-- [ ] Inside closets and shelves
-- [ ] Switches, outlets, doors and door frames wiped
-- [ ] Light fixtures and the outside of the aircon dusted
-- [ ] Window frames, sills and tracks cleaned
-- [ ] Wall marks spot-cleaned (test a hidden corner first)
-- [ ] Floors vacuumed, then mopped last
+- Inside closets and shelves
+- Switches, outlets, doors and door frames wiped
+- Light fixtures and the outside of the aircon dusted
+- Window frames, sills and tracks cleaned
+- Wall marks spot-cleaned (test a hidden corner first)
+- Floors vacuumed, then mopped last
 
 ## Balcony and parking
 
-- [ ] Balcony floor scrubbed and drain cleared
-- [ ] Parking slot swept
+- Balcony floor scrubbed and drain cleared
+- Parking slot swept
 
 ## Which photos should you take?
 

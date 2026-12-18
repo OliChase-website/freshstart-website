@@ -7,10 +7,10 @@ title: "Car Wash at Home in Quezon City | FreshStart"
 description: "Home service car wash in Fairview, Lagro and Novaliches, QC: wash and vacuum at your gate, wax, engine wash, interior detailing. Sedan from ₱450."
 h1: "Car wash at home in Quezon City"
 hero: "Skip the car wash queue. We wash, vacuum and wax your car at your gate."
-priceFrom: "From ₱450"
+priceFrom: "From ₱450 per car, +₱300 for a single car"
 gbp: "Car detailing service; Home car wash"
 serviceType: "Mobile car wash"
-offerPrice: 450
+offerPrice: 750
 book: "carwash"
 faqs: [{"q": "Can I book a wash for just one car?", "a": "Yes, with a ₱300 call-out fee. Add it to a cleaning visit, or book 2 or more cars, and there's no call-out fee."}, {"q": "Do you use my water?", "a": "Yes, one outdoor tap and one outlet."}, {"q": "Is there a monthly plan?", "a": "Yes: 4 washes a month for ₱1,490 (sedan), ₱1,790 (SUV or MPV) or ₱2,090 (pickup or van)."}, {"q": "How long does a wash take?", "a": "About an hour for a wash and vacuum."}]
 related: ["house-cleaning-quezon-city", "pressure-washing-quezon-city", "sofa-cleaning-quezon-city"]

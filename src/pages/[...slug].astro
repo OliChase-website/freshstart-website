@@ -41,7 +41,7 @@ const steps = [
     ? ['Book online.', 'Tell us the job and send a few photos. We confirm your fixed price.']
     : ['Book online.', 'Pick your date and see your price as you go.'],
   monthly
-    ? ['Pay your first month by GCash or bank transfer.', 'Pay 6 or 12 months ahead to save 5% or 10%.']
+    ? ['Pay your first month by GCash or bank transfer.', d.book.startsWith('membership_') ? 'Pay 6 or 12 months ahead to save 5% or 10%.' : 'Then pay the same price every month.']
     : quoted
       ? ['Pay by GCash or bank transfer.', 'You pay only after we confirm your price. Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.']
       : ['Pay the deposit by GCash or bank transfer.', 'Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.'],
