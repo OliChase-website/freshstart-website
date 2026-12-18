@@ -1,6 +1,15 @@
 # Old URLs (before the December 2026 flat URL map) -> new keyword URLs. 301 = permanent.
 /property-management/ /property-care-quezon-city/ 301
-/property-management/* /property-care/:splat 301
+/property-management /property-care-quezon-city/ 301
+/property-management/airbnb-turnover-cleaning /airbnb-cleaning-quezon-city/ 301
+/property-management/airbnb-turnover-cleaning/ /airbnb-cleaning-quezon-city/ 301
+/property-management/landlord-turnover-cleaning /rental-turnover-cleaning-quezon-city/ 301
+/property-management/landlord-turnover-cleaning/ /rental-turnover-cleaning-quezon-city/ 301
+/property-management/vacant-unit-care /property-care-quezon-city/ 301
+/property-management/vacant-unit-care/ /property-care-quezon-city/ 301
+/property-management/vacant-lot-care /grass-cutting-quezon-city/ 301
+/property-management/vacant-lot-care/ /grass-cutting-quezon-city/ 301
+/property-management/* /property-care-quezon-city/ 301
 
 /membership /weekly-cleaning-plans/ 301
 /membership/ /weekly-cleaning-plans/ 301

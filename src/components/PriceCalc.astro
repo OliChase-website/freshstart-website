@@ -179,6 +179,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-pc]')) {
       + `<tr class="due"><td>${isPlan ? 'First payment' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>`;
     const p = new URLSearchParams(isPlan ? { service: 'membership_home', tier: id, term: term.value } : { service: id });
     p.set('sqm', String(n)); p.set('baths', baths.value);
+    try { const src = sessionStorage.getItem('fs_source'); if (src && !app) p.set('source', src); } catch { /* private mode */ }
     const base = app ? '/app/book/' : '/book/';
     book.href = `${base}?${p}`;
   }

@@ -1,3 +1,9 @@
+/* Fonts are served from our own site (latin letters plus the peso sign). The fallback faces match their width, so text does not jump. */
+@font-face{font-family:"Figtree";src:url("/fonts/figtree-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/bricolage-latin.woff2") format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/bricolage-peso.woff2") format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+20B1}
+@font-face{font-family:"Figtree Fallback";src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:101.6%;ascent-override:93.5%;descent-override:24.6%;line-gap-override:0%}
+@font-face{font-family:"Bricolage Fallback";src:local("Arial"),local("Roboto"),local("Liberation Sans");size-adjust:109%;ascent-override:85.3%;descent-override:24.8%;line-gap-override:0%}
 /* FreshStart Cleaning Co.
    Palette taken from the crew uniforms (lagoon teal + apricot piping) and the glossy tiled
    floors in every photo (tile white). One bold device: the apricot price tag. */
@@ -5,7 +11,7 @@
   --lagoon:#0E4F4A; --lagoon-deep:#0A3834; --lagoon-soft:#E3F1EC; --mint:#BFEADB;
   --apricot:#FF9A5C; --apricot-ink:#9C3F14;
   --tile:#F3F6F4; --surface:#FFFFFF; --ink:#16302D; --ink-muted:#4A5F5C; --line:#D6E2DD;
-  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Bricolage Grotesque","Bricolage Fallback",system-ui,sans-serif; --sans:"Figtree","Figtree Fallback",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r-sm:10px; --r-md:18px; --r-lg:28px; --pill:999px;
   --gutter:16px;
 }
@@ -16,7 +22,7 @@ body{margin:0;background:var(--tile);color:var(--ink);font-family:var(--sans);fo
 img{max-width:100%;height:auto}
 picture{display:block}
 a{color:var(--lagoon);text-underline-offset:3px} a:hover{color:var(--lagoon-deep)}
-:focus-visible{outline:3px solid var(--apricot);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:3px solid var(--lagoon);outline-offset:3px;border-radius:4px}
 h1,h2,h3{font-family:var(--display);line-height:1.12;color:var(--ink);text-wrap:balance;letter-spacing:-.01em}
 h1{font-size:clamp(2rem,4.6vw,3.3rem);font-weight:800;margin:.15em 0 .35em}
 h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;margin:1.9em 0 .55em}
@@ -77,7 +83,7 @@ td{border-top:1px solid var(--line);padding:11px 14px;vertical-align:top}
 
 /* Bottom tab bar (phones) */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);background:rgba(255,255,255,.96);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 -1px 0 var(--line);view-transition-name:tabbar}
-.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;font:inherit;font-size:11.5px;font-weight:700;color:var(--ink-muted);text-decoration:none;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;font:inherit;font-size:12px;font-weight:700;color:var(--ink-muted);text-decoration:none;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tabbar a[aria-current="page"]{color:var(--lagoon)}
 .tabbar a:active,.tabbar button:active{transform:scale(.94)}
 .tabbar .tab-book i{display:grid;place-items:center;width:46px;height:46px;margin-top:-18px;border-radius:50%;background:var(--apricot);color:var(--ink);box-shadow:0 4px 14px rgba(255,154,92,.55),0 0 0 4px #fff}
@@ -116,7 +122,7 @@ dialog.sheet::backdrop{background:rgba(10,30,28,.45)}
 
 /* Photo hero: photo on top on phones; text left, photo bleeding off the right edge on desktop */
 .phero{background:var(--lagoon);color:#fff;display:grid}
-.phero-media{position:relative;aspect-ratio:4/3;max-height:62vh;overflow:hidden;background:var(--lagoon-deep)}
+.phero-media{position:relative;aspect-ratio:2/1;max-height:62vh;overflow:hidden;background:var(--lagoon-deep)}
 .phero-media picture,.tile-media picture{height:100%}
 .phero-media img{width:100%;height:100%;object-fit:cover;display:block}
 .phero-body{padding-top:28px;padding-bottom:40px}
@@ -320,3 +326,8 @@ html{scroll-padding-top:calc(var(--hdr-h) + 72px)}
 @media (max-width:349px){.logo{font-size:1.08rem;gap:6px}.logo img{width:22px;height:22px}.hdr-app svg{display:none}}
 /* Phones: long prices wrap instead of widening the page */
 @media (max-width:599px){.pricelist{grid-template-columns:minmax(0,1fr)}.pricelist li{min-width:0}.pricelist li > span{white-space:normal;text-align:right}}
+
+/* Keyboard focus on dark green areas */
+:is(.site-header,.hero,.phero,.band,.getapp,.site-footer) :focus-visible{outline-color:var(--apricot)}
+.svc-pop :focus-visible{outline-color:var(--lagoon)}
+.faq summary h3{display:inline;font:inherit;letter-spacing:inherit;color:inherit;margin:0}

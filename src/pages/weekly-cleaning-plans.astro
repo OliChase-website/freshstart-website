@@ -8,6 +8,7 @@ import BookCta from '../components/BookCta.astro';
 import SiteImage from '../components/SiteImage.astro';
 import Faqs from '../components/Faqs.astro';
 import biz from '../data/business.json';
+import { areaServed, provider } from '../lib/schema';
 import { membership as m } from '../lib/pricing.js';
 
 const peso = (n: number) => '₱' + Math.round(n).toLocaleString('en-PH');
@@ -49,8 +50,8 @@ const jsonLd = [
     '@type': 'Service',
     name: 'Weekly cleaning plans (FreshStart membership)',
     serviceType: 'Recurring cleaning service subscription',
-    provider: { '@id': new URL('/#business', site).href },
-    areaServed: biz.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${biz.city}` })),
+    provider: provider(site),
+    areaServed,
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Membership plans', itemListElement: offers },
   },
   {
@@ -70,7 +71,7 @@ const jsonLd = [
 ---
 <Base
   title="Weekly Cleaning Plans in Quezon City | FreshStart"
-  description="Weekly and every-2-weeks house cleaning plans in Fairview, Lagro and Novaliches, QC. Same crew, fixed day, one monthly price. Home Tidy from ₱2,190/mo."
+  description="Weekly and every-2-weeks house cleaning plans in Fairview, Lagro and Novaliches, QC. Fixed day, one monthly price, from ₱2,190 a month."
   jsonLd={jsonLd}
   ogSlot="weekly-cleaning-plans"
   ctaMessage={msg}
@@ -78,10 +79,11 @@ const jsonLd = [
   <section class="hero">
     <div class="wrap">
       <p class="crumbs"><a href="/">Home</a> › Weekly cleaning plans</p>
-      <h1>Weekly cleaning plans in Quezon City</h1><AppStrip light />
-      <p>A fixed day and the same crew when available, every week or every two weeks, for one monthly price. Supplies and transport included in {biz.areas.join(', ')}.</p>
+      <h1>Weekly cleaning plans in Quezon City</h1>
+      <p>FreshStart Cleaning Co. cleans your home every week or every two weeks for one monthly price, on a fixed day, with the same crew when available. Supplies and transport included in {biz.areas.join(', ')}.</p>
       <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· we recommend Fresh for weekly upkeep</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
+      <AppStrip light />
     </div>
   </section>
 
@@ -220,7 +222,7 @@ const jsonLd = [
       </div>
       <h3>Examples</h3>
       <div class="table-box"><table>
-        <tr><th>Customer</th><th>What they chose</th><th>Calculation</th><th>Monthly</th></tr>
+        <tr><th>Example</th><th>What they choose</th><th>Calculation</th><th>Monthly (rounded up)</th></tr>
         {m.custom.examples.map((e) => <tr><td>{e.who}</td><td>{e.chose}</td><td>{e.calc}</td><td class="p">{peso(e.price)}</td></tr>)}
       </table></div>
       <BookCta href="/book/?service=other" label="Book online" message="Hi FreshStart! I'd like to build a Custom cleaning plan." />
@@ -231,7 +233,7 @@ const jsonLd = [
       <ol class="steps">
         <li><strong>Book online.</strong> Pick your plan, home size and preferred weekday.</li>
         <li><strong>Pay your first month by GCash or bank transfer.</strong> Pay 3 months up front for a free deep clean, 6 months to save 5%, or 12 months to save 10%.</li>
-        <li><strong>We clean.</strong> Same crew, same day, Monday to Friday, 7 AM to 9 PM, with a photo report every visit.</li>
+        <li><strong>We clean.</strong> Same day each time, with the same crew when available, Monday to Friday, 7 AM to 9 PM, with a photo report every visit.</li>
       </ol>
       <ul class="muted">
         <li>Skip or move a visit free with 24 hours' notice. Later changes, or no access on arrival, cost ₱300 and the visit counts as used.</li>

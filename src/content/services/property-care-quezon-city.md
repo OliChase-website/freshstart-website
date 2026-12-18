@@ -10,7 +10,7 @@ hero: "Your house or rental checked, cleaned and reported on with photos and vid
 priceFrom: "From ₱790"
 gbp: "Property care (House cleaning service); Vacant unit care"
 serviceType: "Property care"
-offerPrice: 790
+offerPrice: 1990
 book: "vhc"
 faqs: [{"q": "What if you find a leak?", "a": "We send photos the same day, shut off water if needed, and arrange a plumber with your approval."}, {"q": "How do repairs work?", "a": "We send photos and a supplier quote for your approval. You either pay the supplier directly, or we coordinate it at cost plus a disclosed 10% handling fee."}, {"q": "Can you pay my bills or real property tax?", "a": "Yes, using your funds: ₱300 per bill or RPT payment errand, with the receipt photographed and sent to you."}, {"q": "Can you find tenants or collect rent for me?", "a": "Not directly. Tenant placement and rent collection go through our licensed real estate broker partner, as RA 9646 requires."}, {"q": "Can you prepare the house before I arrive from abroad?", "a": "Yes. Book a deep clean before your arrival date."}]
 related: ["rental-turnover-cleaning-quezon-city", "grass-cutting-quezon-city", "deep-cleaning-quezon-city"]

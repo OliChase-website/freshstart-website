@@ -9,8 +9,8 @@ import AreasServed from '../components/AreasServed.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import Faqs from '../components/Faqs.astro';
 import biz from '../data/business.json';
-import { contact } from '../lib/contact';
-import { findImage, shareImage } from '../lib/images';
+import { areaServed, breadcrumbs, provider } from '../lib/schema';
+import { findImage, isRealPhoto, shareImage } from '../lib/images';
 
 export async function getStaticPaths() {
   const all = await getCollection('services', ({ data }) => !data.draft);
@@ -35,14 +35,16 @@ const bookHref = `/book/?service=${d.book}${d.bookQuery ? `&${d.bookQuery}` : ''
 // Booking steps follow how /book/ charges the service (see src/lib/pricing.js): monthly plans pay the
 // first month, quote-only services are confirmed from photos first, everything else pays online.
 const monthly = ['membership_home', 'membership_business', 'carplan', 'vhc', 'lotplan'].includes(d.book);
-const quoted = ['postreno', 'other'].includes(d.book);
+const quoted = ['postreno', 'other', 'sofa', 'junk'].includes(d.book);
 const steps = [
   quoted
     ? ['Book online.', 'Tell us the job and send a few photos. We confirm your fixed price.']
     : ['Book online.', 'Pick your date and see your price as you go.'],
   monthly
-    ? ['Pay your first month by GCash or bank transfer.', 'Pay 6 or 12 months ahead to save 5% or 10%.']
-    : ['Pay the deposit by GCash or bank transfer.', 'Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.'],
+    ? ['Pay your first month by GCash or bank transfer.', d.book.startsWith('membership_') ? 'Pay 6 or 12 months ahead to save 5% or 10%.' : 'Then pay the same price every month.']
+    : quoted
+      ? ['Pay by GCash or bank transfer.', 'You pay only after we confirm your price. Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.']
+      : ['Pay the deposit by GCash or bank transfer.', 'Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.'],
   ['We clean.', 'Our crew arrives with the supplies for your job and sends you a photo report.'],
 ];
 
@@ -51,14 +53,6 @@ const crumbs = [
   { name: label, url: `/${d.url}/` },
 ];
 
-const areaServed = biz.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${biz.city}` }));
-const provider = {
-  '@type': 'LocalBusiness',
-  '@id': new URL('/#business', site).href,
-  name: biz.name,
-  url: new URL('/', site).href,
-  ...(contact.phone ? { telephone: contact.phone } : {}),
-};
 const jsonLd: object[] = [
   {
     '@context': 'https://schema.org',
@@ -67,16 +61,12 @@ const jsonLd: object[] = [
     name: label,
     description: d.description,
     url: pageUrl,
-    ...(hasHero ? { image: share.url } : {}),
-    provider,
+    ...(hasHero && isRealPhoto(d.url) ? { image: share.url } : {}),
+    provider: provider(site),
     areaServed,
-    ...(d.offerPrice ? { offers: { '@type': 'Offer', price: String(d.offerPrice), priceCurrency: 'PHP', url: pageUrl } } : {}),
+    ...(d.offerPrice ? { offers: { '@type': 'Offer', price: d.offerPrice, priceCurrency: 'PHP', priceSpecification: { '@type': 'UnitPriceSpecification', minPrice: d.offerPrice, priceCurrency: 'PHP', unitText: monthly ? 'MONTH' : 'VISIT' }, url: pageUrl } } : {}),
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.url, site).href })),
-  },
+  breadcrumbs(site, [[label, `/${d.url}/`]]),
 ];
 if (d.faqs.length) {
   jsonLd.push({
@@ -94,10 +84,11 @@ const msg = `Hi FreshStart! I have a question about ${label.toLowerCase()}.`;
       <nav class="crumbs" aria-label="Breadcrumb">
         {crumbs.map((c, i) => (i < crumbs.length - 1 ? <><a href={c.url}>{c.name}</a> › </> : <span>{c.name}</span>))}
       </nav>
-      <h1>{d.h1}</h1><AppStrip light />
+      <h1>{d.h1}</h1>
       <p class="phero-lede">{d.hero}</p>
       <p class="pricetag">{d.priceFrom}</p>
       <BookCta href={bookHref} message={msg} light />
+      <AppStrip light />
       <div class="trust"><span>Transport included</span><span>Trained, NBI-cleared crew</span><span>Photo report</span><span>48-hour re-clean</span></div>
     </div>
   </section>

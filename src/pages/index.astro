@@ -25,14 +25,15 @@ const fromOf = (t: any) => Math.min(...t.prices.map((x: any) => x[0]));
 const tidyFrom = fromOf(homePlan.tiers[0]);
 const msg = "Hi FreshStart! I have a question about your cleaning plans.";
 ---
-<Base title="Cleaning Services in Quezon City | Weekly Plans | FreshStart" description="Weekly house cleaning plans and one-time cleaning in Fairview, Lagro and Novaliches, QC. Same crew, fixed day, book online. Home Tidy from ₱2,190/mo." ogSlot="og-default" ctaMessage={msg}>
+<Base title="Cleaning Services in Quezon City | Weekly Plans | FreshStart" description="House cleaning in Fairview, Lagro and Novaliches, QC. One-time cleaning from ₱1,690, plans from ₱2,190 a month. Transport included. Book online." ogSlot="og-default" ctaMessage={msg}>
   <section class={hasHero ? 'phero' : 'hero'}>
     {hasHero && <div class="phero-media"><SiteImage slot="home-hero" priority sizes="(min-width: 900px) 50vw, 100vw" /></div>}
     <div class={hasHero ? 'wrap phero-body' : 'wrap'}>
-      <h1>House cleaning plans in Quezon City</h1><AppStrip light />
-      <p class="phero-lede">A fixed day and the same trained crew when available, every week or every two weeks, for one monthly price. Serving {biz.areas.join(', ')}.</p>
+      <h1>Cleaning services in North Quezon City</h1>
+      <p class="phero-lede">FreshStart Cleaning Co. cleans homes, condos and small offices in Fairview, Lagro, Novaliches and nearby. One-time cleaning from {peso(1690)}, plans from {peso(tidyFrom)} a month.</p>
       <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· free deep clean when you pay 3 months up front</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
+      <AppStrip light />
     </div>
   </section>
 
@@ -67,19 +68,19 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
       <p>Need it just once? Book any of these online.</p>
       <div class="tiles tiles-wide">
         {homeServices.map((p) => (
-          <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.hero} price={p.data.priceFrom} wide />
+          <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.short ?? p.data.hero} price={p.data.priceFrom} wide />
         ))}
       </div>
       <h3>Business, property and outdoor services</h3>
       <div class="tiles">
         {otherServices.map((p) => (
-          <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.hero} price={p.data.priceFrom} />
+          <ServiceCard url={p.data.url} label={p.data.menuLabel ?? p.data.h1} blurb={p.data.short ?? p.data.hero} price={p.data.priceFrom} />
         ))}
       </div>
     </section>
 
     <section class="section">
-      <h2>Why Quezon City homes choose FreshStart</h2>
+      <h2>What you get with FreshStart</h2>
       <ul class="checks">
         <li><strong>Fixed prices, transport included</strong> in all six areas we serve.</li>
         <li><strong>Trained, NBI-cleared cleaners,</strong> with the same crew on your plan when available.</li>
@@ -117,11 +118,12 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
           <li><a href={`/${s.data.url}/`}>{s.data.menuLabel ?? s.data.h1}</a><span>{s.data.priceFrom}</span></li>
         ))}
       </ul>
-      <p><a href="#calculator">Compute the price for your exact size</a>, or see every rate on our <a href="/prices/">cleaning prices page</a>, updated {biz.pricesUpdated}.</p>
+      <p><a href="#calculator">Compute the price for your exact size</a>, or see every rate on our <a href="/prices/">cleaning prices page</a>, updated {biz.pricesUpdated}. Comparing companies? Read <a href="/blog/house-cleaning-prices-quezon-city/">how much house cleaning costs in Quezon City</a>.</p>
     </section>
 
     <section class="section">
       <AreasServed />
+      <p>Open {biz.hours}. Call or Viber <a href={`tel:${biz.phone}`} data-track="click_call">{biz.phoneDisplay}</a>.</p>
       <ul class="chips" aria-label="Areas">
         {biz.areas.map((a) => <li>{a}</li>)}
       </ul>

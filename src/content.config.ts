@@ -13,7 +13,8 @@ const services = defineCollection({
     title: z.string().max(60),             // <title> tag (GBP doc rule: under 60 characters)
     description: z.string().max(155),      // meta description (under 155)
     h1: z.string(),
-    hero: z.string(),                      // one-line promise under the H1
+    hero: z.string(),                      // opening lines under the H1: what it is, who does it, what it costs
+    short: z.string().optional(),          // one-line blurb for cards (falls back to hero)
     priceFrom: z.string(),                 // e.g. "From ₱2,890"
     gbp: z.string(),                       // GBP category or service it mirrors
     serviceType: z.string(),               // schema.org Service.serviceType
@@ -49,6 +50,8 @@ const areas = defineCollection({
     h1: z.string(),
     hero: z.string(),
     services: z.array(z.string()).default([]), // the 3-4 services most booked there (service urls)
+    city: z.string().default('Quezon City'),
+    transportFee: z.number().default(0),    // pesos added per visit; 0 = transport included
     jobs: z.array(job).default([]),
     faqs: z.array(faq).default([]),
     draft: z.boolean().default(true),

@@ -4,7 +4,7 @@ slug: "pasong-putik"
 title: "Cleaning Services in Pasong Putik, Quezon City | FreshStart"
 description: "House, condo and move-in cleaning in Pasong Putik, Quezon City. See a real before and after. Fixed prices, transport included, from ₱1,690."
 h1: "Cleaning services in Pasong Putik, Quezon City"
-hero: "Condo, townhouse and move-in cleaning in Pasong Putik by trained, NBI-cleared cleaners, with fixed prices and transport included."
+hero: "FreshStart Cleaning Co. cleans condos, townhouses and new homes in Pasong Putik. A 25 sqm studio costs ₱1,790 for one clean or ₱2,390 a month for two visits, with supplies and transport included."
 services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city"]
 faqs: [{"q": "How much does it cost to clean a studio condo in Pasong Putik?", "a": "A one-time clean of a 25 sqm studio with one bathroom is ₱1,790, and a deep clean is ₱3,490. A plan with two visits a month is ₱2,390 a month. Supplies and transport are included."}, {"q": "We just got the keys to a new townhouse. Can you clean it before we move in?", "a": "Yes. A move-in clean covers every room, cabinets inside and out, bathrooms, window tracks and floors, so you move into a clean home."}, {"q": "Do you clean up after renovation work?", "a": "Yes. Post-renovation cleaning removes construction dust, paint splatter and cement; we quote from photos or a site visit."}, {"q": "Is transport included in Pasong Putik?", "a": "Yes, as in all six of our service areas."}, {"q": "Can we book every two weeks?", "a": "Yes. Every-two-weeks plans start at ₱2,190 a month for a home up to 20 sqm."}]
 draft: false

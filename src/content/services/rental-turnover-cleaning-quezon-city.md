@@ -13,7 +13,7 @@ serviceType: "Rental turnover cleaning"
 offerPrice: 690
 book: "moveout"
 planBox: true
-faqs: [{"q": "How fast can you come?", "a": "Within 48 hours of move-out, often the next day."}, {"q": "Can you do several units in one day?", "a": "Yes, with two or three cleaners."}, {"q": "Can you check on a unit while a tenant is living there?", "a": "Yes. A rented-unit inspection is ₱790 a visit, with a dated photo report. See Property Care."}, {"q": "Will you deal with the tenant?", "a": "We coordinate the handover date with you; deposit disputes stay between you and the tenant, supported by our photos."}]
+faqs: [{"q": "How fast can you come?", "a": "Within 48 hours of move-out."}, {"q": "Can you do several units in one day?", "a": "Yes, with two or three cleaners."}, {"q": "Can you check on a unit while a tenant is living there?", "a": "Yes. A rented-unit inspection is ₱790 a visit, with a dated photo report. See Property Care."}, {"q": "Will you deal with the tenant?", "a": "We coordinate the handover date with you; deposit disputes stay between you and the tenant, supported by our photos."}]
 related: ["move-out-cleaning-quezon-city", "airbnb-cleaning-quezon-city", "property-care-quezon-city"]
 draft: false
 ---

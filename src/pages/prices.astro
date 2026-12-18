@@ -5,20 +5,28 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
 import biz from '../data/business.json';
-import { membership as m } from '../lib/pricing.js';
+import { membership as m, HOME_ADDONS, homePlanPrice, oneTimePrice } from '../lib/pricing.js';
+import { breadcrumbs } from '../lib/schema';
 const all = (await getCollection('services', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const homeServices = all.filter((s) => s.data.planBox);
 const otherServices = all.filter((s) => !s.data.planBox);
 const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 const priced = m.plans.filter((p: any) => !p.survey);
 const fromOf = (t: any) => Math.min(...t.prices.map((x: any) => x[0]));
+// Static price tables by home size, from the same calculator the booking form charges with.
+const sizes: [string, number, number][] = [['Small studio, up to 20 sqm', 20, 1], ['Studio, 25 sqm', 25, 1], ['1 bedroom, 40 sqm', 40, 1], ['2 bedrooms, 55 sqm', 55, 1], ['Townhouse, 80 sqm, 2 bathrooms', 80, 2], ['House, 120 sqm, 3 bathrooms', 120, 3], ['Large house, 180 sqm, 4 bathrooms', 180, 4]];
+const homePlan = m.plans.find((p: any) => p.id === 'home')!;
+const tidyFrom = fromOf(homePlan.tiers[0]);
+const planAt = (tier: string, sqm: number, baths: number) => homePlanPrice(homePlan.tiers.find((t: any) => t.name === tier), sqm, baths);
 const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${s.data.bookQuery}` : ''}`;
 ---
-<Base title={`Cleaning Prices in Quezon City (${biz.pricesUpdated.replace(/^(\w{3})\w*/, '$1')}) | FreshStart`} description="Cleaning prices in Fairview, Lagro and Novaliches, QC: weekly plans first, then house, deep, move-out, Airbnb and office cleaning and more.">
+<Base title={`Cleaning Prices in Quezon City (${biz.pricesUpdated.replace(/^(\w{3})\w*/, '$1')}) | FreshStart`} description="House cleaning ₱1,690, deep cleaning ₱3,290, move-out ₱2,790, plans ₱2,190 a month. Fixed prices by home size in North Quezon City, transport included." jsonLd={[breadcrumbs(Astro.site!, [['Prices', '/prices/']])]}>
   <section class="hero"><div class="wrap">
-    <h1>Cleaning prices in Quezon City</h1><AppStrip light />
-    <p>Fixed prices, updated {biz.pricesUpdated}. One-time cleaning is priced by indoor floor area (every floor counted) and number of bathrooms. {biz.transportNote}</p>
+    <h1>Cleaning prices in Quezon City</h1>
+    <p>At FreshStart Cleaning Co., a one-time house cleaning starts at {peso(oneTimePrice('standard', 20))}, a deep clean at {peso(oneTimePrice('deep', 20))}, a move-out clean at {peso(oneTimePrice('moveout', 20))} and a plan with two visits a month at {peso(tidyFrom)}. Fixed prices, updated {biz.pricesUpdated}.</p>
+    <p>One-time cleaning is priced by indoor floor area (every floor counted) and number of bathrooms. {biz.transportNote}</p>
     <BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." light />
+      <AppStrip light />
   </div></section>
   <div class="wrap">
     <PriceCalc heading="Compute your price" />
@@ -44,6 +52,16 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
     <p class="muted">Home plan prices follow your exact floor area and number of bathrooms. There is no joining or first-visit fee.</p>
     <p class="muted">Pay 6 months ahead to save 5%, or 12 months to save 10%. Industrial sites and Custom plans: <a href="/weekly-cleaning-plans/#industrial">see the plans page</a>.</p>
 
+    <h2>Full rate table: one-time cleans and plans</h2>
+    <p>One-time price per visit, and monthly price for plans. Cleaning supplies and transport included in our six North QC areas.</p>
+    <div class="table-box"><table>
+      <tr><th scope="col">Home size</th><th scope="col">House cleaning</th><th scope="col">Deep cleaning</th><th scope="col">Move-in / move-out</th><th scope="col">Tidy plan, 2 visits a month</th><th scope="col">Fresh plan, 4 visits a month</th></tr>
+      {sizes.map(([label, sqm, baths]) => (
+        <tr><th scope="row">{label}</th><td class="p">{peso(oneTimePrice('standard', sqm, baths))}</td><td class="p">{peso(oneTimePrice('deep', sqm, baths))}</td><td class="p">{peso(oneTimePrice('moveout', sqm, baths))}</td><td class="p">{peso(planAt('Tidy', sqm, baths))}/mo</td><td class="p">{peso(planAt('Fresh', sqm, baths))}/mo</td></tr>
+      ))}
+    </table></div>
+    <p class="muted">Add-ons: {HOME_ADDONS.map((a: any) => `${a.label} ${peso(a.price)}`).join(' · ')}.</p>
+
     <h2>One-time home cleaning prices</h2>
     <div class="table-box"><table>
       <tr><th>Service</th><th>Price</th><th></th></tr>
@@ -62,9 +80,10 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
 
     <h2>Surcharges and discounts</h2>
     <ul>
-      <li>Weekends (Saturday and Sunday) and special non-working days +30%, by appointment; regular holidays +100%; work after 10 PM +15%; same-day booking +₱300.</li>
+      <li>Weekends (Saturday and Sunday) and special non-working days +30%, by appointment; regular holidays +100%; same-day booking +₱300.</li>
       <li>North Caloocan and elsewhere in Quezon City +₱250 a visit for transport.</li>
       <li>Landlord Plan: 10% off every turnover for 3+ turnovers a year. Plans: pay 6 months ahead 5% off, 12 months ahead 10% off.</li>
+      <li>Holiday rates, same-day fees and landlord, host or neighbor discounts are confirmed by message before you pay.</li>
       <li>One discount per booking. Our cleaners never collect cash.</li>
     </ul>
     <p>Comparing quotes? Read <a href="/blog/house-cleaning-prices-quezon-city/">how much house cleaning costs in Quezon City</a>.</p>
