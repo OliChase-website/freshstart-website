@@ -137,7 +137,7 @@ function validate(body) {
   // A tracked link (?source=facebook) answers "How did you hear about us?" when the customer has not.
   if (!d.heardFrom && ['facebook', 'messenger', 'google'].includes(d.source)) d.heardFrom = SOURCE_LABEL[d.source];
   d.addons = body.addons && typeof body.addons === 'object' ? Object.fromEntries(Object.entries(body.addons).slice(0, 10).map(([k, v]) => [clean(k, 20), typeof v === 'boolean' ? v : Number(v) || 0])) : {};
-  d.cars = Array.isArray(body.cars) ? body.cars.slice(0, 6).map((c) => ({ type: clean(c?.type, 10), wax: !!c?.wax, engine: !!c?.engine })) : [];
+  d.cars = Array.isArray(body.cars) ? body.cars.slice(0, 6).map((c) => ({ type: clean(c?.type, 10) })) : [];
   d.barangay = clean(body.barangay, 60);
   if (![...AREAS, ...OUTSIDE_AREAS].includes(d.barangay)) e.push('Choose your area.');
   d.date = clean(body.date, 10);

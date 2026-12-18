@@ -1,7 +1,7 @@
 // FreshStart Crew service worker (scope /crew/).
 // Network first for everything; a cached copy is used only when offline so the app still opens.
 // Never touches /api/* (jobs and GPS must always be live) or other sites (map tiles).
-const VERSION = 'fs-crew-v2';
+const VERSION = 'fs-crew-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(['/crew/'])).then(() => self.skipWaiting()));

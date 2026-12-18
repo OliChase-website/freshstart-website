@@ -34,11 +34,10 @@ export const HOME_ADDONS = [
   { id: 'extraHour', label: 'Extra cleaner-hour', price: 450, perUnit: true, max: 8 },
 ];
 export const CAR = {
-  sedan: { label: 'Sedan', wash: 450, engine: 600, plan: 1490 },
-  suv: { label: 'SUV / MPV', wash: 550, engine: 700, plan: 1790 },
-  van: { label: 'Pickup / van', wash: 650, engine: 800, plan: 2090 },
+  sedan: { label: 'Sedan', wash: 390, plan: 1490 },
+  suv: { label: 'SUV / MPV', wash: 490, plan: 1790 },
+  van: { label: 'Pickup / van', wash: 590, plan: 2090 },
 };
-export const CAR_WAX = 250;
 export const CAR_CALLOUT = 300;
 export const AIRBNB = { studio: ['Studio', 990], '1br': ['1 bedroom', 1290], '2br': ['2 bedrooms', 1690], '3br': ['3 bedrooms or house', 2190] };
 export const VHC = { basic: ['Basic, 2 visits a month', 1990], weekly: ['Weekly, 4 visits a month', 3790], plus: ['Plus: weekly visits + 1 standard clean (up to 80 sqm) + yard sweep', 5990] };
@@ -59,7 +58,7 @@ export const SERVICES = {
   office_visit: { group: 'Business cleaning', label: 'Business cleaning: single visit', kind: 'sqm', rate: 25, clinicRate: 30, min: 990 },
   driveway: { group: 'Pressure washing', label: 'Driveway, garage, carport or patio washing', kind: 'pw', setup: 1190, rate: 50, min: 1990, stains: true, outdoor: true },
   wall: { group: 'Pressure washing', label: 'Wall, fence or gate washing', kind: 'pw', setup: 1190, rate: 80, min: 0, outdoor: true },
-  carwash: { group: 'Car care at home', label: 'Car wash and vacuum at home', kind: 'cars', outdoor: true },
+  carwash: { group: 'Car care at home', label: 'Car wash, vacuum and wipe-down at home', kind: 'cars', outdoor: true },
   carplan: { group: 'Car care at home', label: 'Monthly car plan (4 washes)', kind: 'carplan', monthly: true, outdoor: true },
   vhc: { group: 'Property Care', label: 'Vacant House Care (monthly)', kind: 'vhc', monthly: true },
   inspection: { group: 'Property Care', label: 'Rented-unit inspection', kind: 'fixed', price: 790 },
@@ -69,7 +68,8 @@ export const SERVICES = {
   // Sofa cleaning is off until the extraction equipment arrives. To bring it back: restore this line, set draft: false in
   // src/content/services/sofa-cleaning-quezon-city.md, add it to the menu in Base.astro and undo the 302s in public/_redirects.
   // sofa: { group: 'Sofa and upholstery', label: 'Sofa and upholstery cleaning', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
-  interior: { group: 'Car care at home', label: 'Car interior detailing', kind: 'quote', outdoor: true, note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
+  // Off until the crew has the equipment: interior detailing (seat shampooing), wax and engine wash.
+  // interior: { group: 'Car care at home', label: 'Car interior detailing', kind: 'quote', outdoor: true, note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   junk: { group: 'Junk removal', label: 'Junk removal and garbage collection', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
 };
@@ -325,10 +325,8 @@ function carList(cars) {
 }
 function carLines(c, add) {
   const t = CAR[c.type];
-  let sum = t.wash; add(`Car wash and vacuum: ${t.label}`, t.wash);
-  if (c.wax) { add(`Wax: ${t.label}`, CAR_WAX); sum += CAR_WAX; }
-  if (c.engine) { add(`Engine wash: ${t.label}`, t.engine); sum += t.engine; }
-  return sum;
+  add(`Car wash, vacuum and wipe-down: ${t.label}`, t.wash);
+  return t.wash;
 }
 
 export const PAY_LABEL = {

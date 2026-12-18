@@ -3,8 +3,8 @@
 // - App pages: network first, cached copy only when offline.
 // - Fingerprinted files (/_astro/*), icons and fonts: cached copy first.
 // Bump VERSION to drop old caches.
-const VERSION = 'fs-app-v8'; // v8: house logo icons, sofa cleaning off (Dec 2026)
-const SHELL = ['/app/', '/app/prices/', '/app/activity/', '/app/account/', '/app/manifest.webmanifest', '/icons/icon-192.png'];
+const VERSION = 'fs-app-v9'; // v8: house logo icons, sofa cleaning off (Dec 2026)
+const SHELL = ['/app/', '/app/prices/', '/app/activity/', '/app/account/', '/app/manifest.webmanifest', '/icons/icon-192.png?v=2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));

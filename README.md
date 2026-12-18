@@ -72,7 +72,7 @@ Each page automatically gets: canonical URL, Open Graph tags, LocalBusiness + Se
 | Office, clinic and shop cleaning | /office-cleaning-quezon-city/ |
 | Sofa cleaning | /sofa-cleaning-quezon-city/ |
 | Pressure washing | /pressure-washing-quezon-city/ |
-| Car wash at home (and interior detailing) | /car-wash-at-home-quezon-city/ |
+| Car wash at home (basic wash, vacuum, wipe-down) | /car-wash-at-home-quezon-city/ |
 | Property Care (vacant house care) | /property-care-quezon-city/ |
 | Grass cutting and vacant lot care | /grass-cutting-quezon-city/ |
 | Junk removal and garbage collection | /junk-removal-quezon-city/ |

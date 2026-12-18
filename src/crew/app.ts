@@ -255,7 +255,7 @@ function moveMe() {
 function renderSignIn(message = '') {
   destroyMap();
   root.innerHTML = `<div class="signin">
-    <div class="brand"><img src="/icons/icon-192.png" width="56" height="56" alt=""><div><h1>FreshStart Crew</h1><p>Your jobs for today</p></div></div>
+    <div class="brand"><img src="/icons/icon-192.png?v=2" width="56" height="56" alt=""><div><h1>FreshStart Crew</h1><p>Your jobs for today</p></div></div>
     <form id="login" novalidate>
       ${message ? `<p class="err" role="alert">${esc(message)}</p>` : ''}
       <label class="field"><span>Mobile number</span><input name="mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="0917 123 4567" maxlength="16" required></label>
