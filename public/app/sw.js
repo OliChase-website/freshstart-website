@@ -3,7 +3,7 @@
 // - App pages: network first, cached copy only when offline.
 // - Fingerprinted files (/_astro/*), icons and fonts: cached copy first.
 // Bump VERSION to drop old caches.
-const VERSION = 'fs-app-v7'; // v7: transport outside our areas is ₱250 a visit (Dec 2026)
+const VERSION = 'fs-app-v8'; // v8: house logo icons, sofa cleaning off (Dec 2026)
 const SHELL = ['/app/', '/app/prices/', '/app/activity/', '/app/account/', '/app/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

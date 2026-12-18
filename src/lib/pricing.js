@@ -66,7 +66,9 @@ export const SERVICES = {
   lotcut: { group: 'Property Care', label: 'Vacant lot grass cutting (one visit)', kind: 'lotcut', outdoor: true },
   lotclear: { group: 'Property Care', label: 'Overgrown lot: first clearing', kind: 'sqm', rate: 25, min: 2990, outdoor: true, note: 'Hauling the cut debris away is quoted per trip.' },
   lotplan: { group: 'Property Care', label: 'Lot Care Plan (monthly)', kind: 'lotplan', monthly: true, outdoor: true },
-  sofa: { group: 'Sofa and upholstery', label: 'Sofa and upholstery cleaning', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
+  // Sofa cleaning is off until the extraction equipment arrives. To bring it back: restore this line, set draft: false in
+  // src/content/services/sofa-cleaning-quezon-city.md, add it to the menu in Base.astro and undo the 302s in public/_redirects.
+  // sofa: { group: 'Sofa and upholstery', label: 'Sofa and upholstery cleaning', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   interior: { group: 'Car care at home', label: 'Car interior detailing', kind: 'quote', outdoor: true, note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   junk: { group: 'Junk removal', label: 'Junk removal and garbage collection', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
@@ -89,7 +91,7 @@ export function homePlanPrice(tier, sqm, baths = 1) {
 // membership.json with the Home prices filled in for each example size. Pages import this, not the file.
 export const membership = {
   ...raw,
-  plans: raw.plans.map((p) => p.id !== 'home' ? p : {
+  plans: raw.plans.filter((p) => !p.draft).map((p) => p.id !== 'home' ? p : {
     ...p, tiers: p.tiers.map((t) => ({ ...t, prices: p.bandSizes.map(([sqm, baths], i) => [homePlanPrice(t, sqm, baths), t.hours[i]]) })),
   }),
 };

@@ -14,7 +14,7 @@ offerPrice: 1290
 book: "sofa"
 faqs: [{"q": "How long until I can use the sofa?", "a": "Usually 4 to 6 hours with a fan or open windows."}, {"q": "Is there a minimum charge?", "a": "₱1,290 for an upholstery-only visit. There is no minimum when you add sofa cleaning to a house cleaning."}, {"q": "Do you clean mattresses and carpets?", "a": "Coming soon. Our mattress and carpet equipment arrives shortly; message us and we'll let you know."}]
 related: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city", "move-out-cleaning-quezon-city"]
-draft: false
+draft: true
 ---
 ## What's included in sofa cleaning
 
