@@ -16,7 +16,7 @@
 // Plain settings live in wrangler.jsonc "vars": FROM_EMAIL, ALERT_EMAIL, ALERT_MOBILE, SITE_URL.
 import { appApi, adminApp, adminVisitsCard, ensureVisit, inPH } from './app.js';
 import { photosApi, photoIds, photoUrl, photoGrid, photoLinks } from './photos.js';
-import { quote, SERVICES, AREAS, OUTSIDE_AREAS, isOutside, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
+import { quote, cityOf, SERVICES, AREAS, OUTSIDE_AREAS, isOutside, peso, PAY_LABEL, isWeekend, MEMBER_OFFER, worthText, thanksApplies } from '../src/lib/pricing.js';
 import { isClosed, CLOSED_MSG } from '../src/lib/closed.js';
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS bookings (
@@ -291,7 +291,7 @@ function jobSummary(b) {
 <p style="margin:0 0 4px"><b>Service:</b> ${esc(b.service_label)}</p>
 <p style="margin:0 0 4px"><b>${SERVICES[b.service]?.monthly ? 'First visit' : 'Date and time'}:</b> ${esc(fmtDate(b.job_date))}${b.job_time ? `, ${esc(fmtTime(b.job_time))}` : ''}</p>
 ${offerText(b) ? `<p style="margin:0 0 4px"><b>Member offer:</b> ${esc(offerText(b))}${esc(offerWorth(b))}</p>` : ''}
-<p style="margin:0 0 4px"><b>Address:</b> ${esc([d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}</p>
+<p style="margin:0 0 4px"><b>Address:</b> ${esc([d.street, d.subdivision, b.barangay, cityOf(b.barangay)].filter(Boolean).join(', '))}</p>
 <p style="margin:0 0 16px"><b>Contact:</b> ${esc(b.customer_name)}, ${esc(b.mobile)}</p>`;
 }
 // Invitation to add the optional access details and instructions on the booking page.
@@ -390,7 +390,7 @@ async function admin(req, env, ctx, url) {
     const ok = await postSheet(env, { rows: all.map(sheetRow) });
     return adminPage('Google Sheet', `<div class="card">${ok ? `Sent ${all.length} booking(s) to the Google Sheet.` : 'The Google Sheet is not connected yet, or it did not answer. Check SHEET_WEBHOOK_URL and SHEET_TOKEN.'}</div><p><a href="/admin">Back to bookings</a></p>`);
   }
-  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|cancel|note|thanks|resend))?$/);
+  const m = path.match(/^\/admin\/booking\/(FS-\d{4}-\d{4,})(\/(confirm|complete|reopen|cancel|note|thanks|resend))?$/);
   if (!m) return new Response('Not found', { status: 404 });
   const ref = m[1];
   let b = await getBooking(env, ref);
@@ -430,6 +430,12 @@ async function admin(req, env, ctx, url) {
       const thanks = thanksApplies(b.service) && !b.d.upsellSentAt;
       ctx.waitUntil(Promise.all([received ? emailCustomerConfirmed(env, b, received) : null, syncSheet(env, b, received ? 'Balance received, paid in full' : 'Job done', received),
         thanks ? emailCustomerThanks(env, b).then(() => markThanksSent(env, ref)) : null]));
+    } else if (m[3] === 'reopen') {
+      // A plan marked finished too early goes back to confirmed. Payments and visits stay as they are, and no email is sent.
+      if (b.status !== 'completed' || !SERVICES[b.service]?.monthly) return new Response('Only for finished plans.', { status: 400 });
+      const { doneAt, ...details } = b.d;
+      await D.prepare('UPDATE bookings SET status = ?, details = ?, updated_at = ?, admin_note = COALESCE(admin_note, \'\') || ? WHERE ref = ?').bind('confirmed', JSON.stringify(details), now(), ` Plan reopened ${manilaToday()}.`, ref).run();
+      ctx.waitUntil(getBooking(env, ref).then((nb) => syncSheet(env, nb, 'Plan reopened', 0)));
     } else if (m[3] === 'thanks') {
       if (b.status !== 'completed' || !thanksApplies(b.service)) return new Response('Only for completed one-time home bookings.', { status: 400 });
       await emailCustomerThanks(env, b);
@@ -450,6 +456,7 @@ async function admin(req, env, ctx, url) {
   if (['awaiting_payment', 'payment_submitted'].includes(b.status)) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/confirm"><b>Payment checked in GCash/bank app?</b> Amount received ₱<input name="amount" type="number" min="1" value="${b.due_now}" style="width:110px"><input name="reference" placeholder="Reference no." value="${esc(b.pay_reference || '')}" style="width:150px"><select name="method"><option ${b.pay_method === 'GCash' ? 'selected' : ''}>GCash</option><option ${b.pay_method === 'Bank transfer' ? 'selected' : ''}>Bank transfer</option></select><button>Mark as paid and confirm</button></form>`);
   if (b.status === 'confirmed' && balance) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/complete">Balance received ₱<input name="amount" type="number" min="1" value="${balance}" style="width:110px"><button>Mark balance paid</button></form>`);
   if (b.status === 'confirmed' && !balance) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/complete" onsubmit="return confirm('Mark ${esc(ref)} as finished?')"><b>Paid in full.</b> ${SERVICES[b.service]?.monthly ? 'Click only when the whole plan is finished.' : 'Click after the visit.'} <button>${SERVICES[b.service]?.monthly ? 'Mark plan finished' : 'Mark job done'}</button></form>`);
+  if (b.status === 'completed' && SERVICES[b.service]?.monthly) actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/reopen" onsubmit="return confirm('Reopen the plan for ${esc(ref)}?')"><b>Plan still running?</b> Payments and visits stay the same. No email is sent. <button>Reopen plan</button></form>`);
   if (['confirmed', 'completed'].includes(b.status) && b.paid_amount) {
     const ce = d.confirmEmail;
     actions.push(`<form class="inline" method="post" action="/admin/booking/${esc(ref)}/resend" onsubmit="return confirm('Email the confirmation to ${esc(b.email).replace(/'/g, '')}?')"><span>${ce ? (ce.ok ? `Confirmation emailed to ${esc(b.email)} on ${esc(manila(ce.at))}.` : `<b style="color:#B3261E">The confirmation email to ${esc(b.email)} was NOT sent.</b>`) : `Confirmation email: ${esc(b.email)}`}</span> <button class="btn2" style="color:#0E4F4A;border-color:#0E4F4A">${ce && !ce.ok ? 'Try again' : 'Send confirmation again'}</button></form>`);
@@ -460,7 +467,7 @@ async function admin(req, env, ctx, url) {
   return adminPage(ref, `<h1 style="margin:8px 0">${esc(ref)} <span class="pill s-${esc(b.status)}">${esc(statusLabel[b.status])}</span></h1>
 <div class="card">${actions.join('') || 'No actions.'}<p style="font-size:13px;color:#4A5F5C;margin:8px 0 0">Always check the payment in the GCash or bank app before marking it paid, never from a screenshot alone. Confirming emails the customer their confirmation and payment acknowledgment.</p></div>
 <div class="card"><dl>${field('Service', b.service_label)}${field('Member offer', offerText(b) && offerText(b) + offerWorth(b))}${field('Date and time', `${fmtDate(b.job_date)} ${fmtTime(b.job_time)}`)}${field('Total', peso(b.total))}${field('Due now', `${peso(b.due_now)} (${PAY_LABEL[b.pay_type] || 'quote request'})`)}${field('Paid', peso(b.paid_amount))}${field('Balance', peso(balance))}${field('Payment', [b.pay_method, b.pay_reference].filter(Boolean).join(' · '))}${field('Notes', b.admin_note)}</dl></div>
-<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, 'Quezon City'].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}${field('Source', sourceText(d))}${field('Details added by customer', d.extrasAt && manila(d.extrasAt))}</dl></div>
+<div class="card"><dl>${field('Contact person', b.customer_name)}${field('Mobile', b.mobile)}${field('Email', b.email)}${field('Company', d.company)}${field('Address', [d.street, d.subdivision, b.barangay, cityOf(b.barangay)].filter(Boolean).join(', '))}${field('Landmark', d.landmark)}${field('Property', [d.propertyType, d.sqm && `${d.sqm} sqm`, d.floors && `${d.floors} floor(s)`, d.bedrooms && `${d.bedrooms} bedroom(s)`, d.bathrooms && `${d.bathrooms} bathroom(s)`].filter(Boolean).join(', '))}${field('Condition', d.condition)}${field('Someone home', d.someoneHome)}${field('On-site contact', [d.onsiteName, d.onsiteMobile].filter(Boolean).join(', '))}${field('How to get in', [d.access, d.accessOther].filter(Boolean).join('. '))}${field('Building rules', d.buildingRules)}${field('Parking', d.parking)}${field('Water and power', d.utilities)}${field('Pets', d.pets)}${field('Focus on', d.focus)}${field('Do not touch', d.avoid)}${field('Instructions', d.instructions)}${field('Heard about us', d.heardFrom)}${field('Source', sourceText(d))}${field('Details added by customer', d.extrasAt && manila(d.extrasAt))}</dl></div>
 ${b.photos.length ? `<div class="card"><h3 style="margin-top:0">Customer photos</h3>${photoGrid(env, b)}</div>` : ''}
 ${await adminVisitsCard(env, b)}
 <div class="card"><h3 style="margin-top:0">Price</h3>${linesTable(b)}${(b.q.notes || []).map((n) => `<p>${esc(n)}</p>`).join('')}</div>
