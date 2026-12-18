@@ -106,7 +106,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
           <label data-show="carplan">Vehicle <select name="carType"><option value="">Choose</option>{Object.entries(CAR).map(([k, v]) => <option value={k}>{v.label} ({peso(v.plan)} a month)</option>)}</select></label>
           <label data-show="vhc">Plan <select name="plan"><option value="">Choose</option>{Object.entries(VHC).map(([k, v]) => <option value={k}>{v[0]} ({peso(v[1])} a month)</option>)}</select></label>
           <label data-show="lotplan" class="check"><input type="checkbox" name="rainyCut"> Second cut each month in the rainy season (June to October)</label>
-          <label data-show="describe">What do you need? (optional) <textarea name="instructions" rows="3" maxlength="1000" placeholder="e.g. 3-seater sofa and 2 chairs"></textarea></label>
+          <label data-show="describe">What do you need? (optional) <textarea name="instructions" rows="3" maxlength="1000" placeholder="e.g. 2 broken cabinets and 8 sacks of debris"></textarea></label>
 
           <div data-show="cars">
             <p class="q" data-cars-title>Cars</p>

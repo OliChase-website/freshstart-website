@@ -32,7 +32,7 @@ const ga4 = !noAnalytics && isSet(biz.ga4Id) ? biz.ga4Id : null;
 const gsc = isSet(biz.searchConsoleVerification) ? biz.searchConsoleVerification : null;
 const path = Astro.url.pathname;
 const messenger = messengerLink(ctaMessage);
-// The 15 live service pages (Services menu, Services sheet and footer).
+// The live service pages (Services menu, Services sheet and footer).
 const services: [string, string][] = [
   ['/house-cleaning-quezon-city/', 'House cleaning'],
   ['/weekly-cleaning-plans/', 'Weekly cleaning plans'],
@@ -43,7 +43,6 @@ const services: [string, string][] = [
   ['/airbnb-cleaning-quezon-city/', 'Airbnb cleaning'],
   ['/rental-turnover-cleaning-quezon-city/', 'Rental turnover cleaning'],
   ['/office-cleaning-quezon-city/', 'Office and business cleaning'],
-  ['/sofa-cleaning-quezon-city/', 'Sofa cleaning'],
   ['/pressure-washing-quezon-city/', 'Pressure washing'],
   ['/car-wash-at-home-quezon-city/', 'Car wash at home'],
   ['/property-care-quezon-city/', 'Property care'],

@@ -89,6 +89,7 @@
       "notIncluded": "Medical waste, instruments, sterile areas, sharps, grease traps and hood ducts, work above 3 meters. Tissue, hand soap and garbage bags are supplied by you or billed at cost."
     },
     {
+      "draft": true,
       "id": "industrial",
       "name": "Industrial",
       "for": "Warehouses, workshops, small factories and logistics hubs up to 3,000 sqm",
@@ -127,8 +128,8 @@
     }
   ],
   "custom": {
-    "rates": [["Home, standard cleaning", 490], ["Business, standard cleaning", 500], ["Deep or specialized cleaning (any property)", 560], ["Industrial heavy-duty, with machines (after a site survey)", 750]],
-    "minimums": [["Home", 2500], ["Business", 8000], ["Industrial", 15000]],
+    "rates": [["Home, standard cleaning", 490], ["Business, standard cleaning", 500], ["Deep or specialized cleaning (any property)", 560]],
+    "minimums": [["Home", 2500], ["Business", 8000]],
     "volume": ["40–79 cleaner-hours a month: 5% off", "80 cleaner-hours a month and up: 8% off"],
     "rules": ["At least 2 visits a month and 2 cleaner-hours a visit", "Any weekday slot, 7 AM–9 PM; Saturday or Sunday +30%; regular holidays +100%", "1–3 cleaners, 2–6 hours a visit, confirmed after a walk-through or photos", "Add-ons at member prices (10% off)", "Fresh-level perks: same crew, 24-hour re-clean, 1 rollover visit", "Pay-ahead and volume discounts combined are capped at 12%"],
     "examples": [
@@ -142,12 +143,12 @@
     ["Free re-clean if something is missed", "Within 48 hours", "Within 24 hours", "Same day if reported by 12 noon"],
     ["Extra one-time jobs (deep clean, move-out)", "Normal booking", "Booked within 48 hours", "Booked within 24 hours"],
     ["Member price on add-ons", "Regular price", "10% off", "2 add-ons a month included (Home), then 10% off"],
-    ["Deeper work", "Standard checklist", "Monthly detail task (Business, Industrial)", "Rotating deep task every visit + deep clean every 3 months"],
+    ["Deeper work", "Standard checklist", "Monthly detail task (Business)", "Rotating deep task every visit + deep clean every 3 months"],
     ["Photo report", "Before-and-after photos", "+ monthly checklist summary", "+ quarterly walk-through with the coordinator"],
     ["Missed-visit rollover", "None", "1 visit, used by end of next month", "2 visits, used by end of next month"],
     ["Pause a year (travel, holidays)", "2 weeks", "4 weeks", "6 weeks"],
     ["Weekend visit", "+30%", "+30%", "1 a month at no surcharge"],
-    ["Coordinator", "Viber, reply within business hours", "Viber, reply within 2 hours", "Named coordinator, reply within 1 hour (Business, Industrial)"],
+    ["Coordinator", "Viber, reply within business hours", "Viber, reply within 2 hours", "Named coordinator, reply within 1 hour (Business)"],
     ["Cleaning supplies", "Included", "Included", "Included"]
   ],
   "faqs": [
@@ -160,11 +161,11 @@
     { "q": "Can I skip or move a visit?", "a": "Yes, free with 24 hours' notice. Later than that, or if we can't get in on arrival, there is a ₱300 fee and the visit counts as used." },
     { "q": "What happens to a missed visit?", "a": "Fresh members can roll over 1 visit and Spotless members 2 visits, to be used by the end of the next month. Tidy visits don't roll over." },
     { "q": "Can I pause my membership?", "a": "Yes, for travel or holidays: up to 2 weeks a year on Tidy, 4 weeks on Fresh and 6 weeks on Spotless. Paused weeks are credited to your next bill." },
-    { "q": "How do I cancel, and do I get a refund?", "a": "Home Tidy and Fresh run month to month unless you choose a longer plan: tell us 7 days before your next billing date. Home Spotless starts with 3 months paid up front. Business and Custom have a 3-month minimum, Industrial 6 months; after that, Business and Industrial give 30 days' notice. Unused prepaid months are refunded: what you paid minus the months used at the full monthly price. Delivered visits aren't refunded; the free re-clean covers quality." },
+    { "q": "How do I cancel, and do I get a refund?", "a": "Home Tidy and Fresh run month to month unless you choose a longer plan: tell us 7 days before your next billing date. Home Spotless starts with 3 months paid up front. Business and Custom have a 3-month minimum; after that, Business gives 30 days' notice. Unused prepaid months are refunded: what you paid minus the months used at the full monthly price. Delivered visits aren't refunded; the free re-clean covers quality." },
     { "q": "Can I get a weekend visit?", "a": "Our regular hours are Monday to Friday, 7 AM to 9 PM. Weekend visits are by appointment at +30%. Home Spotless includes 1 weekend visit a month at no surcharge, and Business Spotless includes a Saturday visit swap." },
     { "q": "Can I upgrade or switch plans?", "a": "Upgrade any time, from your next visit; the difference for the rest of the month is billed pro rata. Downgrades and plan switches start on your next billing date." },
     { "q": "What does the price lock mean?", "a": "Members who pay 12 months ahead keep their monthly price for the whole 12 months. Other monthly members get 60 days' notice of any price change." },
-    { "q": "What isn't included?", "a": "Heavy build-up (we do a one-time deep clean first), post-renovation dust and work above 2 meters in homes; medical waste, sterile areas, grease traps and hood ducts in businesses; hazardous waste, chemical spills, confined spaces and inside production machinery on industrial sites." },
+    { "q": "What isn't included?", "a": "Heavy build-up (we do a one-time deep clean first), post-renovation dust and work above 2 meters in homes; medical waste, sterile areas, grease traps and hood ducts in businesses; hazardous waste, chemical spills, confined spaces and machine floor scrubbing anywhere." },
     { "q": "Which areas do you cover?", "a": "Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches, Quezon City, with transport included. For North Caloocan and elsewhere in Quezon City, add ₱250 a visit." }
   ]
 }

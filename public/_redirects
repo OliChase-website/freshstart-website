@@ -47,14 +47,14 @@
 /commercial-cleaning/clinic-cleaning /office-cleaning-quezon-city/ 301
 /commercial-cleaning/clinic-cleaning/ /office-cleaning-quezon-city/ 301
 
-/upholstery-cleaning /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/ /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/sofa-cleaning /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/sofa-cleaning/ /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/mattress-cleaning /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/mattress-cleaning/ /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/carpet-cleaning /sofa-cleaning-quezon-city/ 301
-/upholstery-cleaning/carpet-cleaning/ /sofa-cleaning-quezon-city/ 301
+/upholstery-cleaning /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/ /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/sofa-cleaning /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/sofa-cleaning/ /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/mattress-cleaning /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/mattress-cleaning/ /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/carpet-cleaning /house-cleaning-quezon-city/ 302
+/upholstery-cleaning/carpet-cleaning/ /house-cleaning-quezon-city/ 302
 
 /pressure-washing /pressure-washing-quezon-city/ 301
 /pressure-washing/ /pressure-washing-quezon-city/ 301
@@ -76,3 +76,7 @@
 /garbage-collection/junk-removal/ /junk-removal-quezon-city/ 301
 /garbage-collection/subdivision-village-collection /junk-removal-quezon-city/ 301
 /garbage-collection/subdivision-village-collection/ /junk-removal-quezon-city/ 301
+
+# Sofa cleaning is paused until the equipment arrives (temporary redirect, so the page can come back)
+/sofa-cleaning-quezon-city /house-cleaning-quezon-city/ 302
+/sofa-cleaning-quezon-city/ /house-cleaning-quezon-city/ 302
