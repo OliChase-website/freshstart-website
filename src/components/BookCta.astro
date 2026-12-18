@@ -18,7 +18,7 @@ const m = messengerLink(message);
 </p>
 {ask && (m || contact.viber) && (
   <p class:list={['ask', { 'ask-light': light }]}>
-    Questions? Message us on {m && <a href={m} data-track="click_messenger">Messenger</a>}{m && contact.viber && ' or '}{contact.viber && <a href={contact.viber} data-track="click_viber">Viber</a>}.
+    Questions? Message us on {m && <a href={m} data-track="click_messenger">Messenger</a>}{m && contact.viber && ' or '}{contact.viber && <a href={contact.viber} data-track="click_viber">Viber</a>}{contact.phone && <>, or call <a href={`tel:${contact.phone}`} data-track="click_call">{contact.phoneDisplay ?? contact.phone}</a></>}.
   </p>
 )}
 

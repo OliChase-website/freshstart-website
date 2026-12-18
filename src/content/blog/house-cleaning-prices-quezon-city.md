@@ -3,6 +3,7 @@ title: "How Much Does House Cleaning Cost in Quezon City?"
 description: "House cleaning, deep cleaning and move-out prices in Quezon City by home size, what changes the price, and how to compare quotes fairly."
 h1: "How much does house cleaning cost in Quezon City?"
 date: 2026-12-17
+updated: 2026-12-18
 draft: false
 services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city"]
 ---
@@ -39,7 +40,7 @@ Our first clean of a studio condo in [Pasong Putik](/areas/pasong-putik/) in Dec
 - **Size of the home.** Price follows floor area and the number of bathrooms, because that sets how many cleaners come and for how long.
 - **Type of clean.** A regular clean keeps a home tidy; a deep clean goes inside cabinets, scrubs grout and tiles, cleans window tracks and moves furniture, so it takes about twice as long.
 - **How often.** Weekly and every-two-weeks plans cost less per visit than one-time cleans, because the home never gets far behind.
-- **Day and time.** Weekends and special non-working days usually cost more (FreshStart adds 30%), regular holidays more again (100%), and late-night work extra (15% after 10 PM).
+- **Day and time.** Weekends and special non-working days usually cost more (FreshStart adds 30%), and regular holidays more again (100%).
 - **Add-ons.** Inside the fridge, inside the oven, inside windows and laundry folding are usually priced separately.
 
 ## How to compare cleaning quotes fairly
@@ -60,5 +61,11 @@ Two quotes with the same headline price can be very different jobs. Ask each com
 - Declutter surfaces before the crew arrives, so their time goes to cleaning, not tidying.
 - Book on a weekday rather than a weekend or holiday.
 - If you own several rentals, ask about landlord rates: FreshStart gives 10% off every turnover for three or more a year.
+
+## Magkano ang magpalinis ng bahay?
+
+Sa FreshStart, ₱1,690 ang simula ng isang beses na linis para sa bahay o condo na hanggang 20 sqm, at ₱2,190 para sa 40 sqm. Kung deep cleaning, ₱3,290 ang simula. Kasama na ang cleaning supplies, pati transport sa Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik at Novaliches.
+
+Not sure which clean you need? Read [general cleaning vs deep cleaning](/blog/general-cleaning-vs-deep-cleaning/). Moving out? Use the [move-out cleaning checklist](/blog/move-out-cleaning-checklist-condo/).
 
 See every current rate on the [FreshStart prices page](/prices/) and [book online](/book/), or read more about [house cleaning](/house-cleaning-quezon-city/), [deep cleaning](/deep-cleaning-quezon-city/) and our [weekly cleaning plans](/weekly-cleaning-plans/).

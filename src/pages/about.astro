@@ -5,12 +5,13 @@ import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
 import BookCta from '../components/BookCta.astro';
 import biz from '../data/business.json';
+import { breadcrumbs } from '../lib/schema';
 import { findImage } from '../lib/images';
 const hasTeam = findImage('about-team') !== null;
 const hasTraining = findImage('about-cleaner') !== null;
 ---
-<Base title="About FreshStart Cleaning Co. | Trained, Local Crews in QC" description="Who FreshStart is, how we work in North Quezon City, and the promises behind every job: fixed prices, photo reports and a free 48-hour re-clean." ogSlot="about-team">
-  <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><AppStrip light /><p>{biz.tagline} We are a northern Quezon City team cleaning homes, rentals and small businesses in {biz.areas.join(', ')}.</p></div></section>
+<Base title="About FreshStart Cleaning Co. | Trained, Local Crews in QC" description="Who FreshStart is, how we work in North Quezon City, and the promises behind every job: fixed prices, photo reports and a free 48-hour re-clean." ogSlot="about-cleaner" jsonLd={[breadcrumbs(Astro.site!, [['About', '/about/']])]}>
+  <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><p>FreshStart Cleaning Co. (freshstartcleaningqc.com) is a house cleaning company in North Quezon City, Philippines. We clean homes, rentals and small businesses in {biz.areas.join(', ')}, and travel to North Caloocan and the rest of Quezon City for ₱250 more a visit.</p><AppStrip light /></div></section>
   <div class="wrap">
     {hasTeam && <SiteImage slot="about-team" class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />}
     <section class={`section${hasTraining ? ' split' : ''}`}>
@@ -22,7 +23,7 @@ const hasTraining = findImage('about-cleaner') !== null;
     </section>
     <div class="content">
     <h2>A young, local company</h2>
-    <p>FreshStart opened in October 2026 and is based in northern Quezon City. We keep the team small, so you deal with people who know your booking. On weekly and every-two-weeks plans you get the same crew when available.</p>
+    <p>FreshStart opened on October 26, 2026 and is based in northern Quezon City. We are not connected with similarly named cleaning companies in other places. We keep the team small, so you deal with people who know your booking. On weekly and every-two-weeks plans you get the same crew when available.</p>
     <h2>Our promises</h2>
     <ul class="checks">
       <li>Fixed prices with transport included in our service areas.</li>
@@ -33,6 +34,8 @@ const hasTraining = findImage('about-cleaner') !== null;
     </ul>
     </div>
     <AreasServed />
+    <h2>Contact us</h2>
+    <p>Call or Viber <a href={`tel:${biz.phone}`} data-track="click_call">{biz.phoneDisplay}</a>, email <a href={`mailto:${biz.email}`} data-track="click_email">{biz.email}</a>, or message us on <a href={biz.messengerUrl} data-track="click_messenger">Messenger</a>. Open {biz.hours}.</p>
     <p>See our <a href="/weekly-cleaning-plans/">weekly cleaning plans</a>, <a href="/house-cleaning-quezon-city/">house cleaning</a>, <a href="/office-cleaning-quezon-city/">office cleaning</a> and <a href="/prices/">prices</a>.</p>
     <BookCta href="/book/" message="Hi FreshStart! I have a question." />
   </div>

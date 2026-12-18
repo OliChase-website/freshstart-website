@@ -3,14 +3,27 @@ import AppStrip from '../../components/AppStrip.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BookCta from '../../components/BookCta.astro';
+import { breadcrumbs, businessId } from '../../lib/schema';
+import { shareImage } from '../../lib/images';
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
-const jsonLd = [{ '@context': 'https://schema.org', '@type': 'Article', headline: post.data.h1, datePublished: post.data.date.toISOString(), dateModified: (post.data.updated ?? post.data.date).toISOString(), author: { '@type': 'Organization', name: 'FreshStart Cleaning Co.', url: new URL('/', Astro.site).href }, publisher: { '@type': 'Organization', name: 'FreshStart Cleaning Co.', url: new URL('/', Astro.site).href }, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href }];
+const site = Astro.site!;
+const share = await shareImage(site, 'real-before-after');
+const org = { '@type': 'Organization', '@id': businessId(site), name: 'FreshStart Cleaning Co.', url: new URL('/', site).href, logo: new URL('/icons/icon-512.png', site).href };
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: post.data.h1, description: post.data.description, image: share.url, datePublished: post.data.date.toISOString(), dateModified: (post.data.updated ?? post.data.date).toISOString(), author: org, publisher: org, mainEntityOfPage: new URL(Astro.url.pathname, site).href },
+  breadcrumbs(site, [['Guides', '/blog/'], [post.data.h1, `/blog/${post.id}/`]]),
+];
 ---
-<Base title={post.data.title} description={post.data.description} jsonLd={jsonLd}>
-  <div class="wrap"><article class="content"><h1>{post.data.h1}</h1><AppStrip /><p style="color:#4F6461">Updated {(post.data.updated ?? post.data.date).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })}</p><Content /></article><BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." /></div>
+<Base title={post.data.title} description={post.data.description} jsonLd={jsonLd} ogSlot="real-before-after" article>
+  <div class="wrap"><article class="content"><nav class="guide-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/blog/">Guides</a></nav><h1>{post.data.h1}</h1><p style="color:#4F6461">Updated {(post.data.updated ?? post.data.date).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' })} by FreshStart Cleaning Co.</p><Content /></article><BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." /><AppStrip /></div>
 </Base>
+
+<style>
+  .guide-crumbs { margin: 24px 0 12px; font-size: 15px; color: var(--ink-muted); }
+  .guide-crumbs a { color: var(--lagoon); }
+</style>

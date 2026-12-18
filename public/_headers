@@ -2,6 +2,9 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /*.svg
   Cache-Control: public, max-age=2592000
 
@@ -31,6 +34,10 @@
 
 /crew/*
   X-Robots-Tag: noindex
+
+/booking/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
 
 /icons/*
   Cache-Control: public, max-age=2592000

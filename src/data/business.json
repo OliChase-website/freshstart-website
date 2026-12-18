@@ -16,12 +16,13 @@
   "bookingFormUrl": "[Google Form link]",
   "ga4Id": "G-L7K0TGGLBX",
   "searchConsoleVerification": "",
+  "foundingDate": "2026-10-26",
   "hours": "Monday to Friday, 7:00 AM to 9:00 PM; weekends by appointment (+30%)",
   "openingHours": [
     "Mo-Fr 07:00-21:00"
   ],
   "closedDates": ["2026-12-24", "2026-12-25", "2026-12-30", "2026-12-31", "2027-01-01"],
-  "priceRange": "₱300–₱67,090",
+  "priceRange": "₱450–₱67,090",
   "paymentAccepted": "GCash, bank transfer",
   "city": "Quezon City",
   "areas": [

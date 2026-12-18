@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import biz from '../data/business.json';
-import { contact, isSet, sameAs, messengerLink } from '../lib/contact';
+import { contact, isSet, messengerLink } from '../lib/contact';
+import { business, businessId } from '../lib/schema';
 import { shareImage } from '../lib/images';
 
 interface Props {
@@ -11,42 +12,23 @@ interface Props {
   noindex?: boolean;
   ogSlot?: string;       // image slot to use for link previews (falls back to the site default)
   ctaMessage?: string;   // pre-filled Messenger text for the Chat sheet
+  article?: boolean;     // guides: og:type article
+  noAnalytics?: boolean; // private pages: the address holds a customer's booking key, so it must never reach Google Analytics
   flow?: boolean;        // focused flow (the booking form): no bottom tab bar, no install prompt
 }
-const { title, description, jsonLd = [], noindex = false, ogSlot, ctaMessage, flow = false } = Astro.props;
+const { title, description, jsonLd = [], noindex = false, ogSlot, ctaMessage, flow = false, article = false, noAnalytics = false } = Astro.props;
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site).href;
 const og = await shareImage(site, ogSlot);
 const isHome = Astro.url.pathname === '/';
 
-// Full LocalBusiness on the home page; other pages reference it by @id from their Service markup.
-const localBusiness = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  '@id': new URL('/#business', site).href,
-  name: biz.name,
-  slogan: biz.tagline,
-  description: biz.description,
-  url: new URL('/', site).href,
-  image: og.url,
-  ...(contact.phone ? { telephone: contact.phone } : {}),
-  email: biz.email,
-  priceRange: biz.priceRange,
-  currenciesAccepted: 'PHP',
-  paymentAccepted: biz.paymentAccepted,
-  openingHours: biz.openingHours,
-  ...(biz.closedDates.length ? { specialOpeningHoursSpecification: biz.closedDates.map((d) => ({ '@type': 'OpeningHoursSpecification', validFrom: d, validThrough: d, opens: '00:00', closes: '00:00' })) } : {}),
-  address: { '@type': 'PostalAddress', addressLocality: biz.city, addressRegion: 'Metro Manila', addressCountry: 'PH' },
-  areaServed: [
-    ...biz.areas.map((a) => ({ '@type': 'Place', name: `${a}, ${biz.city}` })),
-    { '@type': 'Place', name: 'North Caloocan, Caloocan' },
-    { '@type': 'City', name: biz.city },
-  ],
-  ...(contact.gbp ? { hasMap: contact.gbp } : {}),
-  ...(sameAs.length ? { sameAs } : {}),
-};
-const schemas = isHome ? [localBusiness, ...jsonLd] : jsonLd;
-const ga4 = isSet(biz.ga4Id) ? biz.ga4Id : null;
+// The full business record goes on every indexable page, so each one can be understood on its own.
+const schemas = [
+  ...(noindex ? [] : [await business(site)]),
+  ...(isHome ? [{ '@context': 'https://schema.org', '@type': 'WebSite', '@id': new URL('/#website', site).href, name: biz.name, url: new URL('/', site).href, inLanguage: 'en-PH', publisher: { '@id': businessId(site) } }] : []),
+  ...jsonLd,
+];
+const ga4 = !noAnalytics && isSet(biz.ga4Id) ? biz.ga4Id : null;
 const gsc = isSet(biz.searchConsoleVerification) ? biz.searchConsoleVerification : null;
 const path = Astro.url.pathname;
 const messenger = messengerLink(ctaMessage);
@@ -81,7 +63,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex" />}
   {gsc && <meta name="google-site-verification" content={gsc} />}
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={article ? 'article' : 'website'} />
   <meta property="og:locale" content="en_PH" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
@@ -96,9 +78,8 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" />
+  <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
   {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   {ga4 && (
     <>

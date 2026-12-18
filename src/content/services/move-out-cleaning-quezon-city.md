@@ -6,14 +6,15 @@ menuLabel: "Move-in / move-out cleaning"
 title: "Move-Out Cleaning in Quezon City | FreshStart"
 description: "Move-in and move-out cleaning for empty homes in Fairview, Lagro and Novaliches, QC. Done within 48 hours, dated photos. Priced per sqm, from ₱2,790."
 h1: "Move-in and move-out cleaning in Quezon City"
-hero: "An empty home cleaned inside every cabinet and closet, with dated photos for your deposit or listing."
+hero: "Move-out cleaning with FreshStart Cleaning Co. costs ₱2,790 for an empty home up to 20 sqm, ₱3,590 for a 40 sqm condo and ₱7,390 for a 120 sqm house with 3 bathrooms. We clean inside every cabinet and send dated photos."
+short: "An empty home cleaned inside every cabinet and closet, with dated photos."
 priceFrom: "From ₱2,790"
 gbp: "Move-in / move-out cleaning (House cleaning service)"
 serviceType: "Move-out cleaning"
 offerPrice: 2790
 book: "moveout"
 planBox: true
-faqs: [{"q": "How soon can you come after move-out?", "a": "Within 48 hours, often the next day."}, {"q": "Can I use your photos for my deposit or listing?", "a": "Yes. They are dated and yours to keep."}, {"q": "Do you remove junk?", "a": "We bag small rubbish for free. Furniture and large items are quoted separately; see junk removal."}, {"q": "I'm a landlord with several units. Is there a discount?", "a": "Yes, the Landlord Plan: 10% off every turnover when you book 3 or more a year."}]
+faqs: [{"q": "How soon can you come after move-out?", "a": "Within 48 hours. Tell us your turnover date early so we can hold a slot."}, {"q": "Can I use your photos for my deposit or listing?", "a": "Yes. They are dated and yours to keep."}, {"q": "Do you remove junk?", "a": "We bag small rubbish for free. Furniture and large items are quoted separately; see junk removal."}, {"q": "I'm a landlord with several units. Is there a discount?", "a": "Yes, the Landlord Plan: 10% off every turnover when you book 3 or more a year."}]
 related: ["rental-turnover-cleaning-quezon-city", "deep-cleaning-quezon-city", "junk-removal-quezon-city"]
 draft: false
 ---
@@ -26,7 +27,7 @@ draft: false
 - Light fixtures, switch plates, doors and frames; balcony scrub; parking slot sweep.
 - **Dated photo report** of every room, plus a list of damage or repairs we noticed.
 
-## Move-out cleaning prices in Quezon City
+## How much is move-out cleaning in Quezon City?
 
 For an empty home, priced by indoor floor area (every floor counted) and number of bathrooms. Enter your size when you [book online](/book/?service=moveout) to see the exact price.
 
@@ -45,4 +46,4 @@ Boarding house or dorm room? [Book a room turnover](/book/?service=room) at ₱6
 
 ### Before we arrive
 
-Remove all belongings, keep water and electricity on, and arrange the gate pass or admin permit. We can send crew IDs and NBI clearances in advance.
+Remove all belongings, keep water and electricity on, and arrange the gate pass or admin permit. We can send the crew's names and NBI clearances in advance. Use our [move-out cleaning checklist](/blog/move-out-cleaning-checklist-condo/) to get the unit ready.

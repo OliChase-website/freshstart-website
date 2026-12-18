@@ -5,8 +5,9 @@ order: 1
 menuLabel: "House cleaning"
 title: "House Cleaning Service in Quezon City | FreshStart"
 description: "House, condo and apartment cleaning in Fairview, Lagro and Novaliches, QC. Trained, NBI-cleared crew, priced per sqm, transport included. From ₱1,690."
-h1: "House cleaning service in Quezon City"
-hero: "A trained crew cleans your house, condo or apartment to a written checklist and sends you photos."
+h1: "House and general cleaning service in Quezon City"
+hero: "One-time house cleaning with FreshStart Cleaning Co. costs ₱1,690 for a home up to 20 sqm, ₱2,190 for a 40 sqm condo and ₱4,890 for a 120 sqm house with 3 bathrooms. Supplies are included, and so is transport in our six North QC areas."
+short: "A trained crew cleans your home to a written checklist and sends you photos."
 priceFrom: "From ₱1,690"
 gbp: "House cleaning service (primary category)"
 serviceType: "House cleaning service"
@@ -14,7 +15,7 @@ offerPrice: 1690
 book: "standard"
 planBox: true
 gallery: ["real-before-after"]
-faqs: [{"q": "Do I need to provide cleaning supplies?", "a": "No. We bring the cleaning supplies and tools for your job. We only need water and electricity."}, {"q": "Do I need to be home?", "a": "For the first visit, yes, so we can agree on priorities. After that you can leave a key with your guard or admin, or let us in with a smart lock."}, {"q": "What if something gets damaged?", "a": "Tell us right away. We report breakage with photos and repair or reimburse it."}, {"q": "Can I cancel or move a booking?", "a": "Yes, free up to 24 hours before. Later cancellations cost ₱300."}, {"q": "How do I pay?", "a": "GCash or bank transfer to FreshStart Cleaning Co. when you book online. Our cleaners never collect cash."}]
+faqs: [{"q": "How long does a house cleaning take?", "a": "Our first clean of a studio condo took two people 2 hours and 15 minutes. Bigger homes, more bathrooms and heavy build-up take longer."}, {"q": "Do I need to provide cleaning supplies?", "a": "No. We bring the cleaning supplies and tools for your job. We only need water and electricity."}, {"q": "Do I need to be home?", "a": "For the first visit, yes, so we can agree on priorities. After that you can leave a key with your guard or admin, or let us in with a smart lock."}, {"q": "What if something gets damaged?", "a": "Tell us right away. We report breakage with photos and repair or reimburse it."}, {"q": "Can I cancel or move a booking?", "a": "Yes, free up to 24 hours before. Later cancellations cost ₱300."}, {"q": "How do I pay?", "a": "GCash or bank transfer to FreshStart Cleaning Co. when you book online. Our cleaners never collect cash."}]
 related: ["deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "office-cleaning-quezon-city"]
 draft: false
 ---
@@ -26,9 +27,11 @@ draft: false
 - **Floors:** vacuumed and mopped in every room. Bins emptied.
 - **Proof:** before-and-after photo report.
 
+**Not included:** inside the fridge, oven and windows (available as add-ons), heavy build-up, which needs a [deep clean](/deep-cleaning-quezon-city/), and work above 2 meters. Not sure which you need? Compare [general cleaning and deep cleaning](/blog/general-cleaning-vs-deep-cleaning/).
+
 We clean houses, townhouses, condos and apartments in Fairview, North Fairview, Greater Lagro, Kaligayahan, Pasong Putik and Novaliches.
 
-## House cleaning prices in Quezon City
+## How much is house cleaning in Quezon City?
 
 Priced by indoor floor area and bathrooms, every floor counted (a 2-story townhouse with 40 sqm per floor is 80 sqm). Supplies and transport included.
 
@@ -46,7 +49,7 @@ Other sizes: enter your floor area and bathrooms when you [book online](/book/?s
 
 **Add a car wash** to any visit: sedan ₱450, SUV ₱550, pickup or van ₱650 ([car wash at home](/car-wash-at-home-quezon-city/)).
 
-## Why North QC households book FreshStart
+## What you get with FreshStart
 
 - **Clear per-sqm prices,** transport included.
 - **The same trained crew when available,** on weekly and every-two-weeks plans.

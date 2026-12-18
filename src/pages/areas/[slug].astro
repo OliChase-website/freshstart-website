@@ -6,6 +6,7 @@ import BookCta from '../../components/BookCta.astro';
 import SiteImage from '../../components/SiteImage.astro';
 import AreasServed from '../../components/AreasServed.astro';
 import biz from '../../data/business.json';
+import { breadcrumbs, provider } from '../../lib/schema';
 import { findImage } from '../../lib/images';
 
 export async function getStaticPaths() {
@@ -23,6 +24,7 @@ const hasHero = findImage(slot) !== null;
 const pageUrl = new URL(`/areas/${d.slug}/`, site).href;
 const top = d.services.map((u) => services.find((s) => s.data.url === u)).filter((s) => s !== undefined);
 const serviceUrl = (u: string) => services.find((s) => s.data.url === u);
+const included = d.transportFee === 0;
 const msg = `Hi FreshStart! I have a question about cleaning in ${d.name}.`;
 
 const jsonLd: object[] = [
@@ -33,17 +35,10 @@ const jsonLd: object[] = [
     name: d.h1,
     description: d.description,
     url: pageUrl,
-    provider: { '@type': 'LocalBusiness', '@id': new URL('/#business', site).href, name: biz.name, url: new URL('/', site).href },
-    areaServed: { '@type': 'Place', name: `${d.name}, ${biz.city}` },
+    provider: provider(site),
+    areaServed: { '@type': 'Place', name: `${d.name}, ${d.city}` },
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).href },
-      { '@type': 'ListItem', position: 2, name: `Cleaning services in ${d.name}`, item: pageUrl },
-    ],
-  },
+  breadcrumbs(site, [[`Cleaning services in ${d.name}`, `/areas/${d.slug}/`]]),
 ];
 if (d.faqs.length) {
   jsonLd.push({
@@ -58,10 +53,11 @@ if (d.faqs.length) {
     <div class={`wrap${hasHero ? ' hero-grid' : ''}`}>
       <div>
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <span>{d.name}</span></nav>
-        <h1>{d.h1}</h1><AppStrip light />
+        <h1>{d.h1}</h1>
         <p>{d.hero}</p>
         <BookCta href="/book/" message={msg} light />
-        <div class="trust"><span>Transport included in {d.name}</span><span>Photo report</span><span>48-hour re-clean</span></div>
+      <AppStrip light />
+        <div class="trust"><span>{included ? `Transport included in ${d.name}` : `+₱${d.transportFee} transport a visit`}</span><span>Photo report</span><span>48-hour re-clean</span></div>
       </div>
       {hasHero && <SiteImage slot={slot} priority class="hero-img" />}
     </div>
@@ -72,10 +68,10 @@ if (d.faqs.length) {
     {top.length > 0 && (
       <section>
         <h2>Cleaning services in {d.name}</h2>
-        <p><a href="/weekly-cleaning-plans/">Weekly cleaning plans</a> are available in {d.name} too, with transport included.</p>
+        <p><a href="/weekly-cleaning-plans/">Weekly cleaning plans</a> are available in {d.name} too, {included ? 'with transport included' : `plus ₱${d.transportFee} transport a visit`}.</p>
         <div class="cards">
           {top.map((s) => (
-            <a class="card" href={`/${s!.data.url}/`}><h3>{s!.data.menuLabel ?? s!.data.h1}</h3><p style="margin:0 0 6px">{s!.data.hero}</p><span class="price">{s!.data.priceFrom}</span></a>
+            <a class="card" href={`/${s!.data.url}/`}><h3>{s!.data.menuLabel ?? s!.data.h1}</h3><p style="margin:0 0 6px">{s!.data.short ?? s!.data.hero}</p><span class="price">{s!.data.priceFrom}</span></a>
           ))}
         </div>
       </section>

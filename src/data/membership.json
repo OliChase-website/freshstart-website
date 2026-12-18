@@ -32,7 +32,7 @@
           "name": "Fresh",
           "popular": true,
           "visits": "4 visits a month (every week)",
-          "summary": "The standard checklist every week, with the same crew.",
+          "summary": "The standard checklist every week.",
           "term": "Month to month, 7 days' notice",
           "rate": { "visits": 4, "base": 480, "sqm": 23, "over60": 13, "bath": 200, "deep": 0 },
           "hours": ["1 × 2 h", "1 × 2 h", "1 × 2 h", "1 × 2.5 h", "2 × 2 h", "2 × 2.5 h", "2 × 3.5 h"],

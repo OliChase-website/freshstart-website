@@ -42,7 +42,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
               <label class="opt">
                 <input type="radio" name="tier" value={t} checked={t === 'Fresh'}>
                 <span class="opt-body">
-                  <span class="opt-title">{t}{t === 'Fresh' && <em class="badge">Popular</em>}</span>
+                  <span class="opt-title">{t}{t === 'Fresh' && <em class="badge">Recommended</em>}</span>
                   <span class="opt-sub" data-visits={t}>{home.tiers.find((x) => x.name === t)!.visits}</span>
                 </span>
                 <span class="opt-price" data-tier-price={t}></span>
@@ -260,6 +260,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 .bk-next:disabled{opacity:.6}
 .bk-bar .err{max-width:640px;margin:6px auto 0;color:#B3261E;font-weight:600;font-size:14px}
 @media (max-width:767px){.is-flow .site-footer{display:none}}
+.is-flow .getapp{display:none}
 [hidden]{display:none!important}
 </style>
 
@@ -282,8 +283,8 @@ dateEl.max = new Date(Date.now() + 8 * 3600e3 + 120 * 864e5).toISOString().slice
 
 // Deep links: ?service=<id>&tier=Tidy|Fresh|Spotless&sqm=<floor area>&source=facebook
 const qp = new URLSearchParams(location.search);
-const source = (qp.get('source') || sessionStorage.getItem('fs-source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
-if (source) sessionStorage.setItem('fs-source', source);
+const source = (qp.get('source') || sessionStorage.getItem('fs_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+if (source) sessionStorage.setItem('fs_source', source);
 const svcParam = qp.get('service') || '';
 const monthlyLink = !!SERVICES[svcParam]?.monthly;
 // One-time jobs and monthly plans are never listed together.
@@ -506,7 +507,7 @@ f.addEventListener('submit', async (e) => {
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out.error || 'Something went wrong. Please try again or message us.');
     try { (window as any).gtag?.('event', 'booking_submitted', { service: body.service, plan_term: body.term || '', source: body.source || '' }); } catch {}
-    sessionStorage.removeItem('fs-source');
+    sessionStorage.removeItem('fs_source');
     const failed = await photos.upload(out.ref, out.token, (n, total) => { btn.textContent = total > 1 ? `Photo ${n} of ${total}…` : 'Sending photo…'; }).catch(() => 1);
     location.href = `${out.link}&new=1${failed ? '&photos=retry' : ''}`;
   } catch (ex: any) {
