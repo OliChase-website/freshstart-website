@@ -309,9 +309,7 @@ if (qp.get('band') !== null && qp.get('band') !== '') { setRadio('bandBusiness',
 function addCar(type = 'sedan') {
   const row = document.createElement('div');
   row.className = 'car-row';
-  row.innerHTML = `<select data-car-type aria-label="Vehicle type">${Object.entries(CAR).map(([k, v]) => `<option value="${k}"${k === type ? ' selected' : ''}>${v.label}</option>`).join('')}</select>
-  <label class="check"><input type="checkbox" data-car-wax> Wax (+₱250)</label>
-  <label class="check"><input type="checkbox" data-car-engine> Engine wash</label>
+  row.innerHTML = `<select data-car-type aria-label="Vehicle type">${Object.entries(CAR).map(([k, v]) => `<option value="${k}"${k === type ? ' selected' : ''}>${v.label}, ₱${v.wash}</option>`).join('')}</select>
   <button type="button" class="btn-small" style="margin:0" data-remove-car>Remove</button>`;
   carList.append(row);
   update();
@@ -342,7 +340,7 @@ function data() {
   }
   d.addons = {};
   if (s?.addons) for (const el of $$<HTMLInputElement>('[data-addon]')) d.addons[el.dataset.addon!] = el.type === 'checkbox' ? el.checked : Number(el.value) || 0;
-  d.cars = (s?.kind === 'cars' || s?.car) ? [...carList.querySelectorAll('.car-row')].map((r) => ({ type: (r.querySelector('[data-car-type]') as HTMLSelectElement).value, wax: (r.querySelector('[data-car-wax]') as HTMLInputElement).checked, engine: (r.querySelector('[data-car-engine]') as HTMLInputElement).checked })) : [];
+  d.cars = (s?.kind === 'cars' || s?.car) ? [...carList.querySelectorAll('.car-row')].map((r) => ({ type: (r.querySelector('[data-car-type]') as HTMLSelectElement).value })) : [];
   if (source) d.source = source;
   return d;
 }
@@ -400,7 +398,7 @@ function update() {
   show('extra-note', k !== 'quote');
   $('[data-cars-title]').textContent = k === 'cars' ? 'Cars to wash' : 'Add a car wash (optional)';
   $('[data-cars-hint]').textContent = k === 'cars' ? 'One car on its own has a ₱300 call-out fee. Two or more: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
-  if (k === 'cars' && !carList.children.length) addCar();
+  if (k === 'cars' && !carList.children.length) { addCar(); return; } // addCar() runs update() again with the car in it
   show('carplan', k === 'carplan');
   show('vhc', k === 'vhc');
   show('lotplan', k === 'lotplan');

@@ -47,7 +47,7 @@ Other sizes: enter your floor area and bathrooms when you [book online](/book/?s
 
 **Add-ons:** inside fridge ₱390 · inside oven ₱490 · inside windows ₱290 per room · laundry folding ₱290 per load · extra cleaner-hour ₱450.
 
-**Add a car wash** to any visit: sedan ₱450, SUV ₱550, pickup or van ₱650 ([car wash at home](/car-wash-at-home-quezon-city/)).
+**Add a car wash, vacuum and wipe-down** to any visit: sedan ₱390, SUV ₱490, pickup or van ₱590 ([car wash at home](/car-wash-at-home-quezon-city/)).
 
 ## What you get with FreshStart
 
