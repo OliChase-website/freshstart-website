@@ -2,7 +2,7 @@
 name: "North Fairview"
 slug: "north-fairview"
 title: "House Cleaning in North Fairview, QC | FreshStart"
-description: "Weekly, one-time and deep cleaning for North Fairview homes. An 80 sqm townhouse costs ₱5,190 a month for two visits. Transport included, open every day."
+description: "Weekly, one-time and deep cleaning for North Fairview homes. An 80 sqm townhouse costs ₱5,190 a month for two visits. Transport included, open Tue to Sun."
 h1: "House cleaning services in North Fairview, Quezon City"
 hero: "FreshStart Cleaning Co. keeps North Fairview homes clean, once or on a regular plan. An 80 sqm townhouse with two bathrooms costs ₱3,490 for one clean, or ₱5,190 a month for a visit every two weeks."
 services: ["house-cleaning-quezon-city", "deep-cleaning-quezon-city", "move-out-cleaning-quezon-city", "pressure-washing-quezon-city"]

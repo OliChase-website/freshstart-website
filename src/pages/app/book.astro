@@ -1,6 +1,6 @@
 ---
 // App booking, built for anyone to finish: pick a service (one tap), pick the home size (price shows
-// right away), pick a weekday and morning/afternoon, fill in name/mobile/address, review and book.
+// right away), pick a day and morning/afternoon, fill in name/mobile/address, review and book.
 // No step is ever skipped. The map pin is optional (step 4). Prices come from quote() in
 // src/lib/pricing.js, the same calculator the website form and the booking API use.
 import AppShell from '../../layouts/AppShell.astro';
@@ -116,7 +116,6 @@ const MORE: [string, string, string, boolean][] = [
       <section data-step="when" hidden>
         <h1 data-when-h>When should we come?</h1>
         <div class="days" data-days></div>
-        <button type="button" class="link" data-weekend>Need a Saturday or Sunday? Same price</button>
         <h2>What time?</h2>
         <div data-k="ampm">
           <label class="opt"><input type="radio" name="time" value="08:00" /><span><b>Morning</b><small>We start at 8 AM</small><em></em></span></label>
@@ -269,7 +268,7 @@ const MORE: [string, string, string, boolean][] = [
 <script>
 import 'leaflet/dist/leaflet.css';
 import { mountPicker } from '../../lib/photos';
-import { quote, SERVICES, NORTH_CALOOCAN, isOutside, AREAS, isWeekend, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
+import { quote, SERVICES, NORTH_CALOOCAN, isOutside, AREAS, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
 import { isClosed } from '../../lib/closed.js';
 import { session, place, saved, trackUrl, payUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
 
@@ -334,21 +333,19 @@ const monthlyOf = (over: Record<string, any> = {}) => { const d = data(over); co
 // ---- static "from" prices on step 1 ----
 for (const e of $$('[data-from]')) e.textContent = peso((SERVICES as any)[e.dataset.from!].min);
 
-// ---- dates: weekdays by default; weekends only when asked ----
-let showWeekend = false;
+// ---- dates: the next 14 open days, same price every day ----
 function drawDays() {
   const keep = radio('day');
   const out: string[] = [];
   for (let i = 1; out.length < 14 && i < 40; i++) {
-    const d = iso(i); const wk = isWeekend(d);
-    if ((wk && !showWeekend) || isClosed(d)) continue;
+    const d = iso(i);
+    if (isClosed(d)) continue;
     const dt = new Date(d + 'T00:00:00Z');
-    out.push(`<label class="day"><input type="radio" name="day" value="${d}"${d === keep ? ' checked' : ''}><span>${i === 1 ? 'Tmrw' : dt.toLocaleDateString('en-PH', { weekday: 'short', timeZone: 'UTC' })}<b>${dt.getUTCDate()}</b>${dt.toLocaleDateString('en-PH', { month: 'short', timeZone: 'UTC' })}<i>${wk ? '+30%' : ''}</i></span></label>`);
+    out.push(`<label class="day"><input type="radio" name="day" value="${d}"${d === keep ? ' checked' : ''}><span>${i === 1 ? 'Tmrw' : dt.toLocaleDateString('en-PH', { weekday: 'short', timeZone: 'UTC' })}<b>${dt.getUTCDate()}</b>${dt.toLocaleDateString('en-PH', { month: 'short', timeZone: 'UTC' })}</span></label>`);
   }
   $('[data-days]').innerHTML = out.join('');
 }
 drawDays();
-$('[data-weekend]').addEventListener('click', (e) => { showWeekend = true; (e.currentTarget as HTMLElement).hidden = true; drawDays(); render(); });
 $('[data-exact-time]').addEventListener('click', () => { $('[data-k="times"]').hidden = false; $('[data-exact-time]').hidden = true; });
 function chosenDate() { return radio('day'); }
 
@@ -423,7 +420,6 @@ function render() {
     $('[data-review]').innerHTML = rows.filter(([, b]) => b).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
     $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>${q.months > 1 ? `Total for ${q.months} months` : s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
     const notes = [...q.notes];
-    if (d.date && isWeekend(d.date) && !s.monthly) notes.push('Weekend dates are by appointment; we confirm the time.');
     $('[data-notes]').innerHTML = notes.map((n: string) => `<li>${esc(n)}</li>`).join('');
   }
   const next = $<HTMLButtonElement>('[data-next]');

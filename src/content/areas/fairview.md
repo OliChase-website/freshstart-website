@@ -2,7 +2,7 @@
 name: "Fairview"
 slug: "fairview"
 title: "House Cleaning in Fairview, Quezon City | FreshStart"
-description: "House, townhouse and move-out cleaning in Fairview, Quezon City. A 75 sqm townhouse costs ₱3,390, transport included. Open every day, same weekend price."
+description: "House, townhouse and move-out cleaning in Fairview, Quezon City. A 75 sqm townhouse costs ₱3,390, transport included. Open Tue to Sun, same weekend price."
 h1: "House cleaning services in Fairview, Quezon City"
 hero: "FreshStart Cleaning Co. cleans houses, townhouses, apartments and small clinics in Fairview. A one-time clean of a 75 sqm townhouse with two bathrooms costs ₱3,390, with cleaning supplies and transport included."
 services: ["house-cleaning-quezon-city", "move-out-cleaning-quezon-city", "rental-turnover-cleaning-quezon-city", "office-cleaning-quezon-city"]
