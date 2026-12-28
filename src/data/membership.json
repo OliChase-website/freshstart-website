@@ -131,10 +131,10 @@
     "rates": [["Home, standard cleaning", 490], ["Business, standard cleaning", 500], ["Deep or specialized cleaning (any property)", 560]],
     "minimums": [["Home", 2500], ["Business", 8000]],
     "volume": ["40–79 cleaner-hours a month: 5% off", "80 cleaner-hours a month and up: 8% off"],
-    "rules": ["At least 2 visits a month and 2 cleaner-hours a visit", "Any weekday slot, 7 AM–9 PM; Saturday or Sunday +30%; regular holidays +100%", "1–3 cleaners, 2–6 hours a visit, confirmed after a walk-through or photos", "Add-ons at member prices (10% off)", "Fresh-level perks: same crew, 24-hour re-clean, 1 rollover visit", "Pay-ahead and volume discounts combined are capped at 12%"],
+    "rules": ["At least 2 visits a month and 2 cleaner-hours a visit", "Any slot, 7 AM–9 PM, at the same rate every day of the week; regular holidays +100%", "1–3 cleaners, 2–6 hours a visit, confirmed after a walk-through or photos", "Add-ons at member prices (10% off)", "Fresh-level perks: same crew, 24-hour re-clean, 1 rollover visit", "Pay-ahead and volume discounts combined are capped at 12%"],
     "examples": [
       { "who": "Family, 3-bedroom house in Lagro", "chose": "Thursday 5–8 PM, 2 cleaners × 3 h every week, plus a 3-hour deep task by 2 cleaners once a month", "calc": "24 h × ₱490 + 6 h × ₱560", "price": 15190 },
-      { "who": "Restaurant, 120 sqm on Regalado Avenue", "chose": "1 cleaner × 2 h after closing, Monday to Saturday, plus kitchen degreasing by 2 cleaners × 3 h a month", "calc": "43.3 h × ₱500 + 8.7 Saturday h × ₱650 + 6 h × ₱560, less 5% volume discount", "price": 29190 }
+      { "who": "Restaurant, 120 sqm on Regalado Avenue", "chose": "1 cleaner × 2 h after closing, Monday to Saturday, plus kitchen degreasing by 2 cleaners × 3 h a month", "calc": "52 h × ₱500 + 6 h × ₱560, less 5% volume discount", "price": 27990 }
     ]
   },
   "perks": [
@@ -162,7 +162,7 @@
     { "q": "What happens to a missed visit?", "a": "Fresh members can roll over 1 visit and Spotless members 2 visits, to be used by the end of the next month. Tidy visits don't roll over." },
     { "q": "Can I pause my membership?", "a": "Yes, for travel or holidays: up to 2 weeks a year on Tidy, 4 weeks on Fresh and 6 weeks on Spotless. Paused weeks are credited to your next bill." },
     { "q": "How do I cancel, and do I get a refund?", "a": "Home Tidy and Fresh run month to month unless you choose a longer plan: tell us 7 days before your next billing date. Home Spotless starts with 3 months paid up front. Business and Custom have a 3-month minimum; after that, Business gives 30 days' notice. Unused prepaid months are refunded: what you paid minus the months used at the full monthly price. Delivered visits aren't refunded; the free re-clean covers quality." },
-    { "q": "Can I get a weekend visit?", "a": "Our regular hours are Monday to Friday, 7 AM to 9 PM. Weekend visits are by appointment, at the same price as weekdays. Business Spotless includes a Saturday visit swap." },
+    { "q": "Can I get a weekend visit?", "a": "Yes. We clean every day of the week, 7 AM to 9 PM, and weekends cost the same as weekdays. Business Spotless includes a Saturday visit swap." },
     { "q": "Can I upgrade or switch plans?", "a": "Upgrade any time, from your next visit; the difference for the rest of the month is billed pro rata. Downgrades and plan switches start on your next billing date." },
     { "q": "What does the price lock mean?", "a": "Members who pay 12 months ahead keep their monthly price for the whole 12 months. Other monthly members get 60 days' notice of any price change." },
     { "q": "What isn't included?", "a": "Heavy build-up (we do a one-time deep clean first), post-renovation dust and work above 2 meters in homes; medical waste, sterile areas, grease traps and hood ducts in businesses; hazardous waste, chemical spills, confined spaces and machine floor scrubbing anywhere." },

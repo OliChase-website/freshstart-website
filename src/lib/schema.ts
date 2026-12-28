@@ -14,7 +14,7 @@ export const businessId = (site: URL) => new URL('/#business', site).href;
 /** Short reference to the business, for pages that already carry the full record. */
 export const provider = (site: URL) => ({ '@type': 'LocalBusiness', '@id': businessId(site), name: biz.name, url: new URL('/', site).href, telephone: biz.phone });
 
-const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /** The full business record. The street address is left out on purpose: customers are served at home. */
 export async function business(site: URL) {
