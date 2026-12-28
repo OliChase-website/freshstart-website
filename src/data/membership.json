@@ -62,7 +62,7 @@
         {
           "name": "Tidy",
           "visits": "2 visits a week",
-          "summary": "Before opening (7–9 AM) or after closing (6–9 PM), Monday to Friday.",
+          "summary": "Before opening (7–9 AM) or after closing (6–9 PM), Tuesday to Sunday.",
           "term": "3 months minimum, then 30 days' notice",
           "prices": [[8990, "1 × 2 h"], [12990, "1 × 3 h"], [26190, "2 × 3 h"]],
           "perks": ["Bins, restrooms, pantry, desks, touchpoints, floors and entrance glass every visit", "Fixed days, same cleaner when available", "Free re-clean within 48 hours", "Photo log after every visit", "One monthly billing statement by email"]
@@ -79,10 +79,10 @@
         {
           "name": "Spotless",
           "visits": "5 visits a week",
-          "summary": "A clean space every working day, with quarterly deep cleans and a named coordinator.",
+          "summary": "A clean space five days a week, with quarterly deep cleans and a named coordinator.",
           "term": "3 months minimum, then 30 days' notice",
           "prices": [[23690, "1 × 2 h"], [33590, "1 × 3 h"], [67090, "2 × 3 h"]],
-          "perks": ["Everything in Fresh, every weekday", "Quarterly deep clean (floor scrub, high-level dusting)", "Saturday visit swap", "Named coordinator, reply within 1 hour", "Same-day re-clean if reported by 12 noon", "2 rollover visits"]
+          "perks": ["Everything in Fresh, five days a week", "Quarterly deep clean (floor scrub, high-level dusting)", "Saturday visit swap", "Named coordinator, reply within 1 hour", "Same-day re-clean if reported by 12 noon", "2 rollover visits"]
         }
       ],
       "addOn": "Small shop or clinic up to 60 sqm? Ask about Business Lite: 1 visit a week, 1 cleaner × 2 h, ₱4,290 a month (3 months minimum). Clinics: sanitation add-on ₱2,000 a month (a monthly deep disinfection of every room).",
@@ -131,14 +131,14 @@
     "rates": [["Home, standard cleaning", 490], ["Business, standard cleaning", 500], ["Deep or specialized cleaning (any property)", 560]],
     "minimums": [["Home", 2500], ["Business", 8000]],
     "volume": ["40–79 cleaner-hours a month: 5% off", "80 cleaner-hours a month and up: 8% off"],
-    "rules": ["At least 2 visits a month and 2 cleaner-hours a visit", "Any slot, 7 AM–9 PM, at the same rate every day of the week; regular holidays +100%", "1–3 cleaners, 2–6 hours a visit, confirmed after a walk-through or photos", "Add-ons at member prices (10% off)", "Fresh-level perks: same crew, 24-hour re-clean, 1 rollover visit", "Pay-ahead and volume discounts combined are capped at 12%"],
+    "rules": ["At least 2 visits a month and 2 cleaner-hours a visit", "Any slot, 7 AM–9 PM, Tuesday to Sunday, at the same rate; regular holidays +100%", "1–3 cleaners, 2–6 hours a visit, confirmed after a walk-through or photos", "Add-ons at member prices (10% off)", "Fresh-level perks: same crew, 24-hour re-clean, 1 rollover visit", "Pay-ahead and volume discounts combined are capped at 12%"],
     "examples": [
       { "who": "Family, 3-bedroom house in Lagro", "chose": "Thursday 5–8 PM, 2 cleaners × 3 h every week, plus a 3-hour deep task by 2 cleaners once a month", "calc": "24 h × ₱490 + 6 h × ₱560", "price": 15190 },
-      { "who": "Restaurant, 120 sqm on Regalado Avenue", "chose": "1 cleaner × 2 h after closing, Monday to Saturday, plus kitchen degreasing by 2 cleaners × 3 h a month", "calc": "52 h × ₱500 + 6 h × ₱560, less 5% volume discount", "price": 27990 }
+      { "who": "Restaurant, 120 sqm on Regalado Avenue", "chose": "1 cleaner × 2 h after closing, Tuesday to Sunday, plus kitchen degreasing by 2 cleaners × 3 h a month", "calc": "52 h × ₱500 + 6 h × ₱560, less 5% volume discount", "price": 27990 }
     ]
   },
   "perks": [
-    ["Fixed weekday and time slot", "Day fixed, 3-hour window", "Day and start time fixed", "Day and start time fixed, first pick of slots"],
+    ["Fixed day and time slot", "Day fixed, 3-hour window", "Day and start time fixed", "Day and start time fixed, first pick of slots"],
     ["Same crew each visit", "When available", "Yes", "Yes, with a named back-up"],
     ["Free re-clean if something is missed", "Within 48 hours", "Within 24 hours", "Same day if reported by 12 noon"],
     ["Extra one-time jobs (deep clean, move-out)", "Normal booking", "Booked within 48 hours", "Booked within 24 hours"],
@@ -162,7 +162,7 @@
     { "q": "What happens to a missed visit?", "a": "Fresh members can roll over 1 visit and Spotless members 2 visits, to be used by the end of the next month. Tidy visits don't roll over." },
     { "q": "Can I pause my membership?", "a": "Yes, for travel or holidays: up to 2 weeks a year on Tidy, 4 weeks on Fresh and 6 weeks on Spotless. Paused weeks are credited to your next bill." },
     { "q": "How do I cancel, and do I get a refund?", "a": "Home Tidy and Fresh run month to month unless you choose a longer plan: tell us 7 days before your next billing date. Home Spotless starts with 3 months paid up front. Business and Custom have a 3-month minimum; after that, Business gives 30 days' notice. Unused prepaid months are refunded: what you paid minus the months used at the full monthly price. Delivered visits aren't refunded; the free re-clean covers quality." },
-    { "q": "Can I get a weekend visit?", "a": "Yes. We clean every day of the week, 7 AM to 9 PM, and weekends cost the same as weekdays. Business Spotless includes a Saturday visit swap." },
+    { "q": "Can I get a weekend visit?", "a": "Yes. We clean Tuesday to Sunday, 7 AM to 9 PM, and weekends cost the same as weekdays. Business Spotless includes a Saturday visit swap." },
     { "q": "Can I upgrade or switch plans?", "a": "Upgrade any time, from your next visit; the difference for the rest of the month is billed pro rata. Downgrades and plan switches start on your next billing date." },
     { "q": "What does the price lock mean?", "a": "Members who pay 12 months ahead keep their monthly price for the whole 12 months. Other monthly members get 60 days' notice of any price change." },
     { "q": "What isn't included?", "a": "Heavy build-up (we do a one-time deep clean first), post-renovation dust and work above 2 meters in homes; medical waste, sterile areas, grease traps and hood ducts in businesses; hazardous waste, chemical spills, confined spaces and machine floor scrubbing anywhere." },

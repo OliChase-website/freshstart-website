@@ -132,7 +132,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
         <div class="chips-pick" role="radiogroup" aria-label="Start time">
           {times.map(([v, l]) => <label><input type="radio" name="time" value={v}><span>{l}</span></label>)}
         </div>
-        <p class="hint" data-when-hint>Every day, 7 AM to 9 PM. Weekends cost the same. For same-day jobs, call or message us.</p>
+        <p class="hint" data-when-hint>Tuesday to Sunday, 7 AM to 9 PM. Weekends cost the same. For same-day jobs, call or message us.</p>
       </section>
 
       <!-- STEP 3 -->
@@ -266,8 +266,8 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 
 <script>
 import { mountPicker } from '../lib/photos';
-import { quote, SERVICES, peso, PAY_LABEL, isOutside, CAR, isWeekend, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm, homePlanPrice } from '../lib/pricing.js';
-import { isClosed, CLOSED_MSG } from '../lib/closed.js';
+import { quote, SERVICES, peso, PAY_LABEL, isOutside, CAR, membershipPlan, PAY_AHEAD, MEMBER_OFFER, worthText, deepCleanWorth, planTerm, homePlanPrice } from '../lib/pricing.js';
+import { isClosed, closedMsg } from '../lib/closed.js';
 const f = document.getElementById('bk') as HTMLFormElement;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => f.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...f.querySelectorAll(s)] as T[];
@@ -415,8 +415,7 @@ function update() {
   notes.innerHTML = '';
   const note = (t: string) => { const li = document.createElement('li'); li.textContent = t; notes.append(li); };
   q.notes.forEach(note);
-  if (d.date && isClosed(d.date)) note(CLOSED_MSG);
-  if (d.date && isWeekend(d.date) && s && !s.monthly) note('Weekend dates are by appointment; we confirm the slot.');
+  if (d.date && isClosed(d.date)) note(closedMsg(d.date));
   if (!d.barangay && q.total) note('Transport included in our six areas; North Caloocan and elsewhere in QC +₱250 a visit.');
   $('[data-sum-empty]').hidden = !!q.lines.length || q.quoteOnly;
   $('[data-sum-empty]').textContent = q.errors[0] && s ? q.errors[0] : 'Choose a service to see your price.';
@@ -449,7 +448,7 @@ function checkStep(n: number): string {
     if (!d.date) return 'Choose a date.';
     if (d.date < dateEl.min) return 'Choose a date from tomorrow. For same-day jobs, call or message us.';
     if (d.date > dateEl.max) return 'Choose a date within the next 4 months.';
-    if (isClosed(d.date)) return CLOSED_MSG;
+    if (isClosed(d.date)) return closedMsg(d.date);
     if (!d.time) return 'Choose a start time.';
   }
   if (n === 2 && d.date && !d.time) return 'Choose a start time, or clear the date.';
