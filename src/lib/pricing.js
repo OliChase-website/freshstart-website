@@ -13,8 +13,18 @@ export const isOutside = (area) => OUTSIDE_AREAS.includes(area);
 // City for a stored area, e.g. 'Deparo (North Caloocan)' is in Caloocan.
 export const cityOf = (area) => (String(area || '').includes(NORTH_CALOOCAN) ? 'Caloocan' : 'Quezon City');
 export const TRANSPORT_OUTSIDE = 250;
-export const DEPOSIT_FROM = 3000;
-export const WEEKEND_SURCHARGE = 0.3;
+// One-time jobs: 30% deposit, rounded to the nearest ₱100 (at least ₱200). The balance is paid after the customer checks the work.
+export const DEPOSIT_RATE = 0.3;
+export const depositFor = (total) => Math.min(total, Math.max(200, Math.round((total * DEPOSIT_RATE) / 100) * 100));
+// Weekends cost the same as weekdays (since 28 Dec 2026).
+
+// First-clean offer: a deep clean at a special price for the first 10 new customers (approved 28 Dec 2026).
+// Set active to false once 10 have booked. Each extra bathroom is added at the normal rate.
+export const FIRST_CLEAN = {
+  active: true,
+  label: 'First-clean offer (first 10 new customers)',
+  tiers: [{ maxSqm: 30, name: 'Studio', price: 2690 }, { maxSqm: 45, name: '1 bedroom', price: 3190 }],
+};
 
 // Round down to the nearest ₱x90 (Price Book quoting rule).
 export function r90(x) {
@@ -24,7 +34,7 @@ export function r90(x) {
 }
 // Round to the nearest ₱x90 (per-sqm home prices, Dec 2026).
 export const near90 = (x) => Math.floor((x + 60) / 100) * 100 - 10;
-export const peso = (n) => '₱' + Math.round(n).toLocaleString('en-PH');
+export const peso = (n) => (n < 0 ? '−' : '') + '₱' + Math.abs(Math.round(n)).toLocaleString('en-PH');
 
 export const HOME_ADDONS = [
   { id: 'fridge', label: 'Inside fridge', price: 390 },
@@ -82,6 +92,15 @@ const extraBaths = (baths) => Math.max(0, Math.min(20, Math.floor(Number(baths))
 const rawOneTime = (s, sqm, baths) => s.base + s.rate * homeSqm(sqm) + s.bath * extraBaths(baths);
 export const oneTimePrice = (id, sqm, baths = 1) => near90(rawOneTime(SERVICES[id], sqm, baths));
 for (const id of ['standard', 'deep', 'moveout']) SERVICES[id].min = oneTimePrice(id, MIN_SQM);
+// The first-clean offer price for a home, or null when the offer does not cover that size.
+export function firstCleanPrice(sqm, baths = 1) {
+  const t = FIRST_CLEAN.active && Number(sqm) > 0 && FIRST_CLEAN.tiers.find((x) => Number(sqm) <= x.maxSqm);
+  return t ? t.price + SERVICES.deep.bath * extraBaths(baths) : null;
+}
+export function firstCleanDiscount(sqm, baths = 1) {
+  const p = firstCleanPrice(sqm, baths);
+  return p == null ? 0 : Math.max(0, oneTimePrice('deep', sqm, baths) - p);
+}
 // Monthly price of a Home plan tier (its rate is in membership.json).
 export function homePlanPrice(tier, sqm, baths = 1) {
   const r = tier.rate, n = homeSqm(sqm);
@@ -172,7 +191,12 @@ export function quote(b = {}) {
   switch (s.kind) {
     case 'sqm': {
       if (!sqm) { out.errors.push('Enter the floor area in sqm.'); break; }
-      if (s.base) { base = oneTimePrice(b.service, sqm, b.bathrooms); add(`${s.label}: ${sqm} sqm, ${bathText(b.bathrooms)}`, base); break; }
+      if (s.base) {
+        base = oneTimePrice(b.service, sqm, b.bathrooms); add(`${s.label}: ${sqm} sqm, ${bathText(b.bathrooms)}`, base);
+        const off = b.service === 'deep' ? firstCleanDiscount(sqm, b.bathrooms) : 0;
+        if (off) { add(FIRST_CLEAN.label, -off); base -= off; }
+        break;
+      }
       const rate = b.isClinic && s.clinicRate ? s.clinicRate : s.rate;
       const raw = rate * sqm;
       base = raw <= s.min ? s.min : r90(raw);
@@ -294,11 +318,6 @@ export function quote(b = {}) {
 
   if (out.errors.length || out.quoteOnly) return out;
 
-  // Weekend surcharge (one-time visits only; memberships and plans are weekday schedules).
-  if (!s.monthly && isWeekend(b.date)) {
-    const w = r90(base * (1 + WEEKEND_SURCHARGE)) - base;
-    add('Weekend surcharge (+30%)', w); base += w;
-  }
   // Transport outside the six launch areas.
   if (isOutside(b.barangay)) {
     if (s.kind === 'membership' && s.plan === 'home') {
@@ -314,8 +333,10 @@ export function quote(b = {}) {
 
   out.total = Math.round(base);
   if (s.monthly) { out.payType = 'monthly'; out.dueNow = out.total; }
-  else if (out.total >= DEPOSIT_FROM) { out.payType = 'deposit'; out.dueNow = Math.ceil(out.total / 2); }
-  else { out.payType = 'full'; out.dueNow = out.total; }
+  else {
+    out.dueNow = depositFor(out.total);
+    out.payType = out.dueNow < out.total ? 'deposit' : 'full';
+  }
   return out;
 }
 
@@ -331,6 +352,6 @@ function carLines(c, add) {
 
 export const PAY_LABEL = {
   full: 'Pay in full now',
-  deposit: '50% down payment now, balance on the day',
+  deposit: '30% deposit now, balance after you check the work',
   monthly: 'Pay the plan now',
 };

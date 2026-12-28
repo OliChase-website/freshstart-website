@@ -35,6 +35,6 @@ draft: false
 | 2 bedrooms | 2 cleaners, 1.5 h | ₱1,690 |
 | 3 bedrooms or house | 2 cleaners, 2.5 h | ₱2,190 |
 
-**Extras:** linen exchange ₱320 per bed set · same-day +₱300 · back-to-back +₱200 · restocking at cost + 15% · weekend turnovers +30%.
+**Extras:** linen exchange ₱320 per bed set · same-day +₱300 · back-to-back +₱200 · restocking at cost + 15% · weekends at the same price.
 
 **Host Plus** (8+ turnovers a month): ₱50 off each turnover.

@@ -9,6 +9,7 @@ import AreasServed from '../components/AreasServed.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import Faqs from '../components/Faqs.astro';
+import FirstClean from '../components/FirstClean.astro';
 import biz from '../data/business.json';
 import { findImage } from '../lib/images';
 import { membership } from '../lib/pricing.js';
@@ -40,6 +41,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
   <TrustStrip />
 
   <div class="wrap">
+    <section class="section" aria-label="First-clean offer"><FirstClean /></section>
     <section class="section" aria-labelledby="plans-h">
       <h2 id="plans-h">Weekly cleaning plans</h2>
       <p class="plan-for">Pick how clean you want your home to stay. Supplies and transport included.</p>
@@ -103,7 +105,7 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
         <h2>How booking works</h2>
         <ol class="steps">
           <li><strong>Book online.</strong> Choose a plan or a one-time clean and see your price as you go.</li>
-          <li><strong>Pay by GCash or bank transfer.</strong> Plans pay monthly, or 3 months up front with a free deep clean; one-time jobs under ₱3,000 pay in full, ₱3,000 and up pay 50% down.</li>
+          <li><strong>Pay by GCash or bank transfer.</strong> Plans pay monthly, or 3 months up front with a free deep clean; one-time jobs pay a 30% deposit, then the balance after you check the work.</li>
           <li><strong>We clean.</strong> Our crew arrives with the cleaning supplies and sends you a photo report.</li>
         </ol>
         <BookCta href="/book/" message={msg} />

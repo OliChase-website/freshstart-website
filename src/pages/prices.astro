@@ -4,6 +4,7 @@ import AppStrip from '../components/AppStrip.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
+import FirstClean from '../components/FirstClean.astro';
 import biz from '../data/business.json';
 import { membership as m, HOME_ADDONS, homePlanPrice, oneTimePrice } from '../lib/pricing.js';
 import { breadcrumbs } from '../lib/schema';
@@ -29,6 +30,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
       <AppStrip light />
   </div></section>
   <div class="wrap">
+    <FirstClean />
     <PriceCalc heading="Compute your price" />
     <h2>Weekly cleaning plan prices</h2>
     <p>Monthly price, supplies and transport included. <a href="/weekly-cleaning-plans/">See every plan and home size</a>.</p>
@@ -80,7 +82,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
 
     <h2>Surcharges and discounts</h2>
     <ul>
-      <li>Weekends (Saturday and Sunday) and special non-working days +30%, by appointment; regular holidays +100%; same-day booking +₱300.</li>
+      <li>Weekends are by appointment, at the same price. Special non-working days +30%; regular holidays +100%; same-day booking +₱300.</li>
       <li>North Caloocan and elsewhere in Quezon City +₱250 a visit for transport.</li>
       <li>Landlord Plan: 10% off every turnover for 3+ turnovers a year. Plans: pay 6 months ahead 5% off, 12 months ahead 10% off.</li>
       <li>Holiday rates, same-day fees and landlord, host or neighbor discounts are confirmed by message before you pay.</li>
@@ -90,7 +92,7 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
     <h2>Payment and cancellation</h2>
     <ul>
       <li>Book online and pay by GCash or bank transfer to FreshStart Cleaning Co.</li>
-      <li>One-time jobs under ₱3,000 are paid in full; ₱3,000 and up pay a 50% down payment, balance on the day. Plans pay the first month, or 3, 6 or 12 months up front. Home Spotless starts with 3 months up front.</li>
+      <li>One-time jobs pay a 30% deposit, rounded to the nearest ₱100, and the balance after you check the work. Plans pay the first month, or 3, 6 or 12 months up front. Home Spotless starts with 3 months up front.</li>
       <li>Cancel or move a booking free up to 24 hours before. Later cancellations cost ₱300.</li>
     </ul>
   </div>
