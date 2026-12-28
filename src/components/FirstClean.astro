@@ -1,0 +1,12 @@
+---
+// First-clean offer box. Prices and the on/off switch are in src/lib/pricing.js (FIRST_CLEAN).
+import { FIRST_CLEAN, peso } from '../lib/pricing.js';
+const [studio, oneBr] = FIRST_CLEAN.tiers;
+---
+{FIRST_CLEAN.active && (
+  <div class="callout">
+    <p><strong>New here? Get your first deep clean for {peso(studio.price)} (studio) or {peso(oneBr.price)} (1 bedroom).</strong></p>
+    <p class="muted" style="margin-top:6px">For our first 10 new customers. Studio up to {studio.maxSqm} sqm, 1 bedroom up to {oneBr.maxSqm} sqm, one bathroom. Supplies included, plus transport in our six areas. Weekends cost the same. Pay a 30% deposit, then the balance after you check the work.</p>
+    <p style="margin-top:10px"><a class="btn btn-primary" href="/book/?service=deep" data-track="click_book">Book a first clean</a></p>
+  </div>
+)}

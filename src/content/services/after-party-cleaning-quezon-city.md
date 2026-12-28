@@ -38,6 +38,6 @@ draft: false
 | 120 sqm | ₱5,390 |
 | 200 sqm (large house or function room) | ₱8,990 |
 
-**Surcharges:** weekends and special non-working days +30%, regular holidays +100%. We work from 7 AM to 9 PM.
+**Surcharges:** special non-working days +30%, regular holidays +100%. Weekends cost the same as weekdays. We work from 7 AM to 9 PM.
 
 **Before and After:** book a clean before the party plus the clean-up after and get 10% off both.

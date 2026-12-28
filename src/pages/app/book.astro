@@ -116,7 +116,7 @@ const MORE: [string, string, string, boolean][] = [
       <section data-step="when" hidden>
         <h1 data-when-h>When should we come?</h1>
         <div class="days" data-days></div>
-        <button type="button" class="link" data-weekend>Need a Saturday or Sunday? (+30%)</button>
+        <button type="button" class="link" data-weekend>Need a Saturday or Sunday? Same price</button>
         <h2>What time?</h2>
         <div data-k="ampm">
           <label class="opt"><input type="radio" name="time" value="08:00" /><span><b>Morning</b><small>We start at 8 AM</small><em></em></span></label>
@@ -334,7 +334,7 @@ const monthlyOf = (over: Record<string, any> = {}) => { const d = data(over); co
 // ---- static "from" prices on step 1 ----
 for (const e of $$('[data-from]')) e.textContent = peso((SERVICES as any)[e.dataset.from!].min);
 
-// ---- dates: weekdays by default; weekends only when asked (+30%) ----
+// ---- dates: weekdays by default; weekends only when asked ----
 let showWeekend = false;
 function drawDays() {
   const keep = radio('day');
@@ -404,7 +404,7 @@ function render() {
   const price = $('[data-price]'), sub = $('[data-price-sub]');
   if (q.total) {
     price.textContent = s.monthly && !(q.months > 1) ? `${peso(q.total)}/mo` : peso(q.total);
-    sub.textContent = q.months > 1 ? `for ${q.months} months, paid now` : s.kind === 'membership' ? 'Pay 1 month now' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} down payment` : (PAY_LABEL as any)[q.payType] || '';
+    sub.textContent = q.months > 1 ? `for ${q.months} months, paid now` : s.kind === 'membership' ? 'Pay 1 month now' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} deposit` : (PAY_LABEL as any)[q.payType] || '';
   } else { price.textContent = '—'; sub.textContent = k === 'membership' && !d.tier && d.sqm !== '' ? 'Choose how often' : 'Choose your size'; }
 
   // Review

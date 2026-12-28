@@ -8,6 +8,7 @@ import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import Faqs from '../components/Faqs.astro';
+import FirstClean from '../components/FirstClean.astro';
 import biz from '../data/business.json';
 import { areaServed, breadcrumbs, provider } from '../lib/schema';
 import { findImage, isRealPhoto, shareImage } from '../lib/images';
@@ -43,8 +44,8 @@ const steps = [
   monthly
     ? ['Pay your first month by GCash or bank transfer.', d.book.startsWith('membership_') ? 'Pay 6 or 12 months ahead to save 5% or 10%.' : 'Then pay the same price every month.']
     : quoted
-      ? ['Pay by GCash or bank transfer.', 'You pay only after we confirm your price. Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.']
-      : ['Pay the deposit by GCash or bank transfer.', 'Jobs under ₱3,000 are paid in full; ₱3,000 and up pay 50% down.'],
+      ? ['Pay by GCash or bank transfer.', 'You pay only after we confirm your price: a 30% deposit, then the balance after you check the work.']
+      : ['Pay the deposit by GCash or bank transfer.', 'Pay a 30% deposit to hold your slot, and the balance after you check the work.'],
   ['We clean.', 'Our crew arrives with the supplies for your job and sends you a photo report.'],
 ];
 
@@ -94,6 +95,7 @@ const msg = `Hi FreshStart! I have a question about ${label.toLowerCase()}.`;
   </section>
 
   <div class="wrap">
+    {d.book === 'deep' && <FirstClean />}
     {['standard', 'deep', 'moveout'].includes(d.book) && <PriceCalc heading="Compute your price" pick={d.book} />}
     <article class="content">
       <Content />

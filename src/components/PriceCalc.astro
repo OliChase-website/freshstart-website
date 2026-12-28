@@ -61,7 +61,7 @@ const terms = app ? PAY_AHEAD.filter((p: any) => p.months <= 3) : PAY_AHEAD;
         </label>
       </div>
       <div data-pc-once hidden>
-        <label class="pc-check"><input type="checkbox" data-pc-weekend /> Saturday or Sunday (+30%)</label>
+        <p class="pc-hint" style="margin:0 0 4px">Weekends cost the same as weekdays.</p>
         <label class="pc-check"><input type="checkbox" data-pc-far /> Outside our six areas (+₱250)</label>
       </div>
       <div aria-live="polite">
@@ -132,14 +132,13 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-pc]')) {
   const max = Number(root.dataset.max);
   const sqmEl = $<HTMLInputElement>('[data-pc-sqm]'), range = $<HTMLInputElement>('[data-pc-range]');
   const baths = $<HTMLSelectElement>('[data-pc-baths]'), term = $<HTMLSelectElement>('[data-pc-term]');
-  const weekend = $<HTMLInputElement>('[data-pc-weekend]'), far = $<HTMLInputElement>('[data-pc-far]');
+  const far = $<HTMLInputElement>('[data-pc-far]');
   const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
 
   // The booking request for one price option.
   const req = (id: string, extras = false) => PLANS.includes(id)
     ? { service: 'membership_home', tier: id, sqm: sqmEl.value, bathrooms: baths.value, term: term.value }
-    // 2026-01-03 is a Saturday: any weekend date gives the weekend price.
-    : { service: id, sqm: sqmEl.value, bathrooms: baths.value, date: extras && weekend.checked ? '2026-01-03' : '', barangay: extras && far.checked ? OTHER_QC : '' };
+    : { service: id, sqm: sqmEl.value, bathrooms: baths.value, barangay: extras && far.checked ? OTHER_QC : '' };
 
   function draw() {
     const n = Math.floor(Number(sqmEl.value)) || 0;
@@ -173,7 +172,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-pc]')) {
     } else {
       k.textContent = `Total, ${n} sqm`;
       total.textContent = peso(q.total);
-      sub.textContent = q.dueNow < q.total ? `Pay ${peso(q.dueNow)} now and the balance on the day.` : 'Paid in full when you book.';
+      sub.textContent = q.dueNow < q.total ? `Pay ${peso(q.dueNow)} now and the balance after you check the work.` : 'Paid in full when you book.';
     }
     lines.innerHTML = q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? ` (${esc(worthText(l.worth))})` : ''}</td><td>${l.worth ? 'Free' : esc(peso(l.amount).replace('₱-', '−₱'))}</td></tr>`).join('')
       + `<tr class="due"><td>${isPlan ? 'First payment' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>`;

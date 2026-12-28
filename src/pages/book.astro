@@ -132,7 +132,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
         <div class="chips-pick" role="radiogroup" aria-label="Start time">
           {times.map(([v, l]) => <label><input type="radio" name="time" value={v}><span>{l}</span></label>)}
         </div>
-        <p class="hint" data-when-hint>Monday to Friday, 7 AM to 9 PM. Weekends by appointment (+30%). For same-day jobs, call or message us.</p>
+        <p class="hint" data-when-hint>Monday to Friday, 7 AM to 9 PM. Weekends by appointment, same price. For same-day jobs, call or message us.</p>
       </section>
 
       <!-- STEP 3 -->
@@ -425,7 +425,7 @@ function update() {
 
   const price = $('[data-bar-price]'), sub = $('[data-bar-sub]');
   if (q.quoteOnly) { price.textContent = 'Free quote'; sub.textContent = 'We reply with a fixed price'; }
-  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} down payment now` : PAY_LABEL[q.payType]; }
+  else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} deposit now` : PAY_LABEL[q.payType]; }
   else { price.textContent = '—'; sub.textContent = s ? (q.errors[0] || '') : 'Choose a service'; }
   const btn = $<HTMLButtonElement>('[data-submit]');
   if (!btn.disabled) btn.textContent = step < 3 ? 'Next' : q.quoteOnly ? 'Send request' : 'Book now';
