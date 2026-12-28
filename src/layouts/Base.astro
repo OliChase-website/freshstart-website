@@ -139,7 +139,7 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
     <div class="wrap foot">
       <div>
         <p><strong>{biz.name}</strong> · {biz.tagline}</p>
-        <p>Serving {biz.areas.join(', ')}, {biz.city}. {biz.hours}.</p>
+        <p>Serving {biz.areas.join(', ')}, {biz.city}. Open {biz.hours}.</p>
         <p><a class="btn btn-primary" href="/book/" data-track="click_book">Book online</a></p>
         <p>
           {contact.phone && <><a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? contact.phone}</a> · </>}

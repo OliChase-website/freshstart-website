@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import BookCta from '../../components/BookCta.astro';
 import SiteImage from '../../components/SiteImage.astro';
 import AreasServed from '../../components/AreasServed.astro';
+import FirstClean from '../../components/FirstClean.astro';
 import biz from '../../data/business.json';
 import { breadcrumbs, provider } from '../../lib/schema';
 import { findImage } from '../../lib/images';
@@ -64,6 +65,7 @@ if (d.faqs.length) {
   </section>
   <div class="wrap">
     <article class="content"><Content /></article>
+    <FirstClean />
 
     {top.length > 0 && (
       <section>

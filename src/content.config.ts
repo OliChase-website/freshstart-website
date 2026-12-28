@@ -31,8 +31,8 @@ const services = defineCollection({
   }),
 });
 
-// One Markdown file per service-area page (e.g. /areas/fairview/). The playbook rule: publish an area
-// page only once there are at least two real jobs (and ideally reviews) there, so they start as drafts.
+// One Markdown file per service-area page (e.g. /areas/fairview/). Each live page needs its own useful
+// content (prices, local advice, FAQs). List jobs and photos only when they are real.
 const job = z.object({
   title: z.string(),            // "Deep clean of a 2BR townhouse"
   service: z.string(),          // service page url, e.g. "deep-cleaning-quezon-city"

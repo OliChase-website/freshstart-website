@@ -1,24 +1,44 @@
 ---
 name: "Kaligayahan"
 slug: "kaligayahan"
-title: "Cleaning Services in Kaligayahan, Quezon City | FreshStart"
-description: "Apartment move-out cleaning, home and small shop cleaning in Kaligayahan, Quezon City. Fixed prices with transport included. From ₱1,690."
-h1: "Cleaning services in Kaligayahan, Quezon City"
-hero: "Affordable, fixed-price cleaning for Kaligayahan apartments, townhouses and small businesses, with transport included."
-services: ["house-cleaning-quezon-city", "move-out-cleaning-quezon-city", "rental-turnover-cleaning-quezon-city", "office-cleaning-quezon-city"]
-faqs: [{"q": "What is the cheapest way to try FreshStart?", "a": "A one-time standard clean, from ₱1,690 for a home up to 20 sqm. Use the price calculator on our prices page for your exact size."}, {"q": "Do you clean apartments after a tenant leaves?", "a": "Yes, within 48 hours of move-out, with dated photos for the deposit and the next listing."}, {"q": "Is transport included in Kaligayahan?", "a": "Yes. There is no transport fee in any of our six service areas."}, {"q": "Do you clean small shops after closing?", "a": "Yes, on a fixed monthly plan for shops, salons and food businesses."}]
-draft: true
+title: "House Cleaning in Kaligayahan, Novaliches | FreshStart"
+description: "Condo, townhouse and apartment cleaning in Kaligayahan and Zabarte, Quezon City. A 40 sqm unit costs ₱2,190, transport included. Same price on weekends."
+h1: "House cleaning services in Kaligayahan, Quezon City"
+hero: "FreshStart Cleaning Co. cleans condos, townhouses and apartments in Kaligayahan and around Zabarte Road. A one-time clean of a 40 sqm unit costs ₱2,190, with cleaning supplies and transport included."
+services: ["house-cleaning-quezon-city", "move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city", "airbnb-cleaning-quezon-city"]
+faqs: [{"q": "How much is condo cleaning in Kaligayahan?", "a": "A one-time clean costs ₱1,790 for a 25 sqm studio and ₱2,190 for a 40 sqm unit. A deep clean costs ₱3,490 and ₱4,190. Supplies and transport are included."}, {"q": "Do you serve Zabarte Subdivision and North Olympus?", "a": "Yes, when your address is in Barangay Kaligayahan or the Novaliches side of Zabarte Road. Across the boundary in North Caloocan, add ₱250 a visit for transport."}, {"q": "We just bought a townhouse. Should we get a move-in or post-renovation clean?", "a": "Choose a move-in clean if the house is finished and empty. Choose a post-renovation clean if there is still cement, paint or tile dust from recent work."}, {"q": "What does our condo admin need from us?", "a": "It varies by building. Ask about a work permit, gate pass, allowed hours and which elevator to use, then add the details to your booking."}, {"q": "Can I book for a Sunday?", "a": "Yes. We clean every day from 7 AM to 9 PM, and Sundays cost the same."}]
+draft: false
+# Add real jobs here as they are done: {"title","service","month","summary","image"}.
 jobs: []
 ---
-## Cleaning for Kaligayahan homes and shops
+## How much does cleaning cost in Kaligayahan?
 
-Kaligayahan is one of the most populous barangays in Metro Manila, a dense neighborhood of townhouses, apartments and small businesses along Quirino Highway. Tenants move often, and landlords lose rent for every day a unit sits uncleaned between them.
+Prices go by floor area and bathrooms, with supplies and transport included, as of December 2026.
 
-How we can help in Kaligayahan:
+| Home size | One-time clean | Deep clean | Move-in or move-out | Every 2 weeks | Every week |
+|---|---|---|---|---|---|
+| Studio, 25 sqm | ₱1,790 | ₱3,490 | ₱2,990 | ₱2,390 / month | ₱4,190 / month |
+| 1 bedroom, 40 sqm | ₱2,190 | ₱4,190 | ₱3,590 | ₱3,090 / month | ₱5,590 / month |
+| 2 bedrooms, 55 sqm | ₱2,590 | ₱4,790 | ₱4,190 | ₱3,890 / month | ₱6,990 / month |
+| Townhouse, 80 sqm, 2 bathrooms | ₱3,490 | ₱6,390 | ₱5,490 | ₱5,190 / month | ₱9,290 / month |
 
-- **Move-out cleaning** for apartments and townhouses, done within 48 hours.
-- **One-time standard cleans** for studios and 1BR units, from ₱1,690.
-- **Landlord turnover cleaning**, with 10% off for landlords who book three or more turnovers a year.
-- **Shop and restaurant cleaning** after closing, on a fixed monthly price.
+Not sure of your floor area? Check your contract or unit plan, or choose the closest size when you [book online](/book/).
 
-Fixed prices, transport included, and a before-and-after photo report on every job.
+## New townhouse or newly turned-over unit
+
+New homes often look clean but still have fine dust inside cabinets, on window tracks and along the baseboards. Have the unit cleaned after the last carpenter or aircon installer has finished, and before furniture is delivered.
+
+- **[Move-in clean](/move-out-cleaning-quezon-city/):** ₱2,990 for a 25 sqm studio, ₱5,490 for an 80 sqm townhouse with two bathrooms.
+- **[Post-renovation clean](/post-renovation-cleaning-quezon-city/):** ₱80 per sqm, from ₱5,990, for cement, paint and tile dust.
+
+## Quezon City or North Caloocan?
+
+Zabarte Road crosses the city boundary, so check the city on your address when you book. Transport is included in Kaligayahan. On the Caloocan side, use our [North Caloocan prices](/areas/north-caloocan/).
+
+## What you get
+
+- **A trained, NBI-cleared crew** with cleaning supplies.
+- **A written checklist** and before-and-after photos.
+- **A free re-clean within 48 hours** if we missed something on the checklist.
+
+See photos from a real job on our [Pasong Putik page](/areas/pasong-putik/).

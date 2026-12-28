@@ -37,4 +37,4 @@ Enter your exact size when you [book online](/book/) and choose North Caloocan a
 
 Share your map pin and nearest landmark, so the crew finds you without delay. If you live in a subdivision, tell the guardhouse we are coming and ask if the crew needs a gate pass. Keep water and electricity on.
 
-We clean Monday to Friday, 7 AM to 9 PM, and on weekends by appointment at the same price. To compare the two main kinds of clean, read [general cleaning vs deep cleaning](/blog/general-cleaning-vs-deep-cleaning/).
+We clean every day, 7 AM to 9 PM, and weekends cost the same as weekdays. To compare the two main kinds of clean, read [general cleaning vs deep cleaning](/blog/general-cleaning-vs-deep-cleaning/).
