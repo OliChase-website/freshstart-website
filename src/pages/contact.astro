@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import BookCta from '../components/BookCta.astro';
+import AreasServed from '../components/AreasServed.astro';
+import biz from '../data/business.json';
+import { contact, messengerLink } from '../lib/contact';
+import { breadcrumbs } from '../lib/schema';
+const msg = 'Hi FreshStart! I have a question.';
+const messenger = messengerLink(msg);
+---
+<Base title="Contact FreshStart Cleaning Co. | North Quezon City" description="Call, Viber, message or email FreshStart Cleaning Co. in North Quezon City. Open Tuesday to Sunday, 7 AM to 9 PM. Book online anytime." ctaMessage={msg} jsonLd={[breadcrumbs(Astro.site!, [['Contact', '/contact/']])]}>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Contact FreshStart</h1>
+      <p>Ask a question, or book online and see your price before you pay. We are open {biz.hours}.</p>
+      <BookCta href="/book/" light ask={false} />
+    </div>
+  </section>
+  <div class="wrap">
+    <h2>Talk to us</h2>
+    <ul class="contact-list">
+      {contact.phone && <li><strong>Call</strong><a href={`tel:${contact.phone}`} data-track="click_call">{contact.phoneDisplay ?? contact.phone}</a></li>}
+      {contact.viber && <li><strong>Viber</strong><a href={contact.viber} data-track="click_viber">Chat on Viber</a></li>}
+      {messenger && <li><strong>Messenger</strong><a href={messenger} data-track="click_messenger">Message our Facebook Page</a></li>}
+      <li><strong>Email</strong><a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a></li>
+      {contact.gbp && <li><strong>Google Maps</strong><a href={contact.gbp} rel="noopener">See our Google profile</a><br /><span>We come to you, so there is no office to visit.</span></li>}
+    </ul>
+    <AreasServed />
+  </div>
+</Base>

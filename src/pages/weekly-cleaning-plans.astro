@@ -1,6 +1,5 @@
 ---
 import PriceCalc from '../components/PriceCalc.astro';
-import AppStrip from '../components/AppStrip.astro';
 // /weekly-cleaning-plans/: THE membership page (Home, Business, Industrial, Custom). All plan data lives in
 // src/data/membership.json. Plan buttons deep-link into /book/ (?service=membership_home&tier=Fresh etc.).
 import Base from '../layouts/Base.astro';
@@ -83,7 +82,6 @@ const jsonLd = [
       <p>FreshStart Cleaning Co. cleans your home every week or every two weeks for one monthly price, on a fixed day, with the same crew when available. Supplies and transport included in {biz.areas.join(', ')}.</p>
       <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· we recommend Fresh for weekly upkeep</small></p>
       <BookCta href="/book/?service=membership_home" message={msg} light />
-      <AppStrip light />
     </div>
   </section>
 

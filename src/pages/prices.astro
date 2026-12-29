@@ -1,6 +1,5 @@
 ---
 import PriceCalc from '../components/PriceCalc.astro';
-import AppStrip from '../components/AppStrip.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
@@ -27,7 +26,6 @@ const book = (s: any) => `/book/?service=${s.data.book}${s.data.bookQuery ? `&${
     <p>At FreshStart Cleaning Co., a one-time house cleaning starts at {peso(oneTimePrice('standard', 20))}, a deep clean at {peso(oneTimePrice('deep', 20))}, a move-out clean at {peso(oneTimePrice('moveout', 20))} and a plan with two visits a month at {peso(tidyFrom)}. Fixed prices, updated {biz.pricesUpdated}.</p>
     <p>One-time cleaning is priced by indoor floor area (every floor counted) and number of bathrooms. {biz.transportNote}</p>
     <BookCta href="/book/" message="Hi FreshStart! I have a question about your prices." light />
-      <AppStrip light />
   </div></section>
   <div class="wrap">
     <FirstClean />
