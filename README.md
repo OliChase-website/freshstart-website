@@ -77,7 +77,7 @@ Each page automatically gets: canonical URL, Open Graph tags, LocalBusiness + Se
 | Car wash at home (basic wash, vacuum, wipe-down) | /car-wash-at-home-quezon-city/ |
 | Property Care (vacant house care) | /property-care-quezon-city/ |
 | Grass cutting and vacant lot care | /grass-cutting-quezon-city/ |
-| Junk removal and garbage collection | /junk-removal-quezon-city/ |
+| Junk removal | /junk-removal-quezon-city/ |
 | Mattress cleaning, carpet cleaning (drafts, hidden) | /mattress-cleaning-quezon-city/, /carpet-cleaning-quezon-city/ |
 
 Every old URL (/house-cleaning/deep-cleaning/, /membership/ and so on) 301-redirects to its new page via `public/_redirects`.

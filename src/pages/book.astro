@@ -410,7 +410,7 @@ function update() {
   show('describe', k === 'quote' || k === 'junk');
   show('extra-note', k !== 'quote' && k !== 'junk');
   $('[data-describe-label]').textContent = k === 'junk' ? 'What are we taking, and from which floor? (optional)' : 'What do you need? (optional)';
-  $<HTMLTextAreaElement>('[name=instructions]').placeholder = k === 'junk' ? 'e.g. 3-piece sofa set, 3rd floor, no elevator' : d.service === 'village' ? 'e.g. 250 households, pickup every Saturday' : 'e.g. New kitchen and bathroom, work ends on Friday';
+  $<HTMLTextAreaElement>('[name=instructions]').placeholder = k === 'junk' ? 'e.g. 3-piece sofa set, 3rd floor, no elevator' : 'e.g. New kitchen and bathroom, work ends on Friday';
   $('[data-cars-title]').textContent = k === 'cars' ? 'Cars to wash' : 'Add a car wash (optional)';
   $('[data-cars-hint]').textContent = k === 'cars' ? 'One car on its own has a ₱300 call-out fee. Two or more: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
   if (k === 'cars' && !carList.children.length) { addCar(); return; } // addCar() runs update() again with the car in it

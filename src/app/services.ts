@@ -2,7 +2,7 @@
 // The build fails if a service in src/lib/pricing.js is missing here, so the app can't fall behind the website.
 import { SERVICES, AIRBNB, CAR, CAR_CALLOUT, VHC, membershipPlan, peso, quote } from '../lib/pricing.js';
 export type AppService = { id: string; label: string; icon: string; from?: string };
-const web = ['membership_business', 'village', 'other']; // these open the full website form
+const web = ['membership_business', 'other']; // these open the full website form
 const S = SERVICES as any;
 const min = (id: string) => peso(S[id].min);
 const business = Math.min(...(membershipPlan('business') as any).tiers.flatMap((t: any) => t.prices.map((x: any) => x[0])));
@@ -30,7 +30,6 @@ export const ONCE: AppService[] = [
   { id: 'lotcut', label: 'Grass cutting', icon: 'grass', from: lot('lotcut') },
   { id: 'lotclear', label: 'Overgrown lot clearing', icon: 'grass', from: min('lotclear') },
   { id: 'inspection', label: 'Rented-unit inspection', icon: 'property', from: peso(S.inspection.price) },
-  { id: 'village', label: 'Village garbage collection', icon: 'junk' },
   { id: 'other', label: 'Something else', icon: 'more' },
 ];
 // Monthly plans besides the weekly home cleaning plan.

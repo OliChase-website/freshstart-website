@@ -101,7 +101,6 @@ export const SERVICES = {
   // Off until the crew has the equipment: interior detailing (seat shampooing), wax and engine wash.
   // interior: { group: 'Car care at home', label: 'Car interior detailing', kind: 'quote', outdoor: true, note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   junk: { group: 'Junk removal', label: 'Junk removal and hauling', kind: 'junk', min: JUNK.loads[0].price },
-  village: { group: 'Junk removal', label: 'Village garbage collection (for HOAs)', kind: 'quote', note: 'About ₱97 per household a month for weekly collection in a 300-home village. Tell us how many households you have and we reply with a quote after a site visit.' },
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
 };
 
