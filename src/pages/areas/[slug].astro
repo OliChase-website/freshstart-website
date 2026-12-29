@@ -1,5 +1,4 @@
 ---
-import AppStrip from '../../components/AppStrip.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BookCta from '../../components/BookCta.astro';
@@ -57,7 +56,6 @@ if (d.faqs.length) {
         <h1>{d.h1}</h1>
         <p>{d.hero}</p>
         <BookCta href="/book/" message={msg} light />
-      <AppStrip light />
         <div class="trust"><span>{included ? `Transport included in ${d.name}` : `+₱${d.transportFee} transport a visit`}</span><span>Photo report</span><span>48-hour re-clean</span></div>
       </div>
       {hasHero && <SiteImage slot={slot} priority class="hero-img" />}

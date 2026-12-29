@@ -1,6 +1,6 @@
 ---
 // Primary call to action for content pages: one "Book online" button (deep-linked into /book/)
-// and a small secondary "Questions? Message us" line (Messenger / Viber), never a second big button.
+// and a small secondary "Questions? Message us" line (Messenger / Viber). The home hero adds a quiet second button.
 import { contact, messengerLink } from '../lib/contact';
 
 interface Props {
@@ -8,13 +8,15 @@ interface Props {
   label?: string;
   message?: string;  // pre-filled Messenger text
   light?: boolean;   // light text for dark (green) backgrounds
+  second?: { href: string; label: string }; // quiet outlined button beside the main one
   ask?: boolean;     // show the "Questions? Message us" line (default true)
 }
-const { href = '/book/', label = 'Book online', message, light = false, ask = true } = Astro.props;
+const { href = '/book/', label = 'Book online', message, light = false, second, ask = true } = Astro.props;
 const m = messengerLink(message);
 ---
 <p class="cta-row">
   <a class="btn btn-primary" href={href} data-track="click_book">{label}</a>
+  {second && <a class:list={['btn', light ? 'btn-ghost' : 'btn-line']} href={second.href}>{second.label}</a>}
 </p>
 {ask && (m || contact.viber) && (
   <p class:list={['ask', { 'ask-light': light }]}>

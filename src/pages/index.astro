@@ -1,6 +1,5 @@
 ---
 import PriceCalc from '../components/PriceCalc.astro';
-import AppStrip from '../components/AppStrip.astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCta from '../components/BookCta.astro';
@@ -33,14 +32,23 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
       <h1>Cleaning services in North Quezon City</h1>
       <p class="phero-lede">FreshStart Cleaning Co. cleans homes, condos and small offices in Fairview, Lagro, Novaliches and nearby. One-time cleaning from {peso(1690)}, plans from {peso(tidyFrom)} a month.</p>
       <p class="pricetag">Home Tidy from {peso(tidyFrom)}/mo <small>· free deep clean when you pay 3 months up front</small></p>
-      <BookCta href="/book/?service=membership_home" message={msg} light />
-      <AppStrip light />
+      <BookCta href="/book/?service=membership_home" message={msg} second={{ href: '/prices/', label: 'See prices' }} light />
     </div>
   </section>
 
   <TrustStrip />
 
   <div class="wrap">
+    {hasProof && (
+      <section class="section proof split" aria-labelledby="proof-h">
+        <SiteImage slot="real-before-after" class="section-img" sizes="(min-width: 900px) 540px, 100vw" />
+        <div>
+          <h2 id="proof-h">A real clean, before and after</h2>
+          <p>The cooktop and counter of a studio condo in Pasong Putik, Quezon City, cleaned by FreshStart in December 2026. Shared with the customer's permission.</p>
+          <p><a href="/areas/pasong-putik/">See our work in Pasong Putik</a></p>
+        </div>
+      </section>
+    )}
     <section class="section" aria-label="First-clean offer"><FirstClean /></section>
     <section class="section" aria-labelledby="plans-h">
       <h2 id="plans-h">Weekly cleaning plans</h2>
@@ -90,14 +98,6 @@ const msg = "Hi FreshStart! I have a question about your cleaning plans.";
         <li><strong>Free re-clean within 48 hours</strong> if anything on the checklist was missed.</li>
       </ul>
     </section>
-
-    {hasProof && (
-      <section class="section" aria-labelledby="proof-h">
-        <h2 id="proof-h">A real clean, before and after</h2>
-        <SiteImage slot="real-before-after" class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />
-        <p>The cooktop and counter of a studio condo in Pasong Putik, Quezon City, cleaned by FreshStart in December 2026. Shared with the customer's permission. <a href="/areas/pasong-putik/">See our work in Pasong Putik</a>.</p>
-      </section>
-    )}
 
     <section class={`section${hasBooking ? ' split' : ''}`}>
       {hasBooking && <SiteImage slot="home-booking" class="section-img" sizes="(min-width: 900px) 540px, 100vw" />}

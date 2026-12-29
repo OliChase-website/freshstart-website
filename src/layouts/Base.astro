@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { getCollection } from 'astro:content';
 import biz from '../data/business.json';
 import { contact, isSet, messengerLink } from '../lib/contact';
 import { business, businessId } from '../lib/schema';
@@ -11,10 +12,10 @@ interface Props {
   jsonLd?: object[];
   noindex?: boolean;
   ogSlot?: string;       // image slot to use for link previews (falls back to the site default)
-  ctaMessage?: string;   // pre-filled Messenger text for the Chat sheet
+  ctaMessage?: string;   // pre-filled Messenger text for the menu's Messenger link
   article?: boolean;     // guides: og:type article
   noAnalytics?: boolean; // private pages: the address holds a customer's booking key, so it must never reach Google Analytics
-  flow?: boolean;        // focused flow (the booking form): no bottom tab bar, no install prompt
+  flow?: boolean;        // focused flow (the booking form): a Help button instead of the phone menu
 }
 const { title, description, jsonLd = [], noindex = false, ogSlot, ctaMessage, flow = false, article = false, noAnalytics = false } = Astro.props;
 const site = Astro.site!;
@@ -32,7 +33,7 @@ const ga4 = !noAnalytics && isSet(biz.ga4Id) ? biz.ga4Id : null;
 const gsc = isSet(biz.searchConsoleVerification) ? biz.searchConsoleVerification : null;
 const path = Astro.url.pathname;
 const messenger = messengerLink(ctaMessage);
-// The live service pages (Services menu, Services sheet and footer).
+// The live service pages (Services menu and footer).
 const services: [string, string][] = [
   ['/house-cleaning-quezon-city/', 'House cleaning'],
   ['/weekly-cleaning-plans/', 'Weekly cleaning plans'],
@@ -49,8 +50,13 @@ const services: [string, string][] = [
   ['/grass-cutting-quezon-city/', 'Grass cutting'],
   ['/junk-removal-quezon-city/', 'Junk removal'],
 ];
-const tab = path === '/' ? 'home' : path.startsWith('/weekly-cleaning-plans') ? 'plans' : path.startsWith('/prices') ? 'prices' : path.startsWith('/book') ? 'book' : '';
-const cur = (t: string) => (tab === t ? 'page' : undefined);
+// The live area pages (Areas menu and footer), in the same order as business.json.
+const areaOrder = (n: string) => (biz.areas.includes(n) ? biz.areas.indexOf(n) : 99);
+const areas: [string, string][] = (await getCollection('areas', ({ data }) => !data.draft))
+  .sort((a, b) => areaOrder(a.data.name) - areaOrder(b.data.name))
+  .map((a) => [`/areas/${a.data.slug}/`, a.data.name]);
+const cur = (href: string) => (path === href ? 'page' : undefined);
+const here = (list: [string, string][]) => (list.some(([href]) => href === path) ? 'is-here' : undefined);
 ---
 <!doctype html>
 <html lang="en-PH">
@@ -101,104 +107,113 @@ const cur = (t: string) => (tab === t ? 'page' : undefined);
 </head>
 <body class={flow ? 'is-flow' : undefined}>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="topbar">
+    <div class="wrap topbar-in">
+      <span>Open Tuesday to Sunday, 7 AM to 9 PM</span>
+      <span class="topbar-links">
+        {contact.phone && <a href={`tel:${contact.phone}`} data-track="click_call">Call or Viber {contact.phoneDisplay ?? contact.phone}</a>}
+        <a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a>
+      </span>
+    </div>
+  </div>
   <header class="site-header">
     <div class="wrap hdr">
-      <a class="logo" href="/" aria-label="FreshStart Cleaning Co. home"><img src="/logo-house.svg" width="34" height="32" alt="" />FreshStart<small>Cleaning Co.</small></a>
+      <a class="logo" href="/" aria-label="FreshStart Cleaning Co. home"><img src="/logo-house-dark.svg" width="34" height="32" alt="" />FreshStart<small>Cleaning Co.</small></a>
       <nav class="nav-desk" aria-label="Main">
-        <details class="svc-menu">
-          <summary>Services</summary>
-          <ul class="svc-pop">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+        <details class="svc-menu" name="nav">
+          <summary class={here(services)}>Services</summary>
+          <ul class="svc-pop">{services.map(([href, label]) => <li><a href={href} aria-current={cur(href)}>{label}</a></li>)}</ul>
         </details>
-        <a href="/weekly-cleaning-plans/" aria-current={cur('plans')}>Plans</a>
-        <a href="/prices/" aria-current={cur('prices')}>Prices</a>
-        <a href="/about/">About</a>
-        {messenger && <a class="nav-q" href={messenger} data-track="click_messenger">Questions?</a>}
-        <a class="nav-app" href="/app/?install=1" data-track="click_app"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Get the app</a>
+        <details class="svc-menu" name="nav">
+          <summary class={here(areas)}>Areas</summary>
+          <ul class="svc-pop svc-pop-1">{areas.map(([href, label]) => <li><a href={href} aria-current={cur(href)}>{label}</a></li>)}</ul>
+        </details>
+        <a href="/weekly-cleaning-plans/" aria-current={cur('/weekly-cleaning-plans/')}>Plans</a>
+        <a href="/prices/" aria-current={cur('/prices/')}>Prices</a>
+        <a href="/about/" aria-current={cur('/about/')}>About</a>
+        <a href="/contact/" aria-current={cur('/contact/')}>Contact</a>
         <a class="btn btn-primary nav-book" href="/book/" data-track="click_book">Book online</a>
       </nav>
       {flow
         ? <a class="hdr-btn" href={contact.phone ? `tel:${contact.phone}` : '/'} data-track="click_call">Help</a>
-        : <div class="hdr-mob"><a class="hdr-btn hdr-app" href="/app/?install=1" data-track="click_app"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Get app</a><button type="button" class="hdr-btn" data-sheet="svc-sheet" aria-haspopup="dialog">Services</button></div>}
+        : (
+          <div class="hdr-mob">
+            <a class="btn btn-primary hdr-book" href="/book/" data-track="click_book">Book</a>
+            <details class="mob-menu">
+              <summary class="hdr-btn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path class="ico-open" d="M4 7h16M4 12h16M4 17h16" /><path class="ico-close" d="M6 6l12 12M18 6 6 18" /></svg><span>Menu</span></summary>
+              <nav class="mob-panel" aria-label="Main menu">
+                <a href="/" aria-current={cur('/')}>Home</a>
+                <details class="mob-sub"><summary>Services</summary><ul>{services.map(([href, label]) => <li><a href={href} aria-current={cur(href)}>{label}</a></li>)}</ul></details>
+                <details class="mob-sub"><summary>Areas we serve</summary><ul>{areas.map(([href, label]) => <li><a href={href} aria-current={cur(href)}>{label}</a></li>)}</ul></details>
+                <a href="/weekly-cleaning-plans/" aria-current={cur('/weekly-cleaning-plans/')}>Plans</a>
+                <a href="/prices/" aria-current={cur('/prices/')}>Prices</a>
+                <a href="/about/" aria-current={cur('/about/')}>About</a>
+                <a href="/contact/" aria-current={cur('/contact/')}>Contact</a>
+                <div class="mob-cta">
+                  <a class="btn btn-primary" href="/book/" data-track="click_book">Book online</a>
+                  {contact.phone && <a class="btn btn-line" href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? contact.phone}</a>}
+                  {messenger && <a class="btn btn-line" href={messenger} data-track="click_messenger">Message us</a>}
+                </div>
+              </nav>
+            </details>
+          </div>
+        )}
     </div>
   </header>
   <main id="main">
     <slot />
   </main>
-  <section class="getapp" aria-labelledby="getapp-h">
-    <div class="wrap getapp-in">
-      <img class="getapp-qr" src="/app-qr.svg" width="132" height="132" alt="QR code to download the FreshStart app" loading="lazy" />
-      <div class="getapp-txt">
-        <p class="getapp-h" id="getapp-h">Get the FreshStart app</p>
-        <p>Book in a minute, pay by GCash, and check your booking anytime from your phone.</p>
-        <p class="getapp-cta"><a class="btn btn-primary" href="/app/?install=1" data-track="click_app">Download the app</a></p>
-        <p class="getapp-note"><span class="getapp-scan">Scan the QR code with your phone camera. </span>Free on Android and iPhone (iPhone: open in Safari, tap Share, then “Add to Home Screen”).</p>
-      </div>
-    </div>
-  </section>
   <footer class="site-footer">
     <div class="wrap foot">
-      <div>
-        <p><strong>{biz.name}</strong> · {biz.tagline}</p>
-        <p>Serving {biz.areas.join(', ')}, {biz.city}. Open {biz.hours}.</p>
+      <div class="foot-brand">
+        <p class="foot-logo"><img src="/logo-house.svg" width="34" height="32" alt="" loading="lazy" />{biz.name}</p>
+        <p>{biz.tagline}</p>
+        <p>Open {biz.hours}.</p>
         <p><a class="btn btn-primary" href="/book/" data-track="click_book">Book online</a></p>
-        <p>
-          {contact.phone && <><a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? contact.phone}</a> · </>}
-          {contact.viber && <><a href={contact.viber} data-track="click_viber">Viber</a> · </>}
-          {contact.messenger && <><a href={contact.messenger} data-track="click_messenger">Messenger</a> · </>}
-          <a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a>
-          {isSet(biz.facebook) && <> · <a href={biz.facebook} rel="noopener">Facebook</a></>}
-          {contact.gbp && <> · <a href={contact.gbp} rel="noopener">Google Maps</a></>}
-          {isSet(biz.gbpReviewUrl) && <> · <a href={biz.gbpReviewUrl} rel="noopener" data-track="click_review">Review us on Google</a></>}
-        </p>
-        <p><a href="/weekly-cleaning-plans/">Plans</a> · <a href="/prices/">Prices</a> · <a href="/about/">About</a> · <a href="/blog/">Guides</a> · <a href="/book/">Book online</a> · <a href="/app/" data-track="click_app">Get the app</a> · <a href="/privacy/">Privacy</a></p>
       </div>
       <nav aria-label="Services">
-        <p><strong>Services</strong></p>
-        <ul class="foot-svc">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+        <p class="foot-h">Services</p>
+        <ul class="foot-list foot-svc">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
       </nav>
+      <nav aria-label="Areas we serve">
+        <p class="foot-h">Areas we serve</p>
+        <ul class="foot-list">{areas.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Company">
+        <p class="foot-h">Company</p>
+        <ul class="foot-list">
+          <li><a href="/about/">About</a></li>
+          <li><a href="/weekly-cleaning-plans/">Plans</a></li>
+          <li><a href="/prices/">Prices</a></li>
+          <li><a href="/blog/">Guides</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="foot-h">Contact</p>
+        <ul class="foot-list">
+          {contact.phone && <li><a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? contact.phone}</a></li>}
+          {contact.viber && <li><a href={contact.viber} data-track="click_viber">Viber</a></li>}
+          {contact.messenger && <li><a href={contact.messenger} data-track="click_messenger">Messenger</a></li>}
+          <li><a href={`mailto:${contact.email}`} data-track="click_email">{contact.email}</a></li>
+          {isSet(biz.facebook) && <li><a href={biz.facebook} rel="noopener">Facebook</a></li>}
+          {contact.gbp && <li><a href={contact.gbp} rel="noopener">Google Maps</a></li>}
+          {isSet(biz.gbpReviewUrl) && <li><a href={biz.gbpReviewUrl} rel="noopener" data-track="click_review">Review us on Google</a></li>}
+        </ul>
+      </div>
+    </div>
+    <div class="wrap foot-base">
+      <span>© {new Date().getFullYear()} {biz.name}</span>
+      <span><a href="/app/" data-track="click_app">FreshStart app</a> · <a href="/privacy/">Privacy</a></span>
     </div>
   </footer>
 
-  {!flow && (
-    <nav class="tabbar" aria-label="App">
-      <a href="/" aria-current={cur('home')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span>Home</span></a>
-      <a href="/weekly-cleaning-plans/" aria-current={cur('plans')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/><path d="m9 14.5 2 2 4-4"/></svg><span>Plans</span></a>
-      <a href="/book/" class="tab-book" aria-current={cur('book')} data-track="click_book"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>Book</span></a>
-      <a href="/prices/" aria-current={cur('prices')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.6"/></svg><span>Prices</span></a>
-      <button type="button" data-sheet="chat-sheet" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"/></svg><span>Chat</span></button>
-    </nav>
-  )}
-
-  <dialog class="sheet" id="chat-sheet" aria-labelledby="chat-h">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <p class="sheet-h" id="chat-h">Questions? Message us</p>
-    <div class="sheet-links">
-      {messenger && <a href={messenger} data-track="click_messenger">Messenger</a>}
-      {contact.viber && <a href={contact.viber} data-track="click_viber">Viber</a>}
-      {contact.phone && <a href={`tel:${contact.phone}`} data-track="click_call">Call {contact.phoneDisplay ?? ''}</a>}
-    </div>
-    <a class="btn btn-primary sheet-book" href="/book/" data-track="click_book">Book online</a>
-    <p class="sheet-app"><a href="/app/" data-track="click_app">Get the FreshStart app: book and check your booking anytime</a></p>
-    <form method="dialog"><button class="sheet-close">Close</button></form>
-  </dialog>
-  <dialog class="sheet" id="svc-sheet" aria-labelledby="svc-h">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <p class="sheet-h" id="svc-h">Services</p>
-    <ul class="sheet-list">{services.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
-    <form method="dialog"><button class="sheet-close">Close</button></form>
-  </dialog>
-
-
   <script>
-    // Bottom sheets (Chat, Services): native <dialog>, closed by the Close button, Escape or a tap outside.
-    document.querySelectorAll<HTMLElement>('[data-sheet]').forEach((b) => b.addEventListener('click', () => {
-      (document.getElementById(b.dataset.sheet!) as HTMLDialogElement | null)?.showModal();
-    }));
-    document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
-    // Close the desktop Services menu on outside click.
-    document.addEventListener('click', (e) => {
-      const m = document.querySelector<HTMLDetailsElement>('.svc-menu');
-      if (m?.open && !m.contains(e.target as Node)) m.open = false;
+    // Menus: close on an outside click or Escape. They open and close without JavaScript too.
+    const menus = () => document.querySelectorAll<HTMLDetailsElement>('.svc-menu[open], .mob-menu[open]');
+    document.addEventListener('click', (e) => menus().forEach((m) => { if (!m.contains(e.target as Node)) m.open = false; }));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') menus().forEach((m) => { m.open = false; m.querySelector('summary')?.focus(); });
     });
 
     // The website is a normal website again (the installable app lives at /app/).

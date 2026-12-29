@@ -1,5 +1,4 @@
 ---
-import AppStrip from '../components/AppStrip.astro';
 import Base from '../layouts/Base.astro';
 import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
@@ -11,7 +10,7 @@ const hasTeam = findImage('about-team') !== null;
 const hasTraining = findImage('about-cleaner') !== null;
 ---
 <Base title="About FreshStart Cleaning Co. | Trained, Local Crews in QC" description="Who FreshStart is, how we work in North Quezon City, and the promises behind every job: fixed prices, photo reports and a free 48-hour re-clean." ogSlot="about-cleaner" jsonLd={[breadcrumbs(Astro.site!, [['About', '/about/']])]}>
-  <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><p>FreshStart Cleaning Co. (freshstartcleaningqc.com) is a house cleaning company in North Quezon City, Philippines. We clean homes, rentals and small businesses in {biz.areas.join(', ')}, and travel to North Caloocan and the rest of Quezon City for ₱250 more a visit.</p><AppStrip light /></div></section>
+  <section class="hero"><div class="wrap"><h1>About FreshStart Cleaning Co.</h1><p>FreshStart Cleaning Co. (freshstartcleaningqc.com) is a house cleaning company in North Quezon City, Philippines. We clean homes, rentals and small businesses in {biz.areas.join(', ')}, and travel to North Caloocan and the rest of Quezon City for ₱250 more a visit.</p></div></section>
   <div class="wrap">
     {hasTeam && <SiteImage slot="about-team" class="section-img" sizes="(min-width: 1080px) 1040px, 100vw" />}
     <section class={`section${hasTraining ? ' split' : ''}`}>
