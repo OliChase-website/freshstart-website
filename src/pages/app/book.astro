@@ -6,7 +6,8 @@
 import AppShell from '../../layouts/AppShell.astro';
 import { icons } from '../../app/icons';
 import PhotoPicker from '../../components/PhotoPicker.astro';
-import { AREAS, OUTSIDE_AREAS, HOME_ADDONS, MEMBER_OFFER } from '../../lib/pricing.js';
+import { AREAS, OUTSIDE_AREAS, HOME_ADDONS, CAR, VHC } from '../../lib/pricing.js';
+import { MAIN, ONCE, PLANS, inApp, hrefOf } from '../../app/services';
 
 // Home sizes shown as buttons. sqm feeds the per-sqm price. Larger or smaller homes type the exact size.
 const SIZES: { id: string; label: string; hint: string }[] = [
@@ -17,23 +18,7 @@ const SIZES: { id: string; label: string; hint: string }[] = [
   { id: 'house', label: 'House', hint: 'up to 120 sqm' },
 ];
 const times: [string, string][] = [['07:00', '7 AM'], ['08:00', '8 AM'], ['09:00', '9 AM'], ['10:00', '10 AM'], ['11:00', '11 AM'], ['13:00', '1 PM'], ['14:00', '2 PM'], ['15:00', '3 PM'], ['16:00', '4 PM'], ['17:00', '5 PM'], ['18:00', '6 PM']];
-// Main choices (step 1). Everything else sits under "More services".
-const MAIN: [string, string, string, string][] = [
-  ['standard', 'Home cleaning', 'A regular clean of every room', 'standard'],
-  ['deep', 'Deep clean', 'Top to bottom, kitchen and bathroom scrubbed', 'deep'],
-  ['moveout', 'Move-in or move-out', 'For an empty home', 'moveout'],
-];
-// More services: in-app ones first, then ones that open the full website form.
-const MORE: [string, string, string, boolean][] = [
-  ['afterparty', 'After-party clean-up', 'afterparty', true],
-  ['airbnb', 'Airbnb turnover', 'airbnb', true],
-  ['office_std', 'Office, shop or clinic', 'office', true],
-  ['office_deep', 'Office deep clean', 'office', true],
-  ['driveway', 'Pressure washing', 'pressure', false],
-  ['carwash', 'Car wash at home', 'car', false],
-  ['vhc', 'Property Care', 'property', false],
-  ['other', 'Something else', 'more', false],
-];
+// Services come from src/app/services.ts. Step 1 lists one-time jobs only; monthly plans start from the app home screen.
 ---
 <AppShell title="Book a cleaning | FreshStart" bare>
   <div class="bk">
@@ -48,20 +33,19 @@ const MORE: [string, string, string, boolean][] = [
       <section data-step="service">
         <h1>What do you need?</h1>
         <input type="radio" name="service" value="membership_home" hidden />
-        {MAIN.map(([id, label, sub, ic]) => (
+        {PLANS.filter((p) => inApp(p.id)).map((p) => <input type="radio" name="service" value={p.id} hidden />)}
+        {MAIN.map(({ id, label, sub }) => (
           <label class="pick">
             <input type="radio" name="service" value={id} />
-            <span><i set:html={icons[ic]} /><b>{label}</b><small>{sub} · from <strong data-from={id}></strong></small></span>
+            <span><i set:html={icons[id]} /><b>{label}</b><small>{sub} · from <strong data-from={id}></strong></small></span>
           </label>
         ))}
-        <details class="more">
-          <summary>More services</summary>
-          <div class="more-grid">
-            {MORE.map(([id, label, ic, inApp]) => inApp
-              ? <label class="mini"><input type="radio" name="service" value={id} /><span><i set:html={icons[ic]} />{label}</span></label>
-              : <a class="mini" href={`/book/?service=${id}&source=app`}><span><i set:html={icons[ic]} />{label}</span></a>)}
-          </div>
-        </details>
+        <h2>More services</h2>
+        <div class="more-grid">
+          {ONCE.map((s) => inApp(s.id)
+            ? <label class="mini"><input type="radio" name="service" value={s.id} /><span><i set:html={icons[s.icon]} />{s.label}{s.from && <small>from {s.from}</small>}</span></label>
+            : <a class="mini" href={hrefOf(s.id)}><span><i set:html={icons[s.icon]} />{s.label}<small>Free quote</small></span></a>)}
+        </div>
       </section>
 
       <!-- 2. How big is your home? (price on every option) -->
@@ -73,7 +57,8 @@ const MORE: [string, string, string, boolean][] = [
           ))}
           <button type="button" class="link" data-exact-open>I know the exact size</button>
         </div>
-        <label class="field" data-k="exact" hidden>Floor area in sqm (count every floor)
+        <p class="note" data-svc-note hidden></p>
+        <label class="field" data-k="exact" hidden><span data-exact-label>Floor area in sqm (count every floor)</span>
           <input name="sqm" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 60" />
         </label>
         <label class="field" data-baths hidden>Bathrooms
@@ -100,6 +85,38 @@ const MORE: [string, string, string, boolean][] = [
           <label class="check"><input type="checkbox" name="linen" /><span>Linen exchange (+₱320)</span></label>
           <label class="check"><input type="checkbox" name="backToBack" /><span>Back-to-back check-out and check-in (+₱200)</span></label>
         </div>
+
+        <!-- Junk removal -->
+        <div data-k="junk" hidden>
+          <label class="addon"><span>Bulky items<small>Sofa, cabinet, bed, fridge: 1 each. A 3-piece sofa set is 3.</small></span><input type="number" min="0" max="1000" inputmode="numeric" placeholder="0" name="bulky" /></label>
+          <label class="addon"><span>Sacks or boxes<small>Rice-sack size</small></span><input type="number" min="0" max="1000" inputmode="numeric" placeholder="0" name="sacks" /></label>
+          <label class="check"><input type="checkbox" name="heavy" /><span>Includes cement, tiles, soil, sand or other construction debris</span></label>
+        </div>
+
+        <!-- Boarding house rooms -->
+        <label class="field" data-k="rooms" hidden>Number of rooms<input name="rooms" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 3" /></label>
+
+        <!-- Pressure washing -->
+        <div data-k="pw" hidden>
+          <label class="check"><input type="checkbox" name="moss" /><span>Moss or algae treatment (+₱15 per sqm)</span></label>
+          <label class="addon" data-stains><span>Oil stains to treat<small>₱300 each</small></span><input type="number" min="0" max="20" value="0" inputmode="numeric" name="stains" /></label>
+        </div>
+
+        <!-- Monthly car plan, Vacant House Care, Lot Care Plan -->
+        <div data-k="carplan" hidden>
+          {Object.entries(CAR).map(([k, c]) => <label class="opt"><input type="radio" name="carType" value={k} /><span><b>{c.label}</b><small>4 washes a month</small><em>₱{c.plan.toLocaleString('en-PH')}/mo</em></span></label>)}
+        </div>
+        <div data-k="vhc" hidden>
+          {Object.entries(VHC).map(([k, v]) => <label class="opt"><input type="radio" name="plan" value={k} /><span><b>{String(v[0]).split(/[,:] /)[0]}</b><small>{String(v[0]).split(/[,:] /).slice(1).join(', ')}</small><em>₱{v[1].toLocaleString('en-PH')}/mo</em></span></label>)}
+        </div>
+        <label class="check" data-k="lotplan" hidden><input type="checkbox" name="rainyCut" /><span>Second cut each month in the rainy season (June to October)</span></label>
+
+        <!-- Cars: the service itself, or added to a cleaning visit -->
+        <details class="more" data-k="cars" hidden>
+          <summary data-cars-title>Add a car wash (optional)</summary>
+          {Object.entries(CAR).map(([k, c]) => <label class="addon"><span>{c.label}<small>₱{c.wash} each: wash, vacuum and wipe-down</small></span><input type="number" min="0" max="6" value="0" inputmode="numeric" data-car={k} /></label>)}
+          <p class="hint" data-cars-hint></p>
+        </details>
 
         <!-- One-time home extras -->
         <div data-k="extras" hidden>
@@ -214,7 +231,9 @@ const MORE: [string, string, string, boolean][] = [
   .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .mini{position:relative;display:block;text-decoration:none;color:var(--ink)}
   .mini span{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;font-size:14px;min-height:84px;cursor:pointer}
-  .mini span i{color:var(--lagoon)}
+  .mini span i{color:var(--lagoon);width:26px;height:26px}
+  .mini span i svg{width:100%;height:100%;display:block}
+  .mini small{font-weight:500;font-size:13px;color:var(--ink-muted);margin-top:auto}
   .mini input:checked + span{box-shadow:inset 0 0 0 3px var(--lagoon)}
   .opt{display:block;position:relative;margin:0 0 8px}
   .opt > span{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;min-height:64px}
@@ -268,7 +287,7 @@ const MORE: [string, string, string, boolean][] = [
 <script>
 import 'leaflet/dist/leaflet.css';
 import { mountPicker } from '../../lib/photos';
-import { quote, SERVICES, NORTH_CALOOCAN, isOutside, AREAS, membershipPlan, MEMBER_OFFER, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
+import { quote, SERVICES, NORTH_CALOOCAN, isOutside, AREAS, membershipPlan, MEMBER_OFFER, junkText, PAY_LABEL, homePlanPrice, deepCleanWorth, worthText } from '../../lib/pricing.js';
 import { isClosed } from '../../lib/closed.js';
 import { session, place, saved, trackUrl, payUrl, peso, esc, fmtDate, fmtTime } from '../../app/core';
 
@@ -284,7 +303,8 @@ const checked = (n: string) => !!el(n)?.checked;
 
 const STEPS = ['service', 'size', 'when', 'details', 'review'] as const;
 type Step = typeof STEPS[number];
-const HOME_SIZED = ['standard', 'deep', 'moveout', 'afterparty', 'membership_home'];
+const HOME_SIZED = ['standard', 'deep', 'moveout', 'afterparty', 'postreno', 'membership_home'];
+const LOTS = ['lotcut', 'lotclear', 'lotplan'];
 const SQM: Record<string, number> = { studio: 25, '1br': 40, '2br': 55, '3br': 85, house: 120 };
 // Usual number of bathrooms for each size button; the customer can change it.
 const BATHS: Record<string, string> = { studio: '1', '1br': '1', '2br': '1', '3br': '2', house: '3' };
@@ -324,10 +344,17 @@ function data(over: Record<string, any> = {}) {
     if (s.addons && !over.noAddons) for (const a of $$<HTMLInputElement>('[data-addon]')) d.addons[a.dataset.addon!] = a.type === 'checkbox' ? a.checked : Number(a.value) || 0;
   } else if (s?.kind === 'airbnb') {
     d.unit = AIRBNB_UNIT[size] || ''; d.linen = checked('linen'); d.backToBack = checked('backToBack');
-  }
+  } else if (s?.kind === 'junk') {
+    d.bulky = val('bulky'); d.sacks = val('sacks'); d.heavy = checked('heavy');
+  } else if (s?.kind === 'rooms') d.rooms = val('rooms');
+  else if (s?.kind === 'pw') { d.sqm = sqm; d.moss = checked('moss'); if (s.stains) d.stains = val('stains'); }
+  else if (s?.kind === 'carplan') d.carType = radio('carType');
+  else if (s?.kind === 'vhc') { d.plan = radio('plan'); d.sqm = sqm; }
+  else if (s?.kind === 'lotcut' || s?.kind === 'lotplan' || s?.kind === 'quote') { d.sqm = sqm; d.rainyCut = s.kind === 'lotplan' && checked('rainyCut'); }
+  if ((s?.car && !over.noAddons) || s?.kind === 'cars') for (const c of $$<HTMLInputElement>('[data-car]')) for (let n = Math.min(6, Number(c.value) || 0); n > 0; n--) d.cars.push({ type: c.dataset.car });
   return d;
 }
-const priceOf = (over: Record<string, any>) => { const q = quote({ ...data(over), date: '' }); return q.errors.length ? 0 : q.total; };
+const priceOf = (over: Record<string, any>) => { const q = quote({ ...data(over), date: '' }); return q.errors.length ? 0 : q.total || q.estimate || 0; };
 const monthlyOf = (over: Record<string, any> = {}) => { const d = data(over); const t = plan.tiers.find((x: any) => x.name === d.tier); const n = Number(d.sqm); return t && n > 0 && n <= plan.maxSqm ? homePlanPrice(t, n, d.bathrooms) : 0; };
 
 // ---- static "from" prices on step 1 ----
@@ -360,14 +387,26 @@ function render() {
   $$('[data-step]').forEach((x) => (x.hidden = x.dataset.step !== step));
   $('[data-stepno]').textContent = `Step ${i + 1} of ${STEPS.length}`;
   $('[data-progress]').style.width = `${((i + 1) / STEPS.length) * 100}%`;
-  $('[data-title]').textContent = !s ? 'One-time cleaning' : d.service === 'membership_home' ? 'Weekly cleaning plan' : s.label;
+  $('[data-title]').textContent = !s ? 'One-time services' : d.service === 'membership_home' ? 'Weekly cleaning plan' : s.label;
   $('[data-foot]').hidden = step === 'service';
 
   // Step 2 parts
   const sized = HOME_SIZED.includes(d.service) || d.service === 'airbnb';
-  $('[data-size-h]').textContent = d.service === 'airbnb' ? 'How big is the unit?' : sized ? 'How big is your home?' : 'How big is the space?';
+  $('[data-size-h]').textContent = d.service === 'airbnb' ? 'How big is the unit?' : sized ? 'How big is your home?' : k === 'junk' ? 'What are we taking?' : k === 'rooms' ? 'How many rooms?'
+    : k === 'cars' ? 'Which cars?' : k === 'carplan' ? 'Which vehicle?' : k === 'vhc' ? 'Choose your plan' : k === 'fixed' ? 'Rented-unit inspection' : LOTS.includes(d.service) ? 'How big is the lot?' : k === 'pw' ? 'How big is the area to wash?' : 'How big is the space?';
+  const svcNote = k === 'fixed' ? 'We visit the unit while your tenant lives there and send you a dated photo report.' : s?.note || '';
+  $('[data-svc-note]').hidden = !svcNote; $('[data-svc-note]').textContent = svcNote;
+  $('[data-exact-label]').textContent = LOTS.includes(d.service) ? 'Lot size in sqm' : k === 'pw' ? 'Area to wash in sqm' : k === 'vhc' ? 'Floor area in sqm (optional; homes over 150 sqm +25%)' : 'Floor area in sqm (count every floor)';
   $('[data-k="sizes"]').hidden = !sized || exactSize;
-  $('[data-k="exact"]').hidden = d.service === 'airbnb' || (sized && !exactSize);
+  $('[data-k="exact"]').hidden = d.service === 'airbnb' || (sized && !exactSize) || ['junk', 'rooms', 'cars', 'carplan', 'fixed'].includes(k);
+  for (const x of ['junk', 'rooms', 'pw', 'carplan', 'vhc', 'lotplan']) $(`[data-k="${x}"]`).hidden = k !== x;
+  $('[data-stains]').hidden = !s?.stains;
+  const cars = $<HTMLDetailsElement>('[data-k="cars"]');
+  cars.hidden = !(k === 'cars' || s?.car);
+  if (k === 'cars') cars.open = true;
+  $('[data-cars-title]').textContent = k === 'cars' ? 'Number of cars' : 'Add a car wash (optional)';
+  $('[data-cars-hint]').textContent = k === 'cars' ? 'One car on its own has a ₱300 call-out fee. Two or more: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
+  (el('instructions') as HTMLTextAreaElement).placeholder = k === 'junk' ? 'e.g. 3-piece sofa set, 3rd floor, no elevator.' : 'e.g. Please focus on the kitchen. We have a dog.';
   $('[data-baths]').hidden = !(k === 'membership' || s?.base);
   $('[data-clinic]').hidden = d.service !== 'office_visit';
   $('[data-k="plan"]').hidden = k !== 'membership';
@@ -402,12 +441,13 @@ function render() {
   if (q.total) {
     price.textContent = s.monthly && !(q.months > 1) ? `${peso(q.total)}/mo` : peso(q.total);
     sub.textContent = q.months > 1 ? `for ${q.months} months, paid now` : s.kind === 'membership' ? 'Pay 1 month now' : q.dueNow && q.dueNow < q.total ? `${peso(q.dueNow)} deposit` : (PAY_LABEL as any)[q.payType] || '';
-  } else { price.textContent = '—'; sub.textContent = k === 'membership' && !d.tier && d.sqm !== '' ? 'Choose how often' : 'Choose your size'; }
+  } else if (q.quoteOnly && !q.errors.length && (k !== 'quote' || q.estimate)) { price.textContent = q.estimate ? `About ${peso(q.estimate)}` : 'Free quote'; sub.textContent = q.estimate ? 'Confirmed from your photos' : 'We reply with a fixed price'; }
+  else { price.textContent = '—'; sub.textContent = !sized && k !== 'sqm' && q.errors[0] ? q.errors[0] : k === 'membership' && !d.tier && d.sqm !== '' ? 'Choose how often' : 'Choose your size'; }
 
   // Review
   if (step === 'review') {
     const addr = [d.street, d.subdivision, isOutside(d.barangay) ? `${d.barangayOther}, ${d.barangay === NORTH_CALOOCAN ? 'Caloocan' : 'QC'}` : d.barangay].filter(Boolean).join(', ');
-    const sizeLabel = exactSize ? `${d.sqm || val('sqm')} sqm` : ($(`input[name=size][value="${radio('size')}"]`)?.parentElement?.querySelector('b')?.textContent || '');
+    const sizeLabel = exactSize || !sized ? (Number(d.sqm) ? `${d.sqm} sqm` : k === 'junk' ? junkText(d) : '') : ($(`input[name=size][value="${radio('size')}"]`)?.parentElement?.querySelector('b')?.textContent || '');
     const what = d.service === 'membership_home'
       ? `Weekly plan: ${({ Tidy: 'every 2 weeks', Fresh: 'every week', Spotless: 'every week + deep clean' } as any)[d.tier] || ''}`
       : s.label;
@@ -418,12 +458,13 @@ function render() {
     ];
     if (d.service === 'membership_home') rows.splice(2, 0, ['Plan length', q.months > 1 ? `${q.months} months, paid now` : 'Month to month']);
     $('[data-review]').innerHTML = rows.filter(([, b]) => b).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
-    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}<tr class="total"><td>${q.months > 1 ? `Total for ${q.months} months` : s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
+    $('[data-lines]').innerHTML = `<table class="lines">${q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.amount === 0 && l.worth ? 'Free' : esc(peso(l.amount))}</td></tr>`).join('')}${q.quoteOnly ? '' : `<tr class="total"><td>${q.months > 1 ? `Total for ${q.months} months` : s.monthly ? 'Per month' : 'Total'}</td><td>${esc(peso(q.total))}</td></tr>`}${q.dueNow && q.dueNow < q.total ? `<tr><td>Due now</td><td>${esc(peso(q.dueNow))}</td></tr>` : ''}</table>`;
+    if (q.quoteOnly && !q.lines.length) $('[data-lines]').innerHTML = `<table class="lines"><tr class="total"><td>${q.estimate ? 'Estimate' : 'Price'}</td><td>${q.estimate ? esc(peso(q.estimate)) : 'Free quote'}</td></tr></table>`;
     const notes = [...q.notes];
     $('[data-notes]').innerHTML = notes.map((n: string) => `<li>${esc(n)}</li>`).join('');
   }
   const next = $<HTMLButtonElement>('[data-next]');
-  if (!next.disabled) next.textContent = step === 'review' ? 'Book now' : 'Next';
+  if (!next.disabled) next.textContent = step === 'review' ? (q.quoteOnly ? 'Send request' : 'Book now') : 'Next';
   return { d, q, s };
 }
 
@@ -438,7 +479,7 @@ function check(): string {
       if (!d.tier) return 'Choose how often.';
       if (MEMBER_OFFER.tiers.includes(d.tier) && !radio('commit')) return 'Choose month to month or 3 months.';
     } else if (s.kind === 'airbnb') { if (!d.unit) return 'Choose the unit size.'; }
-    else if (!d.sqm) return exactSize || !HOME_SIZED.includes(d.service) ? 'Enter the floor area in sqm.' : 'Choose your home size.';
+    else if (['sqm', 'pw', 'lotcut', 'lotplan', 'quote'].includes(s.kind) && !Number(d.sqm)) return LOTS.includes(d.service) ? 'Enter the lot size in sqm.' : s.kind === 'pw' ? 'Enter the area to wash in sqm.' : exactSize || !HOME_SIZED.includes(d.service) ? 'Enter the floor area in sqm.' : 'Choose your home size.';
     if (q.errors.length) return q.errors[0];
   }
   if (step === 'when') {
@@ -465,7 +506,7 @@ function go(to: Step, push = true) {
   render();
   scrollTo(0, 0);
 }
-$('[data-back]').addEventListener('click', () => { if (step !== 'service' && !(step === 'size' && sid() === 'membership_home')) history.back(); else location.href = '/app/'; });
+$('[data-back]').addEventListener('click', () => { if (step !== 'service' && !(step === 'size' && SERVICES[sid()]?.monthly)) history.back(); else location.href = '/app/'; });
 window.addEventListener('popstate', (e) => go((e.state?.step as Step) || 'service', false));
 
 // One tap on a service moves straight to step 2.
@@ -485,7 +526,7 @@ f.addEventListener('submit', async (e) => {
   if (msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   if (step !== 'review') { go(STEPS[STEPS.indexOf(step) + 1]); return; }
   const btn = $<HTMLButtonElement>('[data-next]');
-  btn.disabled = true; btn.textContent = 'Booking…';
+  btn.disabled = true; btn.textContent = 'Sending…';
   try {
     const body = data();
     const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -559,8 +600,11 @@ if (qService && f.querySelector(`input[name=service][value="${qService}"]`)) {
   if (Number(qp.get('sqm')) > 0) { exactSize = true; setVal('sqm', Math.floor(Number(qp.get('sqm')))); }
   if (/^[1-6]$/.test(qp.get('baths') || '')) setVal('bathrooms', qp.get('baths'));
   if (qp.get('term')) setRadio('commit', qp.get('term') === '3' ? '3' : '0');
+  // From the junk removal calculator.
+  for (const k of ['bulky', 'sacks']) if (Number(qp.get(k)) > 0) setVal(k, Math.floor(Number(qp.get(k))));
+  if (qp.get('heavy') === '1') el('heavy').checked = true;
   // Plans have no service list to go back to: Back returns to the app home screen.
-  if (qService === 'membership_home') { history.replaceState({ step: 'size' }, '', location.href); go('size', false); } else go('size');
+  if ((SERVICES as any)[qService].monthly) { history.replaceState({ step: 'size' }, '', location.href); go('size', false); } else go('size');
 } else if (qService && (SERVICES as any)[qService]) {
   location.replace(`/book/?service=${encodeURIComponent(qService)}&source=app`);
 } else render();

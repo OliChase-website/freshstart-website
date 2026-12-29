@@ -1,0 +1,66 @@
+---
+// Junk removal calculator: bulky items + sacks in, load price out. Used on the junk removal page and in the
+// app (/app/prices/). Prices come from quote() in src/lib/pricing.js, the same as the booking forms and the API.
+import { JUNK } from '../lib/pricing.js';
+const { app = false } = Astro.props;
+const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
+---
+<section class="jc" data-jc data-app={app ? '1' : undefined} aria-labelledby="jc-h">
+  <h2 id="jc-h">Junk removal calculator</h2>
+  <p>Count what we should take and see your price right away.</p>
+  <div class="jc-in">
+    <label>Bulky items <input type="number" min="0" max="1000" value="3" inputmode="numeric" data-jc-bulky /></label>
+    <label>Sacks or boxes <input type="number" min="0" max="1000" value="0" inputmode="numeric" data-jc-sacks /></label>
+  </div>
+  <p class="jc-hint">A sofa, armchair, cabinet, bed, fridge or washing machine is 1 bulky item each. A 3-piece sofa set is 3 items.</p>
+  <label class="jc-check"><input type="checkbox" data-jc-heavy /> Includes cement, tiles, soil, sand or other construction debris</label>
+  <div class="jc-out" aria-live="polite">
+    <p class="jc-load" data-jc-load></p>
+    <p class="jc-total" data-jc-total></p>
+    <p class="jc-hint" data-jc-note></p>
+  </div>
+  <a class="btn btn-primary" href={app ? '/app/book/?service=junk' : '/book/?service=junk'} data-jc-book data-track="click_book">Book this price</a>
+  <ul class="jc-loads">{JUNK.loads.map((l: any) => <li><b>{l.label} {peso(l.price)}</b>: up to {l.bulky} bulky items or {l.sacks} sacks</li>)}</ul>
+</section>
+
+<style>
+  .jc { background: var(--surface); border-radius: 22px; box-shadow: 0 0 0 1px var(--line); padding: 20px 16px; margin: 28px 0; }
+  .jc h2 { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+  .jc p { margin: 0 0 12px; }
+  .jc-in { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 480px; }
+  .jc-in label { font-weight: 700; font-size: 15px; }
+  .jc-in input { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 18px; font-weight: 600; color: var(--ink); background: #fff; border: 1.5px solid var(--line); border-radius: 12px; min-height: 52px; padding: 10px 12px; }
+  .jc .jc-hint { font-size: 14px; color: var(--ink-muted); margin: 10px 0; }
+  .jc-check { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .jc-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--lagoon); }
+  .jc-out { background: var(--tile); border-radius: 18px; padding: 14px 16px; margin: 12px 0; }
+  .jc .jc-load { font-weight: 700; margin: 0; }
+  .jc .jc-total { margin: 0; font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1.15; color: var(--lagoon); }
+  .jc-loads { font-size: 14px; color: var(--ink-muted); padding-left: 18px; margin: 14px 0 0; }
+  @media (min-width: 900px) { .jc { padding: 28px; } }
+</style>
+
+<script>
+import { quote, junkLoad, peso, TRANSPORT_OUTSIDE } from '../lib/pricing.js';
+for (const root of document.querySelectorAll<HTMLElement>('[data-jc]')) {
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector(s) as T;
+  const bulky = $<HTMLInputElement>('[data-jc-bulky]'), sacks = $<HTMLInputElement>('[data-jc-sacks]'), heavy = $<HTMLInputElement>('[data-jc-heavy]');
+  const num = (el: HTMLInputElement) => Math.max(0, Math.floor(Number(el.value)) || 0);
+  const draw = () => {
+    const q = quote({ service: 'junk', bulky: num(bulky), sacks: num(sacks), heavy: heavy.checked });
+    const load = junkLoad(num(bulky), num(sacks));
+    const book = $<HTMLAnchorElement>('[data-jc-book]');
+    $('[data-jc-load]').textContent = q.total && load ? load.label : '';
+    $('[data-jc-total]').textContent = q.total ? peso(q.total) : q.quoteOnly ? 'Free quote' : '—';
+    $('[data-jc-note]').textContent = q.errors[0] || (q.total ? `Carry-out, loading and hauling in our six areas. North Caloocan and elsewhere in QC +₱${TRANSPORT_OUTSIDE}. ${q.feeNote}` : q.notes[0]);
+    book.hidden = !!q.errors.length;
+    book.textContent = q.quoteOnly ? 'Send the request' : 'Book this price';
+    const p = new URLSearchParams({ service: 'junk', bulky: String(num(bulky)), sacks: String(num(sacks)) });
+    if (heavy.checked) p.set('heavy', '1');
+    book.href = `${root.dataset.app ? '/app/book/' : '/book/'}?${p}`;
+  };
+  root.addEventListener('input', draw);
+  root.addEventListener('change', draw);
+  draw();
+}
+</script>

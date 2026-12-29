@@ -52,6 +52,25 @@ export const CAR_CALLOUT = 300;
 export const AIRBNB = { studio: ['Studio', 990], '1br': ['1 bedroom', 1290], '2br': ['2 bedrooms', 1690], '3br': ['3 bedrooms or house', 2190] };
 export const VHC = { basic: ['Basic, 2 visits a month', 1990], weekly: ['Weekly, 4 visits a month', 3790], plus: ['Plus: weekly visits + 1 standard clean (up to 80 sqm) + yard sweep', 5990] };
 
+// Junk removal loads (Price Book section 3.8). The small load is 5 bulky items or 15 sacks. The Price Book gives no item
+// count for the half and full truck, so theirs follow its crew hours: 2x and 4x the small load.
+// Dumping fees are never in the price: they are charged at cost.
+export const JUNK = {
+  loads: [
+    { id: 'small', label: 'Small load', bulky: 5, sacks: 15, price: 3490 },
+    { id: 'half', label: 'Half truck', bulky: 10, sacks: 30, price: 5490 },
+    { id: 'full', label: 'Full truck', bulky: 20, sacks: 60, price: 8990 },
+  ],
+  feeNote: 'Dumping fee not included. If the disposal site charges one, we add it at cost and tell you the amount before the pickup.',
+};
+// The smallest load that fits, or null when it needs more than a full truck. A mix of items and sacks shares the
+// space, with 10% leeway (the Price Book quotes 2 bulky items + 10 sacks as a small load).
+export function junkLoad(bulky, sacks) {
+  return JUNK.loads.find((l) => bulky <= l.bulky && sacks <= l.sacks && bulky / l.bulky + sacks / l.sacks <= 1.1) || null;
+}
+const count = (n, one, many) => (n ? `${n} ${n === 1 ? one : many}` : '');
+export const junkText = (d = {}) => [count(Number(d.bulky) || 0, 'bulky item', 'bulky items'), count(Number(d.sacks) || 0, 'sack or box', 'sacks or boxes'), d.heavy ? 'includes construction debris' : ''].filter(Boolean).join(', ');
+
 // Service catalog. kind decides which questions the form asks and how the price is built.
 export const SERVICES = {
   standard: { group: 'Home cleaning', label: 'Standard home clean', kind: 'sqm', base: 1150, rate: 26, bath: 300, addons: true, car: true },
@@ -80,7 +99,8 @@ export const SERVICES = {
   // sofa: { group: 'Sofa and upholstery', label: 'Sofa and upholstery cleaning', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
   // Off until the crew has the equipment: interior detailing (seat shampooing), wax and engine wash.
   // interior: { group: 'Car care at home', label: 'Car interior detailing', kind: 'quote', outdoor: true, note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
-  junk: { group: 'Junk removal', label: 'Junk removal and garbage collection', kind: 'quote', note: 'Quoted from photos. Send the request and we reply with a fixed price.' },
+  junk: { group: 'Junk removal', label: 'Junk removal and hauling', kind: 'junk', min: JUNK.loads[0].price },
+  village: { group: 'Junk removal', label: 'Village garbage collection (for HOAs)', kind: 'quote', note: 'About ₱97 per household a month for weekly collection in a 300-home village. Tell us how many households you have and we reply with a quote after a site visit.' },
   other: { group: 'Something else', label: 'Something else / not sure', kind: 'quote' },
 };
 
@@ -207,8 +227,20 @@ export function quote(b = {}) {
       out.quoteOnly = true;
       if (s.rate && sqm) {
         const raw = s.rate * sqm;
-        out.notes.push(`Estimate: ${peso(raw <= s.min ? s.min : r90(raw))} for ${sqm} sqm, confirmed after we see photos.`);
+        out.estimate = raw <= s.min ? s.min : r90(raw);
+        out.notes.push(`Estimate: ${peso(out.estimate)} for ${sqm} sqm, confirmed after we see photos.`);
       }
+      break;
+    }
+    case 'junk': {
+      const bulky = int(b.bulky, 0, 1000), sacks = int(b.sacks, 0, 1000);
+      if (!bulky && !sacks) { out.errors.push('Enter how many bulky items or sacks we should take.'); break; }
+      const load = junkLoad(bulky, sacks);
+      if (!load) { out.quoteOnly = true; out.notes.push('This is more than one full truck. Send the request with photos and we reply with a fixed price.'); break; }
+      // Cement, tiles, soil and sand reach the truck's weight limit long before it looks full.
+      if (b.heavy && load.id !== 'small') { out.quoteOnly = true; out.notes.push('Construction debris above a small load is priced by weight. Send the request with photos and we reply with a fixed price.'); break; }
+      base = load.price; add(`Junk removal, ${load.label.toLowerCase()}: ${junkText({ bulky, sacks })}`, base);
+      out.feeNote = JUNK.feeNote; out.notes.push(out.feeNote);
       break;
     }
     case 'airbnb': {
