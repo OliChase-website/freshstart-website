@@ -1,16 +1,27 @@
 ---
 name: "Kaligayahan"
 slug: "kaligayahan"
-title: "House Cleaning in Kaligayahan, Novaliches | FreshStart"
-description: "Condo, townhouse and apartment cleaning in Kaligayahan and Zabarte, Quezon City. A 40 sqm unit costs ₱2,190, transport included. Same price on weekends."
-h1: "House cleaning services in Kaligayahan, Quezon City"
-hero: "FreshStart Cleaning Co. cleans condos, townhouses and apartments in Kaligayahan and around Zabarte Road. A one-time clean of a 40 sqm unit costs ₱2,190, with cleaning supplies and transport included."
-services: ["house-cleaning-quezon-city", "move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city", "airbnb-cleaning-quezon-city"]
-faqs: [{"q": "How much is condo cleaning in Kaligayahan?", "a": "A one-time clean costs ₱1,790 for a 25 sqm studio and ₱2,190 for a 40 sqm unit. A deep clean costs ₱3,490 and ₱4,190. Supplies and transport are included."}, {"q": "Do you serve Zabarte Subdivision and North Olympus?", "a": "Yes, when your address is in Barangay Kaligayahan or the Novaliches side of Zabarte Road. Across the boundary in North Caloocan, add ₱250 a visit for transport."}, {"q": "We just bought a townhouse. Should we get a move-in or post-renovation clean?", "a": "Choose a move-in clean if the house is finished and empty. Choose a post-renovation clean if there is still cement, paint or tile dust from recent work."}, {"q": "What does our condo admin need from us?", "a": "It varies by building. Ask about a work permit, gate pass, allowed hours and which elevator to use, then add the details to your booking."}, {"q": "Can I book for a Sunday?", "a": "Yes. We clean Tuesday to Sunday, 7 AM to 9 PM, and Sundays cost the same."}]
+title: "Move-In & House Cleaning in Kaligayahan, QC | FreshStart"
+description: "Move-in, post-renovation and house cleaning in Kaligayahan and Zabarte, QC. An 80 sqm townhouse move-in clean costs ₱5,490, transport included."
+h1: "Move-in and house cleaning in Kaligayahan, Quezon City"
+hero: "FreshStart Cleaning Co. gets new townhouses, condos and apartments ready to live in around Kaligayahan and Zabarte Road. A move-in clean of an 80 sqm townhouse with two bathrooms costs ₱5,490, with supplies and transport included."
+services: ["move-out-cleaning-quezon-city", "post-renovation-cleaning-quezon-city", "deep-cleaning-quezon-city", "house-cleaning-quezon-city"]
+faqs: [{"q": "How much is a move-in clean in Kaligayahan?", "a": "A move-in clean of an empty home costs ₱2,990 for a 25 sqm studio, ₱3,590 for a 40 sqm unit and ₱5,490 for an 80 sqm townhouse with two bathrooms. Supplies and transport are included."}, {"q": "How much is condo cleaning in Kaligayahan?", "a": "A one-time clean costs ₱1,790 for a 25 sqm studio and ₱2,190 for a 40 sqm unit. A deep clean costs ₱3,490 and ₱4,190. Supplies and transport are included."}, {"q": "Do you serve Zabarte Subdivision and North Olympus?", "a": "Yes, when your address is in Barangay Kaligayahan or the Novaliches side of Zabarte Road. Across the boundary in North Caloocan, add ₱250 a visit for transport."}, {"q": "We just bought a townhouse. Should we get a move-in or post-renovation clean?", "a": "Choose a move-in clean if the house is finished and empty. Choose a post-renovation clean if there is still cement, paint or tile dust from recent work."}, {"q": "What does our condo admin need from us?", "a": "It varies by building. Ask about a work permit, gate pass, allowed hours and which elevator to use, then add the details to your booking."}, {"q": "Can I book for a Sunday?", "a": "Yes. We clean Tuesday to Sunday, 7 AM to 9 PM, and Sundays cost the same."}]
 draft: false
 # Add real jobs here as they are done: {"title","service","month","summary","image"}.
 jobs: []
 ---
+## Move-in and post-renovation cleaning in Kaligayahan
+
+New homes often look clean but still have fine dust inside cabinets, on window tracks and along the baseboards. Have the unit cleaned after the last carpenter or aircon installer has finished, and before furniture is delivered.
+
+| Your home | Choose | Price |
+|---|---|---|
+| Finished and empty | [Move-in clean](/book/?service=moveout) | ₱2,990 for a 25 sqm studio, ₱5,490 for an 80 sqm townhouse with two bathrooms |
+| Cement, paint or tile dust from recent work | [Post-renovation clean](/book/?service=postreno) | ₱80 per sqm, from ₱5,990 |
+
+Both include the inside of cabinets, bathrooms, window tracks and floors. See [move-in cleaning](/move-out-cleaning-quezon-city/) or [post-renovation cleaning](/post-renovation-cleaning-quezon-city/) for the full checklist.
+
 ## How much does cleaning cost in Kaligayahan?
 
 Prices go by floor area and bathrooms, with supplies and transport included, as of December 2026.
@@ -23,13 +34,6 @@ Prices go by floor area and bathrooms, with supplies and transport included, as 
 | Townhouse, 80 sqm, 2 bathrooms | ₱3,490 | ₱6,390 | ₱5,490 | ₱5,190 / month | ₱9,290 / month |
 
 Not sure of your floor area? Check your contract or unit plan, or choose the closest size when you [book online](/book/).
-
-## New townhouse or newly turned-over unit
-
-New homes often look clean but still have fine dust inside cabinets, on window tracks and along the baseboards. Have the unit cleaned after the last carpenter or aircon installer has finished, and before furniture is delivered.
-
-- **[Move-in clean](/move-out-cleaning-quezon-city/):** ₱2,990 for a 25 sqm studio, ₱5,490 for an 80 sqm townhouse with two bathrooms.
-- **[Post-renovation clean](/post-renovation-cleaning-quezon-city/):** ₱80 per sqm, from ₱5,990, for cement, paint and tile dust.
 
 ## Quezon City or North Caloocan?
 
