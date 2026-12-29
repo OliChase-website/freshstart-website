@@ -1,14 +1,10 @@
 ---
 import AppShell from '../../layouts/AppShell.astro';
 import { icons } from '../../app/icons';
+import { MAIN, ONCE, PLANS, hrefOf } from '../../app/services';
 import { HOME_PLAN_FROM, SERVICES } from '../../lib/pricing.js';
 const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
-// Home screen keeps it simple: the plan, three one-time cleans, and "More services".
-const services: [string, string, string, string][] = [
-  ['standard', 'Home cleaning', 'A regular clean of every room', '/app/book/?service=standard'],
-  ['deep', 'Deep clean', 'Kitchen and bathroom scrubbed', '/app/book/?service=deep'],
-  ['moveout', 'Move-in or move-out', 'For an empty home', '/app/book/?service=moveout'],
-];
+// Services come from src/app/services.ts: the weekly plan first, then one-time jobs, then the other monthly plans.
 ---
 <AppShell title="FreshStart Cleaning" tab="home">
   <div class="shell">
@@ -36,10 +32,19 @@ const services: [string, string, string, string][] = [
 
     <h2 class="section-h">One-time cleaning</h2>
     <div class="svc-list">
-      {services.map(([id, label, sub, href]) => (
-        <a class="svc-row" href={href}><i set:html={icons[id]} /><span><b>{label}</b><small>{sub} · from {peso((SERVICES as any)[id].min)}</small></span><span set:html={icons.chevron} /></a>
+      {MAIN.map(({ id, label, sub }) => (
+        <a class="svc-row" href={hrefOf(id)}><i set:html={icons[id]} /><span><b>{label}</b><small>{sub} · from {peso((SERVICES as any)[id].min)}</small></span><span set:html={icons.chevron} /></a>
       ))}
-      <a class="svc-row" href="/app/book/"><i set:html={icons.more} /><span><b>More services</b><small>After-party, Airbnb, office, car wash and more</small></span><span set:html={icons.chevron} /></a>
+    </div>
+
+    <h2 class="section-h">More one-time services</h2>
+    <div class="more-svc">
+      {ONCE.map((s) => <a class="svc-tile" href={hrefOf(s.id)}><i set:html={icons[s.icon]} /><b>{s.label}</b><small>{s.from ? `from ${s.from}` : 'Free quote'}</small></a>)}
+    </div>
+
+    <h2 class="section-h">Other monthly plans</h2>
+    <div class="more-svc">
+      {PLANS.map((s) => <a class="svc-tile" href={hrefOf(s.id)}><i set:html={icons[s.icon]} /><b>{s.label}</b><small>from {s.from}</small></a>)}
     </div>
 
     <div class="promise">
@@ -109,5 +114,10 @@ findActive().then((a) => {
   .svc-row > i{width:44px;height:44px;border-radius:14px;background:var(--lagoon-soft);color:var(--lagoon);display:grid;place-items:center;flex:none}
   .svc-row > span:nth-child(2){flex:1;min-width:0}
   .svc-row b{display:block;font-size:17px}
+  .more-svc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 18px 16px}
+  .svc-tile{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);text-decoration:none;color:var(--ink);min-height:104px}
+  .svc-tile i{color:var(--lagoon);width:24px;height:24px}
+  .svc-tile b{font-size:15px;line-height:1.25}
+  .svc-tile small{font-size:13px;color:var(--ink-muted);margin-top:auto}
   .svc-row small{display:block;font-size:14px;color:var(--ink-muted)}
 </style>

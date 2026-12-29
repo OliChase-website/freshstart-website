@@ -34,6 +34,8 @@ The build fails on purpose if a service or area page title is over 60 characters
 
 All home prices come from `src/lib/pricing.js` (rates for one-time cleans) and `src/data/membership.json` (`rate` of each Home plan). The price calculator (`src/components/PriceCalc.astro`: home, prices, plans and home cleaning pages, and `/app/prices/`), both booking forms and the booking API all use `quote()` from that file, so change a price there and it changes everywhere. The example tables in `src/content/services/*.md` are typed by hand: update them too.
 
+Junk removal loads and prices are in `JUNK` in the same file (the small load is 5 bulky items or 15 sacks; the half and full truck limits follow the Price Book crew hours). The customer app lists its services from `src/app/services.ts`; the build fails if a service in `pricing.js` is missing there.
+
 ## Service page frontmatter
 
 ```yaml
@@ -75,7 +77,7 @@ Each page automatically gets: canonical URL, Open Graph tags, LocalBusiness + Se
 | Car wash at home (basic wash, vacuum, wipe-down) | /car-wash-at-home-quezon-city/ |
 | Property Care (vacant house care) | /property-care-quezon-city/ |
 | Grass cutting and vacant lot care | /grass-cutting-quezon-city/ |
-| Junk removal and garbage collection | /junk-removal-quezon-city/ |
+| Junk removal | /junk-removal-quezon-city/ |
 | Mattress cleaning, carpet cleaning (drafts, hidden) | /mattress-cleaning-quezon-city/, /carpet-cleaning-quezon-city/ |
 
 Every old URL (/house-cleaning/deep-cleaning/, /membership/ and so on) 301-redirects to its new page via `public/_redirects`.

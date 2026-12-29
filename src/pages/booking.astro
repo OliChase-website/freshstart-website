@@ -99,6 +99,7 @@ import PhotoPicker from '../components/PhotoPicker.astro';
           <dt>Area</dt><dd data-area></dd>
         </dl>
         <table data-lines></table>
+        <p data-feenote class="muted small"></p>
         <p data-paid class="muted"></p>
       </div>
       <p class="muted">Questions or changes? Call or Viber <a href="tel:+639279373886">0927 937 3886</a> or <a href="https://m.me/freshstartcleaningcor">message us on Messenger</a>.</p>
@@ -159,6 +160,7 @@ function render(b) {
   renderExtras(b);
   renderPhotos(b.photos || [], b.status);
   $('[data-lines]').innerHTML = (b.lines || []).map((l) => `<tr><td>${l.label.replace(/</g, '&lt;')}${l.worth ? `<small>Normally ${l.worth[0] === l.worth[1] ? peso(l.worth[1]) : `${peso(l.worth[0])}–${peso(l.worth[1])}`}</small>` : ''}</td><td>${peso(l.amount)}</td></tr>`).join('') + (b.total ? `<tr><td><b>Total</b></td><td><b>${peso(b.total)}</b></td></tr>` : '');
+  set('[data-feenote]', b.feeNote || (b.status === 'quote_requested' && b.estimate ? `Estimate: ${peso(b.estimate)}. We confirm the final price once we see your photos.` : ''));
   set('[data-paid]', b.paid ? `Paid: ${peso(b.paid)}${b.balance ? ` · Balance due on the day: ${peso(b.balance)}` : ' · Paid in full'}` : '');
   const next = {
     awaiting_payment: 'Thanks! Your date is held for 24 hours. Pay using the details below, then enter your reference number. We email your confirmation once we have checked the payment.',
@@ -243,7 +245,7 @@ async function load() {
   const res = await fetch(`/api/bookings/${encodeURIComponent(ref)}?t=${encodeURIComponent(t)}`);
   if (!res.ok) throw new Error();
   render(await res.json());
-  if (p.get('new')) { $('[data-booked]').hidden = false; history.replaceState(null, '', location.href.replace(/&new=1|&photos=retry/g, '')); }
+  if (p.get('new')) { if ($('[data-status]').textContent === 'Quote requested') $('[data-booked]').innerHTML = '<b>Request sent.</b> We emailed you a copy.'; $('[data-booked]').hidden = false; history.replaceState(null, '', location.href.replace(/&new=1|&photos=retry/g, '')); }
   if (p.get('photos') === 'retry') { say('Your booking is saved, but some photos did not upload. Please add them again here.'); $('[data-photocard]').scrollIntoView({ block: 'center' }); }
   if (location.hash === '#photos') $('[data-photocard]').scrollIntoView({ block: 'center' });
   if (location.hash === '#details' && !$('[data-extras]').hidden) { $('[data-extras-open]').click(); $('[data-extras]').scrollIntoView(); }

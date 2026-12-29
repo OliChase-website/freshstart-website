@@ -112,7 +112,7 @@ function headline(l: Live) {
 function render() {
   const b = booking;
   const parts: string[] = [];
-  if (isNew) parts.push(`<p class="status live" style="margin:0 0 10px">Booked: ${esc(b.ref)}</p>`);
+  if (isNew) parts.push(`<p class="status live" style="margin:0 0 10px">${b.status === 'quote_requested' ? 'Request sent' : 'Booked'}: ${esc(b.ref)}</p>`);
   if (b.status === 'cancelled') pill.textContent = 'Booking cancelled';
 
   // Payment comes first while the booking is unconfirmed.
@@ -124,7 +124,7 @@ function render() {
     parts.push(`<h2 class="track-h">Payment sent</h2><p class="muted" style="margin:0 0 4px">We're checking it in our GCash or bank app and will email your confirmation soon.</p>`);
   } else if (b.status === 'quote_requested') {
     pill.textContent = 'Quote requested';
-    parts.push(`<h2 class="track-h">Quote requested</h2><p class="muted" style="margin:0">We'll reply with a fixed price, usually within the hour on weekdays.</p>`);
+    parts.push(`<h2 class="track-h">Quote requested</h2><p class="muted" style="margin:0">${b.estimate ? `Our estimate is <b>${esc(peso(b.estimate))}</b>. We confirm the final price` : 'We\'ll reply with a fixed price'}, usually within the hour on weekdays.</p>`);
   }
 
   if (live && !['awaiting_payment', 'quote_requested'].includes(b.status)) {
@@ -153,11 +153,12 @@ function render() {
   parts.push(`<p class="group-h" style="margin:8px 0 6px">Booking ${esc(b.ref)}</p><dl class="kv">
     <dt>Service</dt><dd>${esc(b.service)}</dd>
     ${b.date ? `<dt>${b.monthly ? 'First visit' : 'Date'}</dt><dd>${esc(fmtDate(b.date))}, ${esc(fmtTime(b.time))}</dd>` : ''}
-    <dt>Total</dt><dd>${esc(peso(b.total))}</dd>
-    <dt>Paid</dt><dd>${esc(peso(b.paid))}</dd>
+    ${b.total ? `<dt>Total</dt><dd>${esc(peso(b.total))}</dd>
+    <dt>Paid</dt><dd>${esc(peso(b.paid))}</dd>` : ''}
     ${b.balance && b.status !== 'awaiting_payment' ? `<dt>Balance</dt><dd>${esc(peso(b.balance))}${b.status === 'confirmed' ? ' on the day' : ''}</dd>` : ''}
     <dt>Status</dt><dd>${esc(b.statusLabel || '')}</dd>
   </dl>
+  ${b.feeNote ? `<p class="muted" style="margin:8px 0 0;font-size:14px">${esc(b.feeNote)}</p>` : ''}
   <p style="margin:12px 0 4px"><a href="${esc(payUrl(b.ref, t))}${b.extrasAt ? '' : '#details'}">${b.extrasAt ? 'View full booking and access details' : 'Add access details and instructions'}</a></p>${['cancelled', 'completed'].includes(b.status) ? '' : `<p style="margin:4px 0"><a href="${esc(payUrl(b.ref, t))}#photos">${b.photos?.length ? `Photos of your place (${b.photos.length})` : 'Add photos of your place'}</a></p>`}`);
 
   body.innerHTML = parts.join('');

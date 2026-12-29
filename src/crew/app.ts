@@ -11,7 +11,7 @@ type Job = {
   customerName: string; customerMobile: string; onsiteName: string; onsiteMobile: string;
   address: string; landmark: string; barangay: string; destination: Pos | null;
   access: string; parking: string; pets: string; someoneHome: string; utilities: string; buildingRules: string;
-  focus: string; avoid: string; instructions: string; photos?: string[];
+  focus: string; avoid: string; instructions: string; haul?: string; photos?: string[];
   team: { id: number; name: string }[]; trackingByMe: boolean; balanceDue: number;
 };
 
@@ -348,6 +348,7 @@ function renderJob(id: number) {
     ? `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}`
     : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([j.address, j.barangay, 'Quezon City'].filter(Boolean).join(', '))}`;
   const notes: [string, string, string?][] = [
+    ['To haul', j.haul || ''],
     ['Someone home', j.someoneHome], ['How to get in', j.access], ['Parking', j.parking], ['Pets', j.pets],
     ['Water and power', j.utilities], ['Building rules', j.buildingRules], ['Focus on', j.focus], ['Do not touch', j.avoid, 'avoid'], ['Instructions', j.instructions],
   ];

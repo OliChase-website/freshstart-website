@@ -106,7 +106,15 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
           <label data-show="carplan">Vehicle <select name="carType"><option value="">Choose</option>{Object.entries(CAR).map(([k, v]) => <option value={k}>{v.label} ({peso(v.plan)} a month)</option>)}</select></label>
           <label data-show="vhc">Plan <select name="plan"><option value="">Choose</option>{Object.entries(VHC).map(([k, v]) => <option value={k}>{v[0]} ({peso(v[1])} a month)</option>)}</select></label>
           <label data-show="lotplan" class="check"><input type="checkbox" name="rainyCut"> Second cut each month in the rainy season (June to October)</label>
-          <label data-show="describe">What do you need? (optional) <textarea name="instructions" rows="3" maxlength="1000" placeholder="e.g. 2 broken cabinets and 8 sacks of debris"></textarea></label>
+          <div data-show="junk">
+            <div class="size-row size-half">
+              <label>Bulky items <input name="bulky" type="number" min="0" max="1000" inputmode="numeric" placeholder="0"></label>
+              <label>Sacks or boxes <input name="sacks" type="number" min="0" max="1000" inputmode="numeric" placeholder="0"></label>
+            </div>
+            <p class="hint">A sofa, armchair, cabinet, bed, fridge or washing machine is 1 bulky item each. A 3-piece sofa set is 3 items.</p>
+            <label class="check"><input type="checkbox" name="heavy"> Includes cement, tiles, soil, sand or other construction debris</label>
+          </div>
+          <label data-show="describe"><span data-describe-label>What do you need? (optional)</span> <textarea name="instructions" rows="3" maxlength="1000"></textarea></label>
 
           <div data-show="cars">
             <p class="q" data-cars-title>Cars</p>
@@ -240,6 +248,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
 .car-row select{width:auto!important;display:inline-block!important;margin:0!important}
 .car-row .check{margin:0!important}
 .size-row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.size-half{grid-template-columns:1fr 1fr}
 /* Summary */
 .sum{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin:20px 0 0}
 .sum-title{font-weight:700;margin:0 0 6px}
@@ -302,6 +311,9 @@ if (SERVICES[svcParam]?.kind === 'membership') {
 if (Number(qp.get('sqm')) > 0) { $<HTMLInputElement>('[name=planSqm]').value = qp.get('sqm')!; $<HTMLInputElement>('[name=sqm]').value = qp.get('sqm')!; }
 // From the price calculator: bathrooms and payment term.
 if (/^[1-6]$/.test(qp.get('baths') || '')) for (const n of ['planBaths', 'bathrooms']) $<HTMLSelectElement>(`[name=${n}]`).value = qp.get('baths')!;
+// From the junk removal calculator.
+for (const k of ['bulky', 'sacks']) if (Number(qp.get(k)) > 0) $<HTMLInputElement>(`[name=${k}]`).value = String(Math.floor(Number(qp.get(k))));
+if (qp.get('heavy') === '1') $<HTMLInputElement>('[name=heavy]').checked = true;
 if (qp.get('term')) setRadio('term', qp.get('term')!);
 if (qp.get('tier')) setRadio('tier', qp.get('tier')!);
 if (qp.get('band') !== null && qp.get('band') !== '') { setRadio('bandBusiness', qp.get('band')!); }
@@ -325,10 +337,10 @@ function data() {
   const fd = new FormData(f);
   const d: Record<string, any> = {};
   for (const [k, v] of fd.entries()) if (!['mode', 'planFor', 'onceService', 'bandBusiness', 'planSqm', 'planBaths', 'specialInstructions'].includes(k)) d[k] = v;
-  for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'consent']) d[k] = !!fd.get(k);
+  for (const k of ['linen', 'backToBack', 'moss', 'rainyCut', 'isClinic', 'heavy', 'consent']) d[k] = !!fd.get(k);
   d.service = serviceId();
   const s = SERVICES[d.service];
-  if (s?.kind !== 'quote') d.instructions = String(fd.get('specialInstructions') || ''); // quote jobs describe the work in step 1
+  if (!['quote', 'junk'].includes(s?.kind)) d.instructions = String(fd.get('specialInstructions') || ''); // quote and junk jobs describe the work in step 1
   if (s?.kind === 'membership') {
     if (s.plan === 'home') { d.sqm = String(fd.get('planSqm') || ''); d.bathrooms = String(fd.get('planBaths') || '1'); d.band = ''; }
     else { d.band = radio('bandBusiness'); d.sqm = ''; d.bathrooms = ''; }
@@ -394,8 +406,11 @@ function update() {
   show('pw', k === 'pw');
   show('stains', !!s?.stains);
   show('cars', k === 'cars' || !!s?.car);
-  show('describe', k === 'quote');
-  show('extra-note', k !== 'quote');
+  show('junk', k === 'junk');
+  show('describe', k === 'quote' || k === 'junk');
+  show('extra-note', k !== 'quote' && k !== 'junk');
+  $('[data-describe-label]').textContent = k === 'junk' ? 'What are we taking, and from which floor? (optional)' : 'What do you need? (optional)';
+  $<HTMLTextAreaElement>('[name=instructions]').placeholder = k === 'junk' ? 'e.g. 3-piece sofa set, 3rd floor, no elevator' : 'e.g. New kitchen and bathroom, work ends on Friday';
   $('[data-cars-title]').textContent = k === 'cars' ? 'Cars to wash' : 'Add a car wash (optional)';
   $('[data-cars-hint]').textContent = k === 'cars' ? 'One car on its own has a ₱300 call-out fee. Two or more: no call-out fee.' : 'No call-out fee when added to a cleaning visit.';
   if (k === 'cars' && !carList.children.length) { addCar(); return; } // addCar() runs update() again with the car in it
@@ -423,7 +438,7 @@ function update() {
   lines.innerHTML = q.lines.map((l: any) => `<tr><td>${esc(l.label)}${l.worth ? `<small>${esc(worthText(l.worth).replace(/^worth/, 'Normally'))}</small>` : ''}</td><td>${l.worth && l.worth[0] === l.worth[1] ? `<s>${esc(peso(l.worth[1]))}</s>` : ''}${peso(l.amount)}</td></tr>`).join('') + (q.total ? `<tr><td><b>Total</b></td><td>${peso(q.total)}</td></tr>` : '');
 
   const price = $('[data-bar-price]'), sub = $('[data-bar-sub]');
-  if (q.quoteOnly) { price.textContent = 'Free quote'; sub.textContent = 'We reply with a fixed price'; }
+  if (q.quoteOnly) { price.textContent = q.estimate ? `About ${peso(q.estimate)}` : 'Free quote'; sub.textContent = q.estimate ? 'We confirm it from your photos' : 'We reply with a fixed price'; }
   else if (q.total) { price.textContent = s?.monthly ? `${peso(q.total)}${q.months! > 1 ? '' : '/mo'}` : peso(q.total); sub.textContent = q.months! > 1 ? `for ${q.months} months, paid now` : s?.kind === 'membership' ? 'Pay 1 month now' : q.dueNow < q.total ? `${peso(q.dueNow)} deposit now` : PAY_LABEL[q.payType]; }
   else { price.textContent = '—'; sub.textContent = s ? (q.errors[0] || '') : 'Choose a service'; }
   const btn = $<HTMLButtonElement>('[data-submit]');

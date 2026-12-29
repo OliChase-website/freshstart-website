@@ -8,6 +8,7 @@ import SiteImage from '../components/SiteImage.astro';
 import AreasServed from '../components/AreasServed.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import Faqs from '../components/Faqs.astro';
+import JunkCalc from '../components/JunkCalc.astro';
 import FirstClean from '../components/FirstClean.astro';
 import biz from '../data/business.json';
 import { areaServed, breadcrumbs, provider } from '../lib/schema';
@@ -36,7 +37,7 @@ const bookHref = `/book/?service=${d.book}${d.bookQuery ? `&${d.bookQuery}` : ''
 // Booking steps follow how /book/ charges the service (see src/lib/pricing.js): monthly plans pay the
 // first month, quote-only services are confirmed from photos first, everything else pays online.
 const monthly = ['membership_home', 'membership_business', 'carplan', 'vhc', 'lotplan'].includes(d.book);
-const quoted = ['postreno', 'other', 'sofa', 'junk'].includes(d.book);
+const quoted = ['postreno', 'other', 'sofa'].includes(d.book);
 const steps = [
   quoted
     ? ['Book online.', 'Tell us the job and send a few photos. We confirm your fixed price.']
@@ -46,7 +47,7 @@ const steps = [
     : quoted
       ? ['Pay by GCash or bank transfer.', 'You pay only after we confirm your price: a 30% deposit, then the balance after you check the work.']
       : ['Pay the deposit by GCash or bank transfer.', 'Pay a 30% deposit to hold your slot, and the balance after you check the work.'],
-  ['We clean.', 'Our crew arrives with the supplies for your job and sends you a photo report.'],
+  d.book === 'junk' ? ['We haul it away.', 'Our crew carries everything out, loads the truck and sends you a photo report.'] : ['We clean.', 'Our crew arrives with the supplies for your job and sends you a photo report.'],
 ];
 
 const crumbs = [
@@ -97,6 +98,7 @@ const msg = `Hi FreshStart! I have a question about ${label.toLowerCase()}.`;
   <div class="wrap">
     {d.book === 'deep' && <FirstClean />}
     {['standard', 'deep', 'moveout'].includes(d.book) && <PriceCalc heading="Compute your price" pick={d.book} />}
+    {d.book === 'junk' && <JunkCalc />}
     <article class="content">
       <Content />
     </article>

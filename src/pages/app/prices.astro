@@ -2,15 +2,31 @@
 // Price calculator in the app. Same component as the website; the button opens the in-app booking.
 import AppShell from '../../layouts/AppShell.astro';
 import PriceCalc from '../../components/PriceCalc.astro';
+import JunkCalc from '../../components/JunkCalc.astro';
+import { ONCE, PLANS, hrefOf } from '../../app/services';
 import { icons } from '../../app/icons';
 ---
 <AppShell title="Price calculator | FreshStart" tab="home">
   <div class="shell">
     <div class="topbar"><a class="icon-btn" href="/app/" aria-label="Back" set:html={icons.back} /><h1>Prices</h1></div>
-    <div class="pad"><PriceCalc app heading="Compute your price" /></div>
+    <div class="pad"><PriceCalc app heading="Compute your price" />
+      <JunkCalc app />
+      {[['Other one-time services', ONCE], ['Other monthly plans', PLANS]].map(([h, list]: any) => (
+        <section class="plist">
+          <h2>{h}</h2>
+          {list.map((s: any) => <a href={hrefOf(s.id)}><span>{s.label}</span><b>{s.from ? `from ${s.from}` : 'Free quote'}</b></a>)}
+        </section>
+      ))}
+      <p class="plist-note">Tap a service, enter the size and see the exact price before you book.</p>
+    </div>
   </div>
 </AppShell>
 
 <style is:global>
+  .plist{margin:0 0 20px}
+  .plist h2{font-size:1.2rem;margin:0 0 6px}
+  .plist a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+  .plist b{white-space:nowrap;color:var(--lagoon)}
+  .plist-note{font-size:14px;color:var(--ink-muted)}
   .pad > .pc{margin:4px 0 20px}
 </style>
