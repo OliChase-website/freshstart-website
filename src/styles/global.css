@@ -114,9 +114,10 @@ body:has(.mob-menu[open]){overflow:hidden}
 
 /* Photo hero: photo on top on phones; text left, photo bleeding off the right edge on desktop */
 .phero{background:var(--lagoon);color:#fff;display:grid}
-.phero-media{position:relative;aspect-ratio:2/1;max-height:62vh;overflow:hidden;background:var(--lagoon-deep)}
+.phero-media{position:relative;aspect-ratio:8/5;max-height:62vh;overflow:hidden;background:var(--lagoon-deep)}
 .phero-media picture,.tile-media picture{height:100%}
 .phero-media img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:899px){.phero-media img{object-position:50% 12%}}
 .phero-body{padding-top:28px;padding-bottom:40px}
 .phero h1{color:#fff}
 .phero-lede{font-size:1.1rem;max-width:560px;margin:0}
