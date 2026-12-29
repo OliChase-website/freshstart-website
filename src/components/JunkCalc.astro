@@ -20,7 +20,7 @@ const peso = (n: number) => '₱' + n.toLocaleString('en-PH');
     <p class="jc-hint" data-jc-note></p>
   </div>
   <a class="btn btn-primary" href={app ? '/app/book/?service=junk' : '/book/?service=junk'} data-jc-book data-track="click_book">Book this price</a>
-  <ul class="jc-loads">{JUNK.loads.map((l: any) => <li><b>{l.label} {peso(l.price)}</b>: up to {l.bulky} bulky items or {l.sacks} sacks</li>)}</ul>
+  <ul class="jc-loads">{JUNK.loads.map((l: any) => <li><b>{l.label} {l.quote ? 'quoted' : peso(l.price)}</b>: up to {l.bulky} bulky items or {l.sacks} sacks</li>)}</ul>
 </section>
 
 <style>

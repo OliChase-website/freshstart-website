@@ -44,9 +44,9 @@ export const HOME_ADDONS = [
   { id: 'extraHour', label: 'Extra cleaner-hour', price: 450, perUnit: true, max: 8 },
 ];
 export const CAR = {
-  sedan: { label: 'Sedan', wash: 390, plan: 1490 },
-  suv: { label: 'SUV / MPV', wash: 490, plan: 1790 },
-  van: { label: 'Pickup / van', wash: 590, plan: 2090 },
+  sedan: { label: 'Sedan', wash: 450, plan: 1490 },
+  suv: { label: 'SUV / MPV', wash: 550, plan: 1790 },
+  van: { label: 'Pickup / van', wash: 650, plan: 2090 },
 };
 export const CAR_CALLOUT = 300;
 export const AIRBNB = { studio: ['Studio', 990], '1br': ['1 bedroom', 1290], '2br': ['2 bedrooms', 1690], '3br': ['3 bedrooms or house', 2190] };
@@ -54,12 +54,13 @@ export const VHC = { basic: ['Basic, 2 visits a month', 1990], weekly: ['Weekly,
 
 // Junk removal loads (Price Book section 3.8). The small load is 5 bulky items or 15 sacks. The Price Book gives no item
 // count for the half and full truck, so theirs follow its crew hours: 2x and 4x the small load.
+// The full truck is quoted per job (quote: true). To sell it online, replace that with a price.
 // Dumping fees are never in the price: they are charged at cost.
 export const JUNK = {
   loads: [
     { id: 'small', label: 'Small load', bulky: 5, sacks: 15, price: 3490 },
-    { id: 'half', label: 'Half truck', bulky: 10, sacks: 30, price: 5490 },
-    { id: 'full', label: 'Full truck', bulky: 20, sacks: 60, price: 8990 },
+    { id: 'half', label: 'Half truck', bulky: 10, sacks: 30, price: 6390 },
+    { id: 'full', label: 'Full truck', bulky: 20, sacks: 60, quote: true },
   ],
   feeNote: 'Dumping fee not included. If the disposal site charges one, we add it at cost and tell you the amount before the pickup.',
 };
@@ -237,6 +238,7 @@ export function quote(b = {}) {
       if (!bulky && !sacks) { out.errors.push('Enter how many bulky items or sacks we should take.'); break; }
       const load = junkLoad(bulky, sacks);
       if (!load) { out.quoteOnly = true; out.notes.push('This is more than one full truck. Send the request with photos and we reply with a fixed price.'); break; }
+      if (load.quote) { out.quoteOnly = true; out.notes.push(`This is about a ${load.label.toLowerCase()}. Send the request with photos and we reply with a fixed price.`); break; }
       // Cement, tiles, soil and sand reach the truck's weight limit long before it looks full.
       if (b.heavy && load.id !== 'small') { out.quoteOnly = true; out.notes.push('Construction debris above a small load is priced by weight. Send the request with photos and we reply with a fixed price.'); break; }
       base = load.price; add(`Junk removal, ${load.label.toLowerCase()}: ${junkText({ bulky, sacks })}`, base);

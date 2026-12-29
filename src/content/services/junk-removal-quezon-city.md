@@ -27,13 +27,13 @@ draft: false
 | Load | What fits | Price |
 |---|---|---|
 | Small load | Up to 5 bulky items or 15 sacks | ₱3,490 |
-| Half truck | Up to 10 bulky items or 30 sacks | ₱5,490 |
-| Full truck | Up to 20 bulky items or 60 sacks | ₱8,990 |
+| Half truck | Up to 10 bulky items or 30 sacks | ₱6,390 |
+| Full truck | Up to 20 bulky items or 60 sacks | Quoted from photos |
 | Disposal fees | If the site charges one | At cost |
 
 A 3-piece sofa set counts as 3 bulky items, so it is a small load: ₱3,490.
 
-[Book junk removal online](/book/?service=junk): enter your items and sacks and see the price right away. More than a full truck, or construction debris above a small load, is quoted from photos.
+[Book junk removal online](/book/?service=junk): enter your items and sacks and see the price right away. A full truck or more, and construction debris above a small load, are quoted from photos.
 
 ## Village and subdivision garbage collection
 
